@@ -112,11 +112,17 @@ describe("Windows memory sampling", () => {
     expect(sample.ticks.get(11)).toBe(1);
   });
 
-  test("windowsSnapshot filters malformed rows", () => {
-    expect(ps.windowsSnapshot("C:\\profile", runner)).toEqual({
+  test("windowsSnapshot filters malformed rows and seeds the launched PID", () => {
+    let seenScript = "";
+    const spy: ps.PowerShellRunner = (script) => {
+      seenScript = script;
+      return runner(script);
+    };
+    expect(ps.windowsSnapshot("C:\\profile", 4321, spy)).toEqual({
       10: { rss_bytes: 1000, cpu_seconds: 2.5 },
       11: { rss_bytes: 500, cpu_seconds: 1.0 },
     });
+    expect(seenScript).toContain("4321");
   });
 });
 

@@ -132,7 +132,10 @@ export function terminateTree(proc: ChildProcess | null | undefined, isWindows =
   const pid = proc.pid;
   if (!pid) return;
   if (isWindows) {
-    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
+    const result = spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { encoding: "utf8" });
+    if (result.status !== 0) {
+      console.error(`  warning: taskkill ${pid} failed: ${result.stderr?.trim() || result.error || "unknown"}`);
+    }
     try { proc.kill(); } catch { /* already gone */ }
     return;
   }
@@ -146,6 +149,36 @@ export function terminateTree(proc: ChildProcess | null | undefined, isWindows =
   if (proc.exitCode === null) {
     try { process.kill(-pid, "SIGKILL"); } catch { try { proc.kill("SIGKILL"); } catch { /* gone */ } }
   }
+}
+
+/**
+ * Windows fallback: kill every browser process whose command line contains
+ * this profile path. Chrome can reparent its children, so a tree kill based
+ * only on the launcher PID is not always enough.
+ */
+export function killChromeByProfile(profile: string): number {
+  if (!IS_WINDOWS || !profile) return 0;
+  const target = profile.replaceAll("'", "''");
+  const script = `
+$all = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*${target}*' }
+foreach ($p in $all) { $p.ProcessId }
+`;
+  const out = spawnSync("powershell.exe", ["-NoProfile", "-Command", script], { encoding: "utf8" });
+  if (out.status !== 0) {
+    console.error(`  warning: could not list Chrome processes for ${profile}: ${out.stderr?.trim() || "unknown"}`);
+    return 0;
+  }
+  const pids = (out.stdout ?? "").split(/\r?\n/).map((s) => s.trim())
+    .filter((s) => /^\d+$/.test(s));
+  for (const pid of pids) {
+    spawnSync("taskkill", ["/PID", pid, "/F"], { stdio: "ignore" });
+  }
+  if (!pids.length) {
+    // Older installs may not have CIM available; WMIC is a last resort.
+    spawnSync("wmic", ["process", "where", `commandline like '%${target}%'`,
+      "call", "terminate"], { stdio: "ignore" });
+  }
+  return pids.length;
 }
 
 // --- Memory sampling ---------------------------------------------------------
@@ -207,18 +240,26 @@ export interface WinSnapshot {
   [pid: number]: { rss_bytes: number; cpu_seconds: number };
 }
 
-export type PowerShellRunner = (script: string) => { status: number | null; stdout?: string };
+export type PowerShellRunner = (script: string) => { status: number | null; stdout?: string; stderr?: string };
 
 const defaultPowerShellRunner: PowerShellRunner = (script) =>
   spawnSync("powershell.exe", ["-NoProfile", "-Command", script], { encoding: "utf8" });
 
-export function windowsSnapshot(profile: string, run: PowerShellRunner = defaultPowerShellRunner): WinSnapshot {
+export function windowsSnapshot(
+  profile: string,
+  rootPid?: number,
+  run: PowerShellRunner = defaultPowerShellRunner,
+): WinSnapshot {
   const target = profile.replaceAll("'", "''");
+  // Start from the PID we launched AND from anything whose command line names
+  // this profile. Chrome can reparent children, so neither source alone is
+  // reliable on Windows.
   const script = `
 $all = Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,CommandLine
 $roots = $all | Where-Object { $_.CommandLine -like '*${target}*' }
 $queue = New-Object System.Collections.Generic.Queue[int]
 foreach ($r in $roots) { $queue.Enqueue([int]$r.ProcessId) }
+if (${rootPid ?? 0} -gt 0) { $queue.Enqueue([int]${rootPid ?? 0}) }
 $seen = @{}
 while ($queue.Count -gt 0) {
   $currentPid = $queue.Dequeue()
@@ -229,11 +270,14 @@ while ($queue.Count -gt 0) {
   }
 }
 $procs = Get-Process -Id $seen.Keys -ErrorAction SilentlyContinue
-foreach ($p in $procs) { "$($p.Id),$($p.WorkingSet64),$($p.CPU)" }
+foreach ($p in $procs) {
+  $cpu = if ($null -ne $p.CPU) { $p.CPU.ToString('0.###',[cultureinfo]::InvariantCulture) } else { '0' }
+  "$($p.Id),$($p.WorkingSet64),$cpu"
+}
 `;
   const out = run(script);
   const snapshot: WinSnapshot = {};
-  for (const line of (out.stdout ?? "").split("\n")) {
+  for (const line of (out.stdout ?? "").split(/\r?\n/)) {
     const parts = line.trim().split(",");
     if (parts.length < 3) continue;
     const pid = Number(parts[0]);
@@ -241,6 +285,9 @@ foreach ($p in $procs) { "$($p.Id),$($p.WorkingSet64),$($p.CPU)" }
     const cpuSeconds = Number(parts[2]);
     if (!Number.isFinite(pid) || !Number.isFinite(rssBytes) || !Number.isFinite(cpuSeconds)) continue;
     snapshot[pid] = { rss_bytes: rssBytes, cpu_seconds: cpuSeconds };
+  }
+  if (out.status !== 0 && !Object.keys(snapshot).length) {
+    console.error(`  warning: Windows memory sample empty: ${out.stderr?.trim() || "no process data"}`);
   }
   return snapshot;
 }
@@ -261,7 +308,7 @@ export function sampleMemory(
   runner: PowerShellRunner = defaultPowerShellRunner,
 ): MemorySample {
   if (isWindows) {
-    const snap = profileDir ? windowsSnapshot(profileDir, runner) : {};
+    const snap = profileDir ? windowsSnapshot(profileDir, rootPid, runner) : {};
     const pids = new Set(Object.keys(snap).map(Number));
     const rss = Object.values(snap).reduce((sum, v) => sum + v.rss_bytes, 0);
     const ticks = new Map<number, number>();

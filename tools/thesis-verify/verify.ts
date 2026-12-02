@@ -467,10 +467,28 @@ class Harness {
     this.writeEnv();
   }
 
-  stop(): void {
-    this.session?.stop();
+  async stop(): Promise<void> {
+    try {
+      this.session?.stop();
+    } catch (error) {
+      console.log(`warning: browser shutdown failed: ${error}`);
+    }
     this.server.stop();
-    if (!this.args.keepProfile) rmSync(this.profileDir, { recursive: true, force: true });
+    if (this.args.keepProfile) return;
+    // Windows keeps profile files locked until the last Chrome process exits.
+    // Retry briefly instead of letting cleanup abort report generation.
+    for (let attempt = 0; attempt < 10; attempt++) {
+      try {
+        rmSync(this.profileDir, { recursive: true, force: true });
+        return;
+      } catch (error) {
+        if (attempt === 9) {
+          console.log(`warning: could not remove profile ${this.profileDir}: ${error}`);
+        } else {
+          await sleep(500);
+        }
+      }
+    }
   }
 
   async openFixture(name: string): Promise<string> {
@@ -1397,7 +1415,7 @@ async function main(): Promise<void> {
     }
   } finally {
     try { await ctx.ext?.cleanupSnapshots(); } catch { /* ignore */ }
-    ctx.stop();
+    try { await ctx.stop(); } catch (error) { console.log(`warning: cleanup failed: ${error}`); }
     console.log(`report: ${writeReport(ctx.runDir)}`);
     try { writeSummary(); } catch (error) { console.log(`summary update skipped: ${error}`); }
   }

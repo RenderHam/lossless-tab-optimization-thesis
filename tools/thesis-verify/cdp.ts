@@ -8,7 +8,7 @@
 
 import { spawn, type ChildProcess } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { popenOptions, terminateTree } from "./platform_support.ts";
+import { killChromeByProfile, popenOptions, terminateTree } from "./platform_support.ts";
 
 export class CDPError extends Error {}
 
@@ -204,8 +204,11 @@ export class ChromeSession {
   }
 
   stop(): void {
-    this.browser?.close();
+    try { this.browser?.close(); } catch { /* connection already gone */ }
     terminateTree(this.proc);
+    // On Windows the launcher can exit while the real browser lives on under
+    // a reparented PID. Kill every process tied to this unique profile too.
+    killChromeByProfile(this.options.profileDir);
     this.proc = null;
   }
 
