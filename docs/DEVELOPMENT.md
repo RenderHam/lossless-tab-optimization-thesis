@@ -15,16 +15,37 @@ continue the thesis work.
 | PowerShell | built into Windows 10/11; used for Windows memory sampling |
 
 No Node.js, npm, Python, venv, `smem` or `zstd` CLI is needed. The zstd Wasm
-binary is vendored in `public/zstd/`. Install Bun once:
+binary is vendored in `public/zstd/`.
+
+### Windows: install Bun step by step
+
+1. Press **Start**, type `PowerShell`, press **Enter**.
+2. Paste this command and press **Enter**:
+
+   ```powershell
+   irm bun.sh/install.ps1 | iex
+   ```
+
+   (In Cmd: `powershell -c "irm bun.sh/install.ps1|iex"`.)
+3. **Close and reopen PowerShell** so `bun` is on your PATH.
+4. Verify: `bun --version`.
+5. Change into the repository, e.g.
+   `cd $HOME\Project\lossless-tab-optimization-thesis`.
+
+Chrome Dev is detected automatically at
+`C:\Program Files\Google\Chrome Dev\Application\chrome.exe`. Override with
+`bun run verify -- --chrome "C:\path\to\chrome.exe"` if needed.
+
+### macOS / Linux
 
 ```sh
-curl -fsSL https://bun.com/install | bash          # macOS/Linux
-powershell -c "irm bun.sh/install.ps1|iex"         # Windows PowerShell
+curl -fsSL https://bun.com/install | bash
+bun --version
 ```
 
-Alternatively run `./scripts/bootstrap.sh` (or `.\scripts\bootstrap.ps1` /
-`bootstrap.cmd`) — it prints the install command and asks before installing
-Bun, then delegates every task to `scripts/cli.ts`.
+Alternatively, on any OS run `./scripts/bootstrap.sh` (or
+`.\scripts\bootstrap.ps1` / `bootstrap.cmd`) — it prints the install command
+and asks before installing Bun, then delegates every task to `scripts/cli.ts`.
 
 ---
 
@@ -35,8 +56,15 @@ cd ~/Project/lossless-tab-optimization-thesis
 bun install
 ```
 
+In PowerShell the same setup is:
+
+```powershell
+cd $HOME\Project\lossless-tab-optimization-thesis
+bun install
+```
+
 This installs Vite, CRXJS, TypeScript, `idb-keyval`, `@bokuweb/zstd-wasm` and
-Bun's type definitions. On Windows the same command works in PowerShell.
+Bun's type definitions.
 The npm package's web entry is broken; we only use it as the source of the
 vendored Emscripten glue and wasm in `public/zstd/` — do not try to import it
 directly in browser code.

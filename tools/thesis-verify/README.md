@@ -20,23 +20,40 @@ needed. The only other requirement is a real browser (Chrome 160+ dev channel
 recommended, or Edge). `zstd`, if installed, is used only as an optional
 cross-check for T09.
 
-Install Bun once:
+### Windows: install Bun step by step
+
+1. Press **Start**, type `PowerShell`, press **Enter**.
+2. Paste this command and press **Enter**:
+
+   ```powershell
+   irm bun.sh/install.ps1 | iex
+   ```
+
+   In Cmd, use `powershell -c "irm bun.sh/install.ps1|iex"`.
+3. **Close and reopen PowerShell** so `bun` is on your PATH.
+4. Verify with `bun --version`.
+5. `cd $HOME\Project\lossless-tab-optimization-thesis`.
+
+Alternatively run `scripts\bootstrap.cmd setup` — it prints the install
+command, asks `Run that now? [y/N]`, and only installs Bun if you answer `y`.
+
+### macOS / Linux
 
 ```sh
-curl -fsSL https://bun.com/install | bash            # macOS/Linux
-powershell -c "irm bun.sh/install.ps1|iex"           # Windows PowerShell
+curl -fsSL https://bun.com/install | bash
+bun --version
 ```
 
-`bun install` (or `bun run setup`) installs the project dependencies. The OS
-launchers `scripts/bootstrap.sh` / `scripts/bootstrap.ps1` / `bootstrap.cmd`
-will print the install command and ask before installing Bun.
+`bun install` (or `bun run setup`) installs the project dependencies.
 
-The harness auto-detects Chrome on `PATH` (Linux) or in the usual
-`Program Files` locations plus the `App Paths` registry key (Windows). Override
-with `--chrome`, including absolute Windows paths with spaces:
+The harness auto-detects Chrome on `PATH` (Linux), or under Windows in
+`Program Files` — including **Chrome Dev** at
+`C:\Program Files\Google\Chrome Dev\Application\chrome.exe` — plus the
+`App Paths` registry key. Override with `--chrome`, including absolute paths
+with spaces:
 
 ```powershell
-bun run verify -- --tests all --chrome "C:\Program Files\Google\Chrome\Application\chrome.exe"
+bun run verify -- --tests all --chrome "C:\Program Files\Google\Chrome Dev\Application\chrome.exe"
 ```
 
 ## Commands

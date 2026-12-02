@@ -36,11 +36,13 @@ function windowsChromePaths(): string[] {
     join(homedir(), "AppData", "Local"),
   ].filter(Boolean) as string[];
   const suffixes = [
+    join("Google", "Chrome Dev", "Application", "chrome.exe"),
     join("Google", "Chrome", "Application", "chrome.exe"),
     join("Google", "Chrome SxS", "Application", "chrome.exe"),
     join("Microsoft", "Edge", "Application", "msedge.exe"),
   ];
   return roots.flatMap((root) => suffixes.map((s) => join(root, s))).concat([
+    "C:\\Program Files\\Google\\Chrome Dev\\Application\\chrome.exe",
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",

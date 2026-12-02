@@ -40,20 +40,46 @@ works internally — capture, compression, teardown, restore — see
 
 Bun is the only runtime this project needs — no Node.js, npm or Python.
 
-```sh
-# macOS / Linux
-curl -fsSL https://bun.com/install | bash
+### Windows, step by step
 
-# Windows (PowerShell)
-powershell -c "irm bun.sh/install.ps1|iex"
+1. Press the **Start** button, type `PowerShell`, and press **Enter**.
+2. Copy this command, paste it into PowerShell, and press **Enter**:
+
+   ```powershell
+   irm bun.sh/install.ps1 | iex
+   ```
+
+   If you are in Cmd instead, use this one:
+   `powershell -c "irm bun.sh/install.ps1|iex"`.
+3. **Close and reopen PowerShell** so the new `bun` command is on your PATH.
+4. Check that it worked — you should see a version number:
+
+   ```powershell
+   bun --version
+   ```
+
+5. Change to the project folder, for example:
+
+   ```powershell
+   cd $HOME\Project\lossless-tab-optimization-thesis
+   ```
+
+Now follow the quick start below — the commands are identical on Windows.
+
+You can also skip steps 1–4 and run `scripts\bootstrap.cmd setup` from
+PowerShell or Cmd. It prints the exact install command, asks `Run that now?
+[y/N]`, and only installs Bun if you answer `y`.
+
+### macOS / Linux
+
+```sh
+curl -fsSL https://bun.com/install | bash
+bun --version
 ```
 
-Verify with `bun --version`. You can also start every task through the OS
-launchers, which will install Bun for you after asking confirmation:
-`./scripts/bootstrap.sh ...` (Linux/macOS) or
-`.\scripts\bootstrap.ps1 ...` / `bootstrap.cmd` (Windows).
+Or run `./scripts/bootstrap.sh setup`, which asks before installing Bun.
 
-Quick start:
+Quick start (same commands in PowerShell, Cmd, bash or zsh):
 
 ```sh
 bun install       # dependencies (once)
@@ -79,8 +105,16 @@ bun run verify    # full recorded T01–T10 (needs Chrome/Edge installed)
 bun run summary   # regenerate the cross-run index
 ```
 
-The same commands work on Linux and Windows. Linux measures PSS from
-`/proc/smaps_rollup`; Windows measures Working Set (RSS) via PowerShell/CIM.
+The same commands work on Linux and Windows. On Windows the harness finds
+Chrome Dev automatically at
+`C:\Program Files\Google\Chrome Dev\Application\chrome.exe`. If yours is
+somewhere else, pass it explicitly:
+
+```powershell
+bun run verify -- --chrome "C:\Program Files\Google\Chrome Dev\Application\chrome.exe"
+```
+
+Linux measures PSS from `/proc/smaps_rollup`; Windows measures Working Set (RSS) via PowerShell/CIM.
 Every run records which metric it used, and the two are not directly
 comparable. No `smem`, `zstd` CLI, Python or venv is needed.
 

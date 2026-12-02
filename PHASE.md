@@ -51,7 +51,7 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
 
 - `bun run typecheck` → clean (extension and tooling)
 - `bun run build` → succeeds, output in `dist/`
-- `bun test` → 34/34 pass (22 extension contracts + 12 platform-layer tests)
+- `bun test` → 35/35 pass (22 extension contracts + 13 platform-layer tests)
   covering both Linux and Windows code paths with fakes, no browser
 - Vendored zstd wasm round-trip verified in a Node VM harness:
   14,500 B → 47 B compressed → byte-exact restoration
@@ -107,8 +107,12 @@ bun run build          # extension bundle → dist/
 bun run verify
 ```
 
-The same commands work in PowerShell. The OS launchers
-`./scripts/bootstrap.sh` / `.\scripts\bootstrap.ps1` do the Bun install
+The same commands work in PowerShell. On Windows, open PowerShell (Start →
+type `PowerShell` → Enter), run `irm bun.sh/install.ps1 | iex`, restart
+PowerShell, then `cd $HOME\Project\lossless-tab-optimization-thesis`. Chrome
+Dev is found at `C:\Program Files\Google\Chrome Dev\Application\chrome.exe`;
+otherwise pass `--chrome "C:\path\to\chrome.exe"`. The OS launchers
+`./scripts/bootstrap.sh` / `.\scripts\bootstrap.cmd` do the Bun install
 (after asking) and then run the same CLI. The suite writes
 `results/verification/<run-id>/` (JSON per test + `report.md`). See
 `tools/thesis-verify/README.md` for the matrix, thresholds, and metric

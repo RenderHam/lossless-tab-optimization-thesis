@@ -60,12 +60,14 @@ function chromeCandidates(): string[] {
       join(homedir(), "AppData", "Local"),
     ].filter(Boolean) as string[];
     const suffixes = [
+      join("Google", "Chrome Dev", "Application", "chrome.exe"),
       join("Google", "Chrome", "Application", "chrome.exe"),
       join("Google", "Chrome SxS", "Application", "chrome.exe"),
       join("Microsoft", "Edge", "Application", "msedge.exe"),
     ];
     const paths = roots.flatMap((root) => suffixes.map((s) => join(root, s)));
     return paths.concat([
+      "C:\\Program Files\\Google\\Chrome Dev\\Application\\chrome.exe",
       "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
     ]);
@@ -111,10 +113,12 @@ function doctor(): void {
   } else {
     console.log("  Chrome/Edge:   NOT FOUND");
     console.log("    Install Google Chrome 160+ (dev channel recommended) or Edge.");
-    console.log("    Windows: winget install Google.Chrome");
+    console.log("    Windows: install Chrome Dev, then check");
+    console.log("      C:\\Program Files\\Google\\Chrome Dev\\Application\\chrome.exe");
+    console.log("    Or run: winget install Google.ChromeDev");
     console.log("    macOS:   brew install --cask google-chrome");
     console.log("    Linux:   https://www.google.com/chrome/ (or your package manager)");
-    console.log("    Then re-run this command. The harness needs a real browser.");
+    console.log("    Then re-run this command, or pass --chrome <path>. A real browser is required.");
   }
   console.log(`  Dependencies:  ${existsSync(join(ROOT, "node_modules")) ? "installed" : "missing — run 'bun install'"}`);
   console.log(`  Disk:          ${diskFree()}`);

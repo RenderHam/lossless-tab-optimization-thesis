@@ -73,6 +73,21 @@ describe("findChrome", () => {
       else process.env["PROGRAMFILES"] = original;
     }
   });
+
+  test("finds Chrome Dev in Program Files", () => {
+    const root = mkdtempSync(join(tmpdir(), "lto-pf-dev-"));
+    const exe = join(root, "Google", "Chrome Dev", "Application", "chrome.exe");
+    mkdirSync(join(root, "Google", "Chrome Dev", "Application"), { recursive: true });
+    writeFileSync(exe, "stub");
+    const original = process.env["PROGRAMFILES"];
+    process.env["PROGRAMFILES"] = root;
+    try {
+      expect(ps.findChrome(null, true, () => null)).toBe(exe);
+    } finally {
+      if (original === undefined) delete process.env["PROGRAMFILES"];
+      else process.env["PROGRAMFILES"] = original;
+    }
+  });
 });
 
 describe("machineMemoryKb", () => {
