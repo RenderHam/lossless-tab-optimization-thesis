@@ -86,6 +86,23 @@ bun run typecheck                      # extension + tooling
 CI (`.github/workflows/verify.yml`) runs these plus `bun run build` on
 `ubuntu-latest` and `windows-latest` using `oven-sh/setup-bun@v2`.
 
+## Publishing a run for PR review
+
+Teammates publish each run as a branch and open a PR; result commits never go
+straight to `main`:
+
+```sh
+git pull --ff-only origin main
+bun run verify
+bun run publish-results -- --run <run-id> --dry-run
+bun run publish-results -- --run <run-id>
+```
+
+`publish-results` requires a clean checkout at `origin/main`, regenerates
+`SUMMARY.md`, creates `results/<machine>-<run-id>`, and stages only that run
+directory plus `SUMMARY.md`. Unrelated local changes abort the publish. The
+PR is reviewed by CI (`bun test`, typecheck, build) before merge.
+
 Options: `--tabs` (T01/T06, default 50), `--small-tabs` (T05/T08, default 8),
 `--bench-tabs` (T07, default 10), `--cycles` (T10, default 20),
 `--keep-profile` (keep the Chrome profile for post-mortem).

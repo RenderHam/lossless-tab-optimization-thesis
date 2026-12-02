@@ -12,6 +12,7 @@
     "typecheck": "bun scripts/cli.ts typecheck",
     "test": "bun scripts/cli.ts test",
     "verify": "bun scripts/cli.ts verify",
+    "publish-results": "bun scripts/cli.ts publish-results",
     "report": "bun scripts/cli.ts report",
     "summary": "bun scripts/cli.ts summary",
     "doctor": "bun scripts/cli.ts doctor"

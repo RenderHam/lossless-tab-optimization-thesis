@@ -123,13 +123,37 @@ bun test          # extension contracts + platform unit tests
 bun run typecheck # extension and tooling
 ```
 
-Headline results (Linux PSS run; see SUMMARY.md for runs and thresholds):
-freeze success 50/50, byte-exact restore, **80.49 % aggregate memory saving
-across 50 tabs** (claim: 80 %), 100 % of a frozen tab's renderer PSS reclaimed
-(claim: 90 % per tab; the tree-level figure, which includes Chrome's fixed
-~500 MiB baseline, is recorded as a conservative secondary metric), idle
-overhead ratio 0.99, freeze p95 18 ms / restore p95 152 ms, identical capture
-bytes across repeated freezes, and no memory slope over 20 cycles.
+### Publishing results from your machine
+
+Every teammate with collaborator access should publish their run as a branch
+and open a PR — never push result commits directly to `main`. Run the suite,
+then use the publish helper:
+
+```sh
+bun run verify
+bun run publish-results -- --run <run-id> --dry-run   # inspect first
+bun run publish-results -- --run <run-id>             # create branch + PR branch
+```
+
+The helper:
+
+- requires a clean checkout at `origin/main` (`git pull --ff-only origin main` first);
+- regenerates `SUMMARY.md`;
+- creates `results/<machine>-<run-id>`, stages **only** that run directory and
+  `SUMMARY.md`, commits with a standard message, and pushes the branch;
+- has `--dry-run` to print the plan without touching git.
+
+Then open a PR to `main`. CI reruns tests, typecheck and build. If two PRs both
+changed `SUMMARY.md`, regenerate it with `bun run summary` after merging.
+
+Headline results (see SUMMARY.md for all runs and thresholds): freeze success
+50/50, byte-exact restore, **80.49 % aggregate memory saving across 50 tabs**
+on Linux (PSS) and **86.07 %** on Windows (Working Set; claim 80 %), 100 % of a
+frozen tab's renderer memory reclaimed (tree-level delta, which includes
+Chrome's fixed baseline, is recorded as a conservative secondary metric), idle
+overhead ratio 0.99 on Linux / 1.0799 on Windows, freeze p95 18 ms / 13.3 ms
+and restore p95 152 ms / 175.8 ms respectively, identical capture bytes across
+repeated freezes, and no memory slope over 20 cycles.
 
 ## Project Structure
 

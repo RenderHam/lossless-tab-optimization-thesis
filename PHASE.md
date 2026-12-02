@@ -77,6 +77,10 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   Python, venv, `smem` or `zstd` CLI is needed. `scripts/bootstrap.sh` /
   `.ps1` / `.cmd` install Bun only after confirmation, then delegate to
   `scripts/cli.ts`. CI uses `oven-sh/setup-bun@v2` on Ubuntu and Windows.
+- **Results are published through PR review.** `bun run publish-results -- --run
+  <run-id>` creates a `results/<machine>-<run-id>` branch, stages only that run
+  directory plus `SUMMARY.md`, and pushes it for a PR. Direct pushes of result
+  commits to `main` are not used.
 - **Windows support is implemented and unit-tested, but not yet run on a
   Windows machine.** OS behaviour lives in `platform_support.ts`: Chrome
   discovery (`Program Files`/`App Paths`), RAM and Working Set via
@@ -99,7 +103,7 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
 ```sh
 # one time: curl -fsSL https://bun.com/install | bash   (Windows: see README)
 bun install            # dependencies
-bun test               # 34 tests: contracts + platform layer
+bun test               # 37 tests: contracts + platform layer
 bun run typecheck      # extension and tooling
 bun run build          # extension bundle → dist/
 
@@ -118,6 +122,11 @@ otherwise pass `--chrome "C:\path\to\chrome.exe"`. The OS launchers
 `tools/thesis-verify/README.md` for the matrix, thresholds, and metric
 definitions. Load `dist/` via `chrome://extensions` → Developer mode → Load
 unpacked for manual checks.
+
+To share a result, start from a clean checkout at `origin/main`, run
+`bun run publish-results -- --run <run-id> --dry-run`, then the same command
+without `--dry-run`, and open a PR to `main` for the pushed
+`results/<machine>-<run-id>` branch. CI reviews every result PR.
 
 ## Known Notes
 

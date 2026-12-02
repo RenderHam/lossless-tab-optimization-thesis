@@ -438,7 +438,8 @@ hop.
 - **`tools/thesis-verify/tests/`** — Bun unit tests for the platform layer
   (both OS branches, injected fakes, no browser).
 - **`scripts/`** — `bootstrap.sh` / `.ps1` / `.cmd` install Bun after
-  confirmation and delegate every task to `cli.ts`.
+  confirmation and delegate every task to `cli.ts`, including `publish-results`,
+  which publishes one recorded run as a branch for PR review.
 - **`.github/workflows/verify.yml`** — CI on Ubuntu and Windows with
   `oven-sh/setup-bun@v2`: Bun tests, typecheck and build.
 

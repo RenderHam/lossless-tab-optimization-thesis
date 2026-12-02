@@ -342,6 +342,32 @@ Suite-specific environment facts:
 
 ---
 
+## 11a. Publishing results from your machine
+
+Teammates with collaborator access publish each recorded run as its own branch
+and open a PR. Never push result commits directly to `main`.
+
+```sh
+git pull --ff-only origin main
+bun run verify
+bun run publish-results -- --run <run-id> --dry-run   # inspect the plan
+bun run publish-results -- --run <run-id>             # push the PR branch
+```
+
+The helper in `scripts/cli.ts` checks that the checkout is clean and at
+`origin/main`, regenerates `SUMMARY.md`, creates
+`results/<machine>-<run-id>`, and stages **only** that run directory plus
+`SUMMARY.md`. It refuses to publish if unrelated local changes exist, so
+experiments or local logs never leak into a result PR. `--dry-run` prints the
+branch, commit message and file list without touching git.
+
+Open a PR to `main`. CI reruns `bun test`, `bun run typecheck` and
+`bun run build`. If two PRs both update `SUMMARY.md`, regenerate it with
+`bun run summary` after merging. Nothing in `results/verification/` is ever
+deleted — failures and aborted runs are published the same way.
+
+---
+
 ## 12. Troubleshooting
 
 | Symptom | Likely cause / fix |

@@ -11,7 +11,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +19,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 const COMMANDS = [
   "setup", "dev", "test", "typecheck", "build", "preview",
-  "verify", "report", "summary", "doctor", "help",
+  "verify", "report", "summary", "publish-results", "doctor", "help",
 ] as const;
 
 type Command = (typeof COMMANDS)[number];
@@ -136,12 +136,117 @@ function help(): void {
   console.log("  build       Typecheck, then build dist/");
   console.log("  preview     Preview the built extension");
   console.log("  verify      Run the recorded T01–T10 verification suite (needs Chrome)");
-  console.log("  report      Regenerate a run report: report <run-id>");
+  console.log("  report      Regenerate a run report: report --run <run-id>");
   console.log("  summary     Regenerate results/verification/SUMMARY.md");
+  console.log("  publish-results  Publish one run as a branch for PR review:");
+  console.log("             bun run publish-results -- --run <run-id> [--dry-run]");
   console.log("  doctor      Show detected OS, Bun, Chrome and disk information");
   console.log("  help        Show this message\n");
   console.log("OS launchers: scripts/bootstrap.sh (Linux/macOS),");
   console.log("              scripts/bootstrap.ps1 / .cmd (Windows)");
+}
+
+function parseArgs(argv: string[]): Record<string, string | boolean> {
+  const out: Record<string, string | boolean> = {};
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (!arg.startsWith("--")) continue;
+    const [key, inline] = arg.slice(2).split("=", 2);
+    if (inline !== undefined) { out[key] = inline; continue; }
+    const next = argv[i + 1];
+    if (next !== undefined && !next.startsWith("--")) { out[key] = next; i++; }
+    else out[key] = true;
+  }
+  return out;
+}
+
+interface GitResult { status: number | null; stdout: string; stderr: string }
+
+function git(args: string[]): GitResult {
+  const result = spawnSync("git", args, {
+    cwd: ROOT,
+    encoding: "utf8",
+    shell: false,
+  });
+  return {
+    status: result.status,
+    stdout: result.stdout ?? "",
+    stderr: result.stderr ?? "",
+  };
+}
+
+/**
+ * Publish one recorded run as its own branch + PR. Only the run directory and
+ * the regenerated SUMMARY.md are staged, so local experiments never leak
+ * into a result PR.
+ */
+function publishResults(runId: string, dryRun: boolean): number {
+  if (!runId || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runId)) {
+    console.error(`Invalid run id: ${runId || "(missing)"}. Use --run <run-id>.`);
+    return 2;
+  }
+  const runRel = `results/verification/${runId}`;
+  const runDir = join(ROOT, "results", "verification", runId);
+  const summaryRel = "results/verification/SUMMARY.md";
+
+  if (!existsSync(join(runDir, "env.json")) || !existsSync(join(runDir, "report.md"))) {
+    console.error(`No complete recorded run at ${runRel}. Run 'bun run verify' first.`);
+    return 1;
+  }
+
+  const head = git(["rev-parse", "HEAD"]);
+  const remote = git(["rev-parse", "origin/main"]);
+  if (head.status !== 0 || remote.status !== 0) {
+    console.error("Could not resolve HEAD or origin/main. Is this a git clone with an origin remote?");
+    return 1;
+  }
+  if (head.stdout.trim() !== remote.stdout.trim()) {
+    console.error("Local HEAD differs from origin/main. Run 'git pull --ff-only origin main' first.");
+    return 1;
+  }
+
+  const status = git(["status", "--porcelain"]);
+  const unexpected = status.stdout.split("\n").map((line) => line.trim()).filter(Boolean)
+    .filter((line) => {
+      const path = line.slice(3).replace(/^"|"$/g, "");
+      return path !== summaryRel && !path.startsWith(`${runRel}/`);
+    });
+  if (unexpected.length) {
+    console.error("Unrelated local changes found; commit or stash them before publishing:");
+    for (const line of unexpected.slice(0, 10)) console.error(`  ${line}`);
+    return 1;
+  }
+
+  const machine = hostname().replace(/[^a-zA-Z0-9-]/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "machine";
+  const branch = `results/${machine}-${runId}`;
+  const message = `Record verification run ${runId} on ${machine}`;
+  console.log(`Branch:  ${branch}`);
+  console.log(`Message: ${message}`);
+  console.log(`Files:   ${runRel}/, ${summaryRel}`);
+  if (dryRun) {
+    console.log("Dry run — no branch, commit or push was created.");
+    return 0;
+  }
+
+  // Regenerate the index so the PR includes this run in the cross-run table.
+  const summaryStatus = run("bun", ["tools/thesis-verify/verify.ts", "summary"]);
+  if (summaryStatus !== 0) return summaryStatus;
+
+  const steps: [string, string[]][] = [
+    ["checkout", ["checkout", "-b", branch]],
+    ["add", ["add", "--", runRel, summaryRel]],
+    ["commit", ["commit", "-m", message]],
+    ["push", ["push", "-u", "origin", branch]],
+  ];
+  for (const [name, args] of steps) {
+    const result = git(args);
+    if (result.status !== 0) {
+      console.error(`git ${name} failed: ${result.stderr.trim() || result.stdout.trim()}`);
+      return result.status ?? 1;
+    }
+  }
+  console.log(`Pushed ${branch}. Open a PR to main for review.`);
+  return 0;
 }
 
 /** The verification harness is TypeScript after the Bun migration. */
@@ -188,6 +293,10 @@ async function main(): Promise<number> {
         return 1;
       }
       return run("bun", [harness, ...verifyArgs(rest)]);
+    }
+    case "publish-results": {
+      const opts = parseArgs(rest);
+      return publishResults(String(opts.run ?? ""), !!opts["dry-run"]);
     }
     case "report":
     case "summary": {
