@@ -92,7 +92,12 @@ describe("findChrome", () => {
 
 describe("machineMemoryKb", () => {
   test("reads /proc/meminfo on POSIX", () => {
+    if (ps.IS_WINDOWS) return; // /proc does not exist on Windows
     expect(ps.machineMemoryKb(false)).toBeGreaterThan(0);
+  });
+  test("reads physical memory through CIM on Windows", () => {
+    if (!ps.IS_WINDOWS) return;
+    expect(ps.machineMemoryKb(true)).toBeGreaterThan(0);
   });
 });
 
@@ -128,10 +133,23 @@ describe("Windows memory sampling", () => {
 
 describe("POSIX process tree", () => {
   test("includes the current process and reads its smaps_rollup", () => {
+    if (ps.IS_WINDOWS) return; // /proc does not exist on Windows
     const { pids } = ps.processTree(process.pid);
     expect(pids.has(process.pid)).toBe(true);
     const value = ps.smapsFor(process.pid);
     expect(value.rss).toBeGreaterThanOrEqual(0);
     expect(value.pss).toBeGreaterThanOrEqual(0);
+  });
+
+  test("windowsSnapshot emits int-safe PowerShell for Get-Process", () => {
+    if (!ps.IS_WINDOWS) return;
+    let script = "";
+    const spy: ps.PowerShellRunner = (s) => {
+      script = s;
+      return { status: 0, stdout: `${process.pid},${process.memoryUsage().rss},1.0\n` };
+    };
+    const snap = ps.windowsSnapshot("C:\\profile", process.pid, spy);
+    expect(script).toContain("[int[]]@($seen.Keys)");
+    expect(Object.keys(snap).length).toBeGreaterThan(0);
   });
 });

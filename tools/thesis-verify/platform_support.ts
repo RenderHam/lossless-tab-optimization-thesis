@@ -269,7 +269,9 @@ while ($queue.Count -gt 0) {
     if ([int]$p.ParentProcessId -eq $currentPid) { $queue.Enqueue([int]$p.ProcessId) }
   }
 }
-$procs = Get-Process -Id $seen.Keys -ErrorAction SilentlyContinue
+$ids = [int[]]@($seen.Keys)
+$procs = @()
+if ($ids.Count -gt 0) { $procs = @(Get-Process -Id $ids -ErrorAction SilentlyContinue) }
 foreach ($p in $procs) {
   $cpu = if ($null -ne $p.CPU) { $p.CPU.ToString('0.###',[cultureinfo]::InvariantCulture) } else { '0' }
   "$($p.Id),$($p.WorkingSet64),$cpu"
@@ -286,8 +288,9 @@ foreach ($p in $procs) {
     if (!Number.isFinite(pid) || !Number.isFinite(rssBytes) || !Number.isFinite(cpuSeconds)) continue;
     snapshot[pid] = { rss_bytes: rssBytes, cpu_seconds: cpuSeconds };
   }
-  if (out.status !== 0 && !Object.keys(snapshot).length) {
-    console.error(`  warning: Windows memory sample empty: ${out.stderr?.trim() || "no process data"}`);
+  if (!Object.keys(snapshot).length) {
+    const detail = out.stderr?.trim() || "no matching chrome processes";
+    console.error(`  warning: Windows memory sample empty: ${detail}`);
   }
   return snapshot;
 }

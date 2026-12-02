@@ -1,4 +1,5 @@
 node_modules/
+result-error*.txt
 dist/
 .DS_Store
 *.local
