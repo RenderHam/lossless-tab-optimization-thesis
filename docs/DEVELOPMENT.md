@@ -83,7 +83,9 @@ macOS and Windows.
 | `bun test` | All `*.test.mjs` / `*.test.ts` files (extension + platform layer) |
 | `bun run doctor` | Report Bun version, Chrome/Edge, disk and memory backend |
 | `bun run verify` | Full recorded T01–T10 suite |
+| `bun run bench` | Plain Chrome vs. extension benchmark (idle + freeze benefit) |
 | `bun run summary` | Regenerate `results/verification/SUMMARY.md` |
+| `bun run publish-results` | Publish a verification or benchmark run as a PR branch |
 
 **Always use `bun run build` before loading the extension.** A successful run
 prints a clean Vite asset list; `dist/` is a build artifact and is gitignored.
@@ -365,6 +367,30 @@ Open a PR to `main`. CI reruns `bun test`, `bun run typecheck` and
 `bun run build`. If two PRs both update `SUMMARY.md`, regenerate it with
 `bun run summary` after merging. Nothing in `results/verification/` is ever
 deleted — failures and aborted runs are published the same way.
+
+---
+
+## 11b. Browser benchmark
+
+`bun run bench` runs a standalone plain-Chrome vs. extension comparison and
+writes `results/benchmark/<run-id>/comparison.md`. It measures:
+
+- idle overhead: extension loaded, no freezing;
+- freeze benefit: plain browser with heavy tabs live vs. extension browser
+  with those tabs frozen.
+
+Defaults: 50 tabs, 3 trials, 15 s warmup, 30 samples every 2 s, 30 s quiesce
+wait. Override with `--tabs`, `--trials`, `--warmup`, `--sample-count`,
+`--interval`, `--quiesce` and `--chrome`:
+
+```sh
+bun run bench -- --tabs 20 --trials 1
+```
+
+Each trial stores `trial-N-baseline.json`, `trial-N-extension-idle.json` and
+`trial-N-extension-frozen.json`. Linux records PSS, Windows records Working
+Set (RSS); numbers from different OSes are not comparable. Publish a benchmark
+run with `bun run publish-results -- --run <run-id> --kind benchmark`.
 
 ---
 

@@ -86,6 +86,28 @@ bun run typecheck                      # extension + tooling
 CI (`.github/workflows/verify.yml`) runs these plus `bun run build` on
 `ubuntu-latest` and `windows-latest` using `oven-sh/setup-bun@v2`.
 
+## Browser benchmark (plain Chrome vs. extension)
+
+`bun run bench` is a standalone comparison, separate from the T01–T10 pass/fail
+matrix. It records two comparisons in `results/benchmark/<run-id>/`:
+
+- **idle overhead** — extension loaded, no freeze used;
+- **freeze benefit** — plain browser with heavy tabs live vs. extension browser
+  with those tabs frozen.
+
+```sh
+bun run bench                                  # 50 tabs, 3 trials
+bun run bench -- --tabs 20 --trials 1          # quick custom run
+bun run report -- --run <run-id>               # verification report
+```
+
+Defaults: 50 tabs, 3 trials, 15 s warmup, 30 samples every 2 s, 30 s quiesce
+wait. Override with `--tabs`, `--trials`, `--warmup`, `--sample-count`,
+`--interval`, `--quiesce`, `--chrome`. Each trial writes
+`trial-N-baseline.json`, `trial-N-extension-idle.json`,
+`trial-N-extension-frozen.json`, plus `summary.json` and `comparison.md`.
+Publish with `bun run publish-results -- --run <run-id> --kind benchmark`.
+
 ## Publishing a run for PR review
 
 Teammates publish each run as a branch and open a PR; result commits never go
@@ -96,6 +118,7 @@ git pull --ff-only origin main
 bun run verify
 bun run publish-results -- --run <run-id> --dry-run
 bun run publish-results -- --run <run-id>
+# benchmark runs: add --kind benchmark
 ```
 
 `publish-results` requires a clean checkout at `origin/main`, regenerates

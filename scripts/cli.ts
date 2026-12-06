@@ -19,7 +19,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 const COMMANDS = [
   "setup", "dev", "test", "typecheck", "build", "preview",
-  "verify", "report", "summary", "publish-results", "doctor", "help",
+  "verify", "bench", "report", "summary", "publish-results", "doctor", "help",
 ] as const;
 
 type Command = (typeof COMMANDS)[number];
@@ -136,10 +136,11 @@ function help(): void {
   console.log("  build       Typecheck, then build dist/");
   console.log("  preview     Preview the built extension");
   console.log("  verify      Run the recorded T01–T10 verification suite (needs Chrome)");
+  console.log("  bench       Plain Chrome vs extension benchmark (idle + freeze benefit)");
   console.log("  report      Regenerate a run report: report --run <run-id>");
   console.log("  summary     Regenerate results/verification/SUMMARY.md");
   console.log("  publish-results  Publish one run as a branch for PR review:");
-  console.log("             bun run publish-results -- --run <run-id> [--dry-run]");
+  console.log("             bun run publish-results -- --run <run-id> [--kind verification|benchmark] [--dry-run]");
   console.log("  doctor      Show detected OS, Bun, Chrome and disk information");
   console.log("  help        Show this message\n");
   console.log("OS launchers: scripts/bootstrap.sh (Linux/macOS),");
@@ -180,17 +181,35 @@ function git(args: string[]): GitResult {
  * the regenerated SUMMARY.md are staged, so local experiments never leak
  * into a result PR.
  */
-function publishResults(runId: string, dryRun: boolean): number {
+function publishResults(runId: string, dryRun: boolean, requestedKind?: string): number {
   if (!runId || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runId)) {
     console.error(`Invalid run id: ${runId || "(missing)"}. Use --run <run-id>.`);
     return 2;
   }
-  const runRel = `results/verification/${runId}`;
-  const runDir = join(ROOT, "results", "verification", runId);
-  const summaryRel = "results/verification/SUMMARY.md";
 
-  if (!existsSync(join(runDir, "env.json")) || !existsSync(join(runDir, "report.md"))) {
-    console.error(`No complete recorded run at ${runRel}. Run 'bun run verify' first.`);
+  const verificationRel = `results/verification/${runId}`;
+  const benchmarkRel = `results/benchmark/${runId}`;
+  const verificationComplete = existsSync(join(ROOT, verificationRel, "env.json")) &&
+    existsSync(join(ROOT, verificationRel, "report.md"));
+  const benchmarkComplete = existsSync(join(ROOT, benchmarkRel, "env.json")) &&
+    existsSync(join(ROOT, benchmarkRel, "summary.json"));
+
+  let kind = requestedKind;
+  if (kind !== "verification" && kind !== "benchmark") {
+    if (verificationComplete && !benchmarkComplete) kind = "verification";
+    else if (benchmarkComplete && !verificationComplete) kind = "benchmark";
+    else {
+      console.error("Could not determine run type. Use --kind verification|benchmark.");
+      return 1;
+    }
+  }
+  const runRel = kind === "benchmark" ? benchmarkRel : verificationRel;
+  const runDir = join(ROOT, runRel);
+  const summaryRel = "results/verification/SUMMARY.md";
+  const extraFiles = kind === "verification" ? [summaryRel] : [];
+
+  if (kind === "verification" ? !verificationComplete : !benchmarkComplete) {
+    console.error(`No complete ${kind} run at ${runRel}. Run 'bun run ${kind === "benchmark" ? "bench" : "verify"}' first.`);
     return 1;
   }
 
@@ -209,7 +228,7 @@ function publishResults(runId: string, dryRun: boolean): number {
   const unexpected = status.stdout.split("\n").map((line) => line.trim()).filter(Boolean)
     .filter((line) => {
       const path = line.slice(3).replace(/^"|"$/g, "");
-      return path !== summaryRel && !path.startsWith(`${runRel}/`);
+      return !extraFiles.includes(path) && !path.startsWith(`${runRel}/`);
     });
   if (unexpected.length) {
     console.error("Unrelated local changes found; commit or stash them before publishing:");
@@ -218,23 +237,27 @@ function publishResults(runId: string, dryRun: boolean): number {
   }
 
   const machine = hostname().replace(/[^a-zA-Z0-9-]/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "machine";
-  const branch = `results/${machine}-${runId}`;
-  const message = `Record verification run ${runId} on ${machine}`;
+  const branch = kind === "benchmark"
+    ? `bench/${machine}-${runId}`
+    : `results/${machine}-${runId}`;
+  const message = `Record ${kind} run ${runId} on ${machine}`;
   console.log(`Branch:  ${branch}`);
   console.log(`Message: ${message}`);
-  console.log(`Files:   ${runRel}/, ${summaryRel}`);
+  console.log(`Files:   ${runRel}/${extraFiles.length ? `, ${extraFiles.join(", ")}` : ""}`);
   if (dryRun) {
     console.log("Dry run — no branch, commit or push was created.");
     return 0;
   }
 
-  // Regenerate the index so the PR includes this run in the cross-run table.
-  const summaryStatus = run("bun", ["tools/thesis-verify/verify.ts", "summary"]);
-  if (summaryStatus !== 0) return summaryStatus;
+  if (kind === "verification") {
+    // Regenerate the index so the PR includes this run in the cross-run table.
+    const summaryStatus = run("bun", ["tools/thesis-verify/verify.ts", "summary"]);
+    if (summaryStatus !== 0) return summaryStatus;
+  }
 
   const steps: [string, string[]][] = [
     ["checkout", ["checkout", "-b", branch]],
-    ["add", ["add", "--", runRel, summaryRel]],
+    ["add", ["add", "--", runRel, ...extraFiles]],
     ["commit", ["commit", "-m", message]],
     ["push", ["push", "-u", "origin", branch]],
   ];
@@ -294,9 +317,18 @@ async function main(): Promise<number> {
       }
       return run("bun", [harness, ...verifyArgs(rest)]);
     }
+    case "bench": {
+      const harness = join(ROOT, "tools", "thesis-verify", "bench.ts");
+      if (!existsSync(harness)) {
+        console.error("Benchmark tool is missing.");
+        return 1;
+      }
+      return run("bun", [harness, "run", ...rest]);
+    }
     case "publish-results": {
       const opts = parseArgs(rest);
-      return publishResults(String(opts.run ?? ""), !!opts["dry-run"]);
+      return publishResults(String(opts.run ?? ""), !!opts["dry-run"],
+        opts.kind ? String(opts.kind) : undefined);
     }
     case "report":
     case "summary": {

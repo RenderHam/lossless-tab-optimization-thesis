@@ -437,9 +437,12 @@ hop.
   [`tools/thesis-verify/README.md`](../tools/thesis-verify/README.md).
 - **`tools/thesis-verify/tests/`** — Bun unit tests for the platform layer
   (both OS branches, injected fakes, no browser).
+- **`tools/thesis-verify/bench.ts`** — standalone plain-Chrome vs. extension
+  benchmark; writes idle-overhead and freeze-benefit tables under
+  `results/benchmark/<run-id>/`.
 - **`scripts/`** — `bootstrap.sh` / `.ps1` / `.cmd` install Bun after
   confirmation and delegate every task to `cli.ts`, including `publish-results`,
-  which publishes one recorded run as a branch for PR review.
+  which publishes verification or benchmark runs as branches for PR review.
 - **`.github/workflows/verify.yml`** — CI on Ubuntu and Windows with
   `oven-sh/setup-bun@v2`: Bun tests, typecheck and build.
 

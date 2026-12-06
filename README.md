@@ -146,6 +146,27 @@ The helper:
 Then open a PR to `main`. CI reruns tests, typecheck and build. If two PRs both
 changed `SUMMARY.md`, regenerate it with `bun run summary` after merging.
 
+## Browser benchmark
+
+For a direct plain-Chrome vs. extension comparison, use the standalone
+benchmark:
+
+```sh
+bun run bench                                  # defaults: 50 tabs, 3 trials
+bun run bench -- --tabs 20 --trials 1          # quick custom run
+bun run publish-results -- --run <run-id> --kind benchmark
+```
+
+It records two comparisons in `results/benchmark/<run-id>/comparison.md`:
+
+- **idle overhead** — extension merely loaded, no freezing;
+- **freeze benefit** — plain browser with 50 live heavy tabs vs. extension
+  browser with those tabs frozen.
+
+Defaults: 50 tabs, 3 trials, 15 s warmup, 30 samples every 2 s, 30 s quiesce
+wait. Memory is PSS on Linux and Working Set (RSS) on Windows; the two are not
+comparable. Publish benchmark runs with `--kind benchmark`.
+
 Headline results (see SUMMARY.md for all runs and thresholds): freeze success
 50/50, byte-exact restore, **80.49 % aggregate memory saving across 50 tabs**
 on Linux (PSS) and **86.07 %** on Windows (Working Set; claim 80 %), 100 % of a

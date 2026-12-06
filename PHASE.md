@@ -41,6 +41,7 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
 | `tests/messaging.test.mjs` | Base64 bridge round-trip through offscreen.js |
 | `scripts/` | OS launchers (`.sh`, `.ps1`, `.cmd`) + shared Bun task runner `cli.ts` |
 | `tools/thesis-verify/verify.ts` | Bun/TypeScript recorded verification harness: T01–T10, thresholds, JSON + `report.md` per run |
+| `tools/thesis-verify/bench.ts` | Standalone plain-Chrome vs. extension benchmark (idle overhead + freeze benefit) → `results/benchmark/<run-id>/` |
 | `tools/thesis-verify/platform_support.ts` | Cross-platform layer: Chrome discovery, RAM, process-tree kill, memory sampling, T09 decompress message (Linux + Windows) |
 | `tools/thesis-verify/cdp.ts` | Minimal CDP client + `Extensions.loadUnpacked` (Chrome 160 blocks `--load-extension`) |
 | `tools/thesis-verify/fixtures/` | Deterministic test pages served via `Bun.serve` on `127.0.0.1:8123` |
@@ -79,8 +80,9 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   `scripts/cli.ts`. CI uses `oven-sh/setup-bun@v2` on Ubuntu and Windows.
 - **Results are published through PR review.** `bun run publish-results -- --run
   <run-id>` creates a `results/<machine>-<run-id>` branch, stages only that run
-  directory plus `SUMMARY.md`, and pushes it for a PR. Direct pushes of result
-  commits to `main` are not used.
+  directory plus `SUMMARY.md`, and pushes it for a PR. Benchmark runs use
+  `--kind benchmark` and a `bench/<machine>-<run-id>` branch. Direct pushes of
+  result commits to `main` are not used.
 - **Windows support is implemented and unit-tested, but not yet run on a
   Windows machine.** OS behaviour lives in `platform_support.ts`: Chrome
   discovery (`Program Files`/`App Paths`), RAM and Working Set via
@@ -123,10 +125,15 @@ otherwise pass `--chrome "C:\path\to\chrome.exe"`. The OS launchers
 definitions. Load `dist/` via `chrome://extensions` → Developer mode → Load
 unpacked for manual checks.
 
+For a plain-Chrome vs. extension comparison run `bun run bench` (defaults:
+50 tabs, 3 trials). It writes `results/benchmark/<run-id>/comparison.md` with
+idle-overhead and freeze-benefit tables.
+
 To share a result, start from a clean checkout at `origin/main`, run
 `bun run publish-results -- --run <run-id> --dry-run`, then the same command
 without `--dry-run`, and open a PR to `main` for the pushed
-`results/<machine>-<run-id>` branch. CI reviews every result PR.
+`results/<machine>-<run-id>` branch. Add `--kind benchmark` for benchmark runs.
+CI reviews every result PR.
 
 ## Known Notes
 
