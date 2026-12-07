@@ -1,0 +1,340 @@
+{
+  "test": "T06",
+  "name": "aggregate memory saving across 50 tabs",
+  "run": "20261207024401",
+  "started": "2026-12-07T02:49:49.040Z",
+  "finished": "2026-12-07T02:51:28.781Z",
+  "threshold": "aggregate saving >= 50% (claim: 80%)",
+  "result": "pass",
+  "metrics": {
+    "tabs": 50,
+    "freeze_ok": 50,
+    "pss_before": 3003668992,
+    "pss_after": 575422464,
+    "pss_after_transient": 643915776,
+    "saved_bytes": 2428246528,
+    "saved_pct": 80.84,
+    "transient_saved_pct": 78.56,
+    "tabs_exited": 50,
+    "tabs_held_bytes": 2501056512,
+    "tab_reclaimed_pct": 100,
+    "avg_tab_mib": 47.7,
+    "baseline_after_mib": 548.8,
+    "memory_metric": "PSS",
+    "processes_before": 63,
+    "processes_after": 13,
+    "freeze_total_ms_p95": 62.30000000074506,
+    "rows": [
+      {
+        "url": "http://x068.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 64.29999999981374
+      },
+      {
+        "url": "http://x069.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 57
+      },
+      {
+        "url": "http://x070.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 56.299999999813735
+      },
+      {
+        "url": "http://x071.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55.700000000186265
+      },
+      {
+        "url": "http://x072.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 56.200000000186265
+      },
+      {
+        "url": "http://x073.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 59.40000000037253
+      },
+      {
+        "url": "http://x074.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 59.89999999944121
+      },
+      {
+        "url": "http://x075.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 55.5
+      },
+      {
+        "url": "http://x076.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13643,
+        "totalMs": 62.30000000074506
+      },
+      {
+        "url": "http://x077.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55.60000000055879
+      },
+      {
+        "url": "http://x078.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 53.89999999944121
+      },
+      {
+        "url": "http://x079.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 56.10000000055879
+      },
+      {
+        "url": "http://x080.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 57.59999999962747
+      },
+      {
+        "url": "http://x081.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 56
+      },
+      {
+        "url": "http://x082.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 55.60000000055879
+      },
+      {
+        "url": "http://x083.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 59.90000000037253
+      },
+      {
+        "url": "http://x084.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13642,
+        "totalMs": 52.700000000186265
+      },
+      {
+        "url": "http://x085.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13643,
+        "totalMs": 63
+      },
+      {
+        "url": "http://x086.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13643,
+        "totalMs": 54.09999999962747
+      },
+      {
+        "url": "http://x087.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 58.10000000055879
+      },
+      {
+        "url": "http://x088.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55.200000000186265
+      },
+      {
+        "url": "http://x089.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55.90000000037253
+      },
+      {
+        "url": "http://x090.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55.5
+      },
+      {
+        "url": "http://x091.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 52.700000000186265
+      },
+      {
+        "url": "http://x092.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 56.5
+      },
+      {
+        "url": "http://x093.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55.200000000186265
+      },
+      {
+        "url": "http://x094.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 55.5
+      },
+      {
+        "url": "http://x095.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55
+      },
+      {
+        "url": "http://x096.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 55
+      },
+      {
+        "url": "http://x097.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 53.799999999813735
+      },
+      {
+        "url": "http://x098.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 58.09999999962747
+      },
+      {
+        "url": "http://x099.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 58.09999999962747
+      },
+      {
+        "url": "http://x100.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13643,
+        "totalMs": 56
+      },
+      {
+        "url": "http://x101.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 55.799999999813735
+      },
+      {
+        "url": "http://x102.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 54.60000000055879
+      },
+      {
+        "url": "http://x103.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 38.09999999962747
+      },
+      {
+        "url": "http://x104.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13643,
+        "totalMs": 35.10000000055879
+      },
+      {
+        "url": "http://x105.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 39.200000000186265
+      },
+      {
+        "url": "http://x106.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 36
+      },
+      {
+        "url": "http://x107.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 37.09999999962747
+      },
+      {
+        "url": "http://x108.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 34.39999999944121
+      },
+      {
+        "url": "http://x109.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 34.299999999813735
+      },
+      {
+        "url": "http://x110.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 34.89999999944121
+      },
+      {
+        "url": "http://x111.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 36
+      },
+      {
+        "url": "http://x112.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 37.10000000055879
+      },
+      {
+        "url": "http://x113.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 35.09999999962747
+      },
+      {
+        "url": "http://x114.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13646,
+        "totalMs": 40.09999999962747
+      },
+      {
+        "url": "http://x115.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 37.200000000186265
+      },
+      {
+        "url": "http://x116.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13644,
+        "totalMs": 35.40000000037253
+      },
+      {
+        "url": "http://x117.lto.test:8123/heavy.html",
+        "ok": true,
+        "compressedBytes": 13645,
+        "totalMs": 33.69999999925494
+      }
+    ]
+  },
+  "notes": [
+    "all tabs froze",
+    "steady 80.8% vs transient 78.6%; avg tab 48 MiB, baseline 549 MiB"
+  ],
+  "artifacts": [],
+  "config": {
+    "tabs": 50,
+    "fixture": "heavy.html (+24 MiB deterministic heap)",
+    "sites": "distinct subdomains of lto.test"
+  }
+}

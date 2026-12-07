@@ -146,12 +146,13 @@ function osComparisonSvg(env: any, resultsRoot: string, currentRunDir: string): 
   <text x="${x + 150}" y="176" text-anchor="middle" font-size="10">run ${escapeXml(data.dir)}</text>` : `
   <text x="${x + 150}" y="150" text-anchor="middle" font-size="11" fill="#999">no run recorded</text>`}
   <text x="${x + 150}" y="220" text-anchor="middle" font-size="10" fill="#555">${escapeXml(data?.env.memory_metric ?? "—")}</text>`;
-  const current = { env, dir: env.run ?? "current" };
+  const currentName = String(env.run ?? currentRunDir.split(/[\\/]/).pop() ?? "current");
+  const current = { env, dir: currentName };
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <rect width="720" height="310" fill="#fafbfc"/>
   <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.7 — Generated OS metric comparison</text>
   <text x="360" y="46" text-anchor="middle" font-size="10" fill="#c62828">PSS and Working Set are not comparable across operating systems.</text>
-${card(os, env.memory_metric ?? "?", current, t06Saving(resultsRoot, currentRunDir), 30)}
+${card(os, env.memory_metric ?? "?", current, t06Saving(resultsRoot, currentName), 30)}
 ${card(otherOs, other?.env.memory_metric ?? "not recorded", other, other ? t06Saving(resultsRoot, other.dir) : null, 390)}
 </svg>`;
 }
@@ -186,23 +187,22 @@ function benchmarkSvg(env: any, summary: any): string {
   const idle = summary.idle ?? [], freeze = summary.freeze ?? [];
   const ratio = summary.idle_ratio;
   const saving = summary.freeze_saving_pct;
-  const rows = idle.map((t: any, i: number) => {
-    const f = freeze[i] ?? {};
-    return `
-  <text x="40" y="${120 + i * 34}" font-size="11">Trial ${t.trial}: plain ${mib(memoryOf(t.baseline))} MiB, ext ${mib(memoryOf(t.extension))} MiB, ratio ${round(t.ratio ?? 0, 4)}</text>
-  <text x="40" y="${300 + i * 34}" font-size="11">Trial ${t.trial}: frozen ${mib(f.extension?.freeze?.after_pss ?? 0)} MiB, saving ${round(f.saved_vs_plain_pct ?? 0, 1)}%</text>`;
-  }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="440" fill="#fafbfc"/>
+  const idleRows = idle.map((t: any, i: number) => `
+  <text x="40" y="${132 + i * 36}" font-size="11">Trial ${t.trial}: plain ${mib(memoryOf(t.baseline))} MiB, ext ${mib(memoryOf(t.extension))} MiB, ratio ${round(t.ratio ?? 0, 4)}</text>`).join("");
+  const freezeRows = freeze.map((t: any, i: number) => `
+  <text x="40" y="${342 + i * 36}" font-size="11">Trial ${t.trial}: frozen ${mib(t.extension?.freeze?.after_pss ?? 0)} MiB, saving ${round(t.saved_vs_plain_pct ?? 0, 1)}%</text>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="480" fill="#fafbfc"/>
   <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.6 — Generated plain-browser vs extension benchmark</text>
   <text x="360" y="48" text-anchor="middle" font-size="10" fill="#555">${escapeXml(env.os ?? "?")} · ${escapeXml(env.memory_metric ?? "?")} · ${summary.tabs} tabs · ${summary.trials} trials</text>
-  <rect x="20" y="70" width="680" height="180" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <rect x="20" y="68" width="680" height="192" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
   <text x="40" y="96" font-size="12" font-weight="700" fill="#0d47a1">Idle overhead — extension loaded, no freeze</text>
-  <text x="40" y="264" font-size="12" font-weight="700" fill="#0d47a1">Mean ratio = ${ratio === null || ratio === undefined ? "—" : round(ratio, 4)}</text>
-  <rect x="20" y="270" width="680" height="160" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="40" y="296" font-size="12" font-weight="700" fill="#1b5e20">Freeze benefit — plain live tabs vs frozen tabs</text>
-${rows}
-  <text x="40" y="420" font-size="12" font-weight="700" fill="#1b5e20">Mean saving vs plain = ${saving === null || saving === undefined ? "—" : `${round(saving, 1)}%`}</text>
+${idleRows}
+  <text x="40" y="248" font-size="12" font-weight="700" fill="#0d47a1">Mean ratio = ${ratio === null || ratio === undefined ? "—" : round(ratio, 4)}</text>
+  <rect x="20" y="278" width="680" height="192" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="40" y="306" font-size="12" font-weight="700" fill="#1b5e20">Freeze benefit — plain live tabs vs frozen tabs</text>
+${freezeRows}
+  <text x="40" y="458" font-size="12" font-weight="700" fill="#1b5e20">Mean saving vs plain = ${saving === null || saving === undefined ? "—" : `${round(saving, 1)}%`}</text>
 </svg>`;
 }
 
