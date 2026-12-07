@@ -783,6 +783,175 @@ Complementing the CDP suite, Bun unit tests assert:
 - base64 round-trip through the offscreen relay in a Node VM;
 - **absence of ML/probabilistic code** in the source tree.
 
+### 3.8.5 Recorded results and infographics
+
+The figures below convert the recorded JSON evidence into thesis visuals. Values come from the merged Linux run `20261207-linux-thesis-1` (T01–T10), the Windows run `20261202061405`, and the standalone benchmark `20261206233121`. Means are plain arithmetic means over the three benchmark trials; no weighting or interpolation is applied.
+
+**Figure 3.5** summarizes the ten-test matrix. Every tile carries the measured key value that was compared with its threshold.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="430" fill="#fafbfc"/>
+  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.5 — Verification matrix at a glance (run 20261207-linux-thesis-1, Linux PSS)</text>
+
+  <g font-size="9" fill="#1a1a2e">
+    <!-- row 1 -->
+    <rect x="16" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="80" y="76" text-anchor="middle" font-size="11" font-weight="700">T01 FREEZE</text>
+    <text x="80" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="80" y="124" text-anchor="middle">50 / 50 tabs</text>
+    <text x="80" y="142" text-anchor="middle">success 100%</text>
+
+    <rect x="156" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="220" y="76" text-anchor="middle" font-size="11" font-weight="700">T02 FIDELITY</text>
+    <text x="220" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="220" y="124" text-anchor="middle">HTML / forms /</text>
+    <text x="220" y="142" text-anchor="middle">scroll equal</text>
+
+    <rect x="296" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="360" y="76" text-anchor="middle" font-size="11" font-weight="700">T03 MODES</text>
+    <text x="360" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="360" y="124" text-anchor="middle">overlay / full /</text>
+    <text x="360" y="142" text-anchor="middle">auto-restore</text>
+
+    <rect x="436" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="500" y="76" text-anchor="middle" font-size="11" font-weight="700">T04 DUPLICATION</text>
+    <text x="500" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="500" y="124" text-anchor="middle">element ratio</text>
+    <text x="500" y="142" text-anchor="middle">1.0 (limit 1.10)</text>
+
+    <rect x="576" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="640" y="76" text-anchor="middle" font-size="11" font-weight="700">T05 PER TAB</text>
+    <text x="640" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="640" y="124" text-anchor="middle">100% per renderer</text>
+    <text x="640" y="142" text-anchor="middle">tree 66.43%</text>
+
+    <!-- row 2 -->
+    <rect x="16" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="80" y="198" text-anchor="middle" font-size="11" font-weight="700">T06 AGGREGATE</text>
+    <text x="80" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="80" y="246" text-anchor="middle">79.61% of 2797 MiB</text>
+    <text x="80" y="264" text-anchor="middle">45.8 MiB / tab</text>
+
+    <rect x="156" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="220" y="198" text-anchor="middle" font-size="11" font-weight="700">T07 IDLE COST</text>
+    <text x="220" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="220" y="246" text-anchor="middle">rho = 1.0001</text>
+    <text x="220" y="264" text-anchor="middle">limit 1.10</text>
+
+    <rect x="296" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="360" y="198" text-anchor="middle" font-size="11" font-weight="700">T08 LATENCY</text>
+    <text x="360" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="360" y="246" text-anchor="middle">freeze p95 19.6 ms</text>
+    <text x="360" y="264" text-anchor="middle">restore p95 147.7 ms</text>
+
+    <rect x="436" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="500" y="198" text-anchor="middle" font-size="11" font-weight="700">T09 DETERMINISM</text>
+    <text x="500" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="500" y="246" text-anchor="middle">1 distinct SHA-256</text>
+    <text x="500" y="264" text-anchor="middle">3 frozen runs</text>
+
+    <rect x="576" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="640" y="198" text-anchor="middle" font-size="11" font-weight="700">T10 STRESS</text>
+    <text x="640" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
+    <text x="640" y="246" text-anchor="middle">slope -0.0816%</text>
+    <text x="640" y="264" text-anchor="middle">per cycle, 0 errors</text>
+  </g>
+
+  <rect x="16" y="310" width="688" height="96" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="360" y="336" text-anchor="middle" font-size="12" font-weight="600" fill="#0d47a1">Thesis claims evidenced by this run</text>
+  <text x="360" y="360" text-anchor="middle" font-size="11">90% per tab  →  T05 = 100% renderer reclaimed (tree-level delta recorded separately)</text>
+  <text x="360" y="382" text-anchor="middle" font-size="11">80% aggregate  →  T06 = 79.61% of whole-tree PSS in steady state</text>
+  <text x="360" y="400" text-anchor="middle" font-size="10" fill="#555">Lossless  →  T02–T04; Deterministic  →  T09–T10; Usable  →  T07–T08</text>
+</svg>
+```
+
+**Figure 3.6** turns the standalone benchmark into a plain-browser vs. extension-browser comparison. The idle panel shows the cost of merely loading the extension; the freeze panel shows the memory actually reclaimed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="430" fill="#fafbfc"/>
+  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.6 — Plain Chrome vs. extension (50 tabs, 3 trials, Linux PSS)</text>
+
+  <!-- idle panel -->
+  <rect x="20" y="50" width="335" height="330" rx="8" fill="#ffffff" stroke="#90caf9"/>
+  <text x="187" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#0d47a1">Idle overhead (no freeze)</text>
+  <text x="40" y="106" font-size="10" fill="#444">Plain Chrome</text>
+  <rect x="40" y="114" width="252" height="24" fill="#90caf9"/>
+  <text x="300" y="131" font-size="10" fill="#1a1a2e">2517.9 MiB</text>
+  <text x="40" y="162" font-size="10" fill="#444">With extension</text>
+  <rect x="40" y="170" width="257" height="24" fill="#42a5f5"/>
+  <text x="305" y="187" font-size="10" fill="#1a1a2e">2569.7 MiB</text>
+  <text x="40" y="220" font-size="11" font-weight="600" fill="#0d47a1">Mean ratio rho = 1.0208</text>
+  <text x="40" y="242" font-size="10" fill="#555">(1.0172 + 1.0437 + 1.0016) / 3</text>
+  <text x="40" y="262" font-size="10" fill="#555">overhead about 2%; threshold 1.10</text>
+  <rect x="40" y="290" width="295" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="187" y="312" text-anchor="middle" font-size="10" fill="#1b5e20">Per-trial ratios</text>
+  <text x="187" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#1b5e20">1.0172 · 1.0437 · 1.0016</text>
+  <text x="187" y="349" text-anchor="middle" font-size="10" fill="#555">mean = 1.0208</text>
+
+  <!-- freeze panel -->
+  <rect x="365" y="50" width="335" height="330" rx="8" fill="#ffffff" stroke="#a5d6a7"/>
+  <text x="532" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#1b5e20">Freeze benefit (tabs frozen)</text>
+  <text x="385" y="106" font-size="10" fill="#444">Plain live tabs</text>
+  <rect x="385" y="114" width="252" height="24" fill="#ef9a9a"/>
+  <text x="645" y="131" font-size="10" fill="#1a1a2e">2517.9 MiB</text>
+  <text x="385" y="162" font-size="10" fill="#444">Extension frozen</text>
+  <rect x="385" y="170" width="51" height="24" fill="#66bb6a"/>
+  <text x="444" y="187" font-size="10" fill="#1a1a2e">513.8 MiB</text>
+  <text x="385" y="220" font-size="11" font-weight="600" fill="#1b5e20">Mean saving vs plain = 79.6%</text>
+  <text x="385" y="242" font-size="10" fill="#555">(79.2 + 79.3 + 80.3) / 3</text>
+  <text x="385" y="262" font-size="10" fill="#555">(2517.9 - 513.8) / 2517.9 = 79.6%</text>
+  <rect x="385" y="290" width="295" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="532" y="312" text-anchor="middle" font-size="10" fill="#1b5e20">Mean latency (nearest-rank p95 per trial)</text>
+  <text x="532" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#1b5e20">freeze 121.0 ms · restore 237.8 ms</text>
+  <text x="532" y="349" text-anchor="middle" font-size="10" fill="#555">budget: 2000 ms / 5000 ms</text>
+
+  <text x="360" y="404" text-anchor="middle" font-size="10" fill="#555">Bars are proportional to mean MiB. Raw evidence: results/benchmark/20261206233121/</text>
+</svg>
+```
+
+**Table 3.1 — Mean calculation sheet.** Each mean is the arithmetic average of the three recorded trials; the last row derives the saving from the two mean masses, which reproduces the mean of the three per-trial percentages.
+
+| Quantity | Trial 1 | Trial 2 | Trial 3 | Mean calculation | Mean |
+|---|---:|---:|---:|---|---:|
+| Plain live memory (MiB) | 2487.2 | 2487.5 | 2579.1 | (2487.2 + 2487.5 + 2579.1) / 3 | **2517.9** |
+| Extension idle memory (MiB) | 2529.9 | 2596.1 | 2583.1 | (2529.9 + 2596.1 + 2583.1) / 3 | **2569.7** |
+| Idle overhead ratio | 1.0172 | 1.0437 | 1.0016 | (1.0172 + 1.0437 + 1.0016) / 3 | **1.0208** |
+| Extension frozen memory (MiB) | 518.0 | 515.5 | 507.9 | (518.0 + 515.5 + 507.9) / 3 | **513.8** |
+| Saving vs plain (%) | 79.2 | 79.3 | 80.3 | (79.2 + 79.3 + 80.3) / 3 | **79.6** |
+| Derived from means (%) | — | — | — | (2517.9 − 513.8) / 2517.9 | **79.6** |
+| Freeze p95 (ms) | 143.0 | 160.3 | 59.8 | (143.0 + 160.3 + 59.8) / 3 | **121.0** |
+| Restore p95 (ms) | 236.4 | 239.5 | 237.6 | (236.4 + 239.5 + 237.6) / 3 | **237.8** |
+
+**Figure 3.7** keeps the two operating systems visually separate. Working Set counts shared pages in every process, so Windows percentages are systematically larger than Linux PSS percentages; the numbers are evidence for each platform independently, not for a cross-platform comparison.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="300" fill="#fafbfc"/>
+  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.7 — Same claim, two memory metrics: do not compare across OS</text>
+
+  <rect x="30" y="55" width="300" height="180" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="180" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#0d47a1">Linux — PSS</text>
+  <text x="180" y="112" text-anchor="middle" font-size="11">proportional set size</text>
+  <text x="180" y="146" text-anchor="middle" font-size="12" font-weight="600">T06 aggregate 79.61%</text>
+  <text x="180" y="172" text-anchor="middle" font-size="11">2797 MiB before → 570 MiB after</text>
+  <text x="180" y="198" text-anchor="middle" font-size="11">T07 idle ratio 1.0001</text>
+  <text x="180" y="220" text-anchor="middle" font-size="10" fill="#555">run 20261207-linux-thesis-1</text>
+
+  <rect x="390" y="55" width="300" height="180" rx="8" fill="#fff3e0" stroke="#ef6c00"/>
+  <text x="540" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#e65100">Windows — Working Set (RSS)</text>
+  <text x="540" y="112" text-anchor="middle" font-size="11">PowerShell/CIM over the Chrome tree</text>
+  <text x="540" y="146" text-anchor="middle" font-size="12" font-weight="600">T06 aggregate 86.07%</text>
+  <text x="540" y="172" text-anchor="middle" font-size="11">5650 MiB before → 787 MiB after</text>
+  <text x="540" y="198" text-anchor="middle" font-size="11">T07 idle ratio 1.0799</text>
+  <text x="540" y="220" text-anchor="middle" font-size="10" fill="#555">run 20261202061405</text>
+
+  <rect x="30" y="250" width="660" height="34" rx="6" fill="#ffebee" stroke="#c62828"/>
+  <text x="360" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="#b71c1c">Shared pages are counted in every Windows process; PSS apportions them. Report each OS separately.</text>
+</svg>
+```
+
 ---
 
 ## 3.9 Development Methodology
