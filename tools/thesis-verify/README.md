@@ -108,6 +108,15 @@ wait. Override with `--tabs`, `--trials`, `--warmup`, `--sample-count`,
 `trial-N-extension-frozen.json`, plus `summary.json` and `comparison.md`.
 Publish with `bun run publish-results -- --run <run-id> --kind benchmark`.
 
+Every run writes SVG + PNG infographics into `<run-dir>/figures/`. To refresh
+the Chapter 3 images from a chosen run:
+
+```sh
+bun run figures -- --run <run-id>                  # regeneration only
+bun run figures -- --run <run-id> --publish       # update docs/figures/ + chapter
+# add --kind benchmark for a benchmark run
+```
+
 ## Publishing a run for PR review
 
 Teammates publish each run as a branch and open a PR; result commits never go

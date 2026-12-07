@@ -78,6 +78,11 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   Python, venv, `smem` or `zstd` CLI is needed. `scripts/bootstrap.sh` /
   `.ps1` / `.cmd` install Bun only after confirmation, then delegate to
   `scripts/cli.ts`. CI uses `oven-sh/setup-bun@v2` on Ubuntu and Windows.
+- **Every `verify` and `bench` run generates infographics automatically.**
+  SVG + PNG figures are written into `<run-dir>/figures/`, including failed
+  runs (with red result tiles). The explicit `bun run figures -- --run <id>
+  [--kind benchmark] --publish` command copies a chosen run's PNGs into
+  `docs/figures/` and rewrites the Chapter 3 image links.
 - **The thesis draft now covers Chapters 2 and 3 only.**
   `docs/chapter2-chapter3-thesis.md` contains a new Chapter 2 literature review
   (browser process model, native tab unloading, state preservation, zstd, MV3

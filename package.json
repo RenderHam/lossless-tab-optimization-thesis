@@ -13,6 +13,7 @@
     "test": "bun scripts/cli.ts test",
     "verify": "bun scripts/cli.ts verify",
     "bench": "bun scripts/cli.ts bench",
+    "figures": "bun scripts/cli.ts figures",
     "publish-results": "bun scripts/cli.ts publish-results",
     "report": "bun scripts/cli.ts report",
     "summary": "bun scripts/cli.ts summary",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.0.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/bun": "^1.4.5",
     "@types/chrome": "^0.0.280",
     "typescript": "^5.6.3",

@@ -1,0 +1,279 @@
+/**
+ * Generate infographics from recorded verification / benchmark runs.
+ *
+ * Every `verify` or `bench` run writes SVG + PNG figures into its own run
+ * directory. The explicit `bun run figures --run <id> --publish` command
+ * copies a chosen run's PNGs into docs/figures/ and rewrites the Chapter 3
+ * image links. PNG scale is 2x the 720-unit SVG width (1440 px) — enough for
+ * print without bloating the repository.
+ */
+
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { Resvg } from "@resvg/resvg-js";
+
+const TEST_NAMES: Record<string, string> = {
+  T01: "Freeze success", T02: "Byte-exact fidelity", T03: "Restore modes",
+  T04: "No duplicated UI", T05: "Per-tab saving", T06: "Aggregate saving",
+  T07: "Idle overhead", T08: "Latency p95", T09: "Determinism", T10: "Stress / leak",
+};
+
+const round = (v: number, digits = 2): number => Number(v.toFixed(digits));
+const mib = (bytes: number): string => round(bytes / 2 ** 20, 1).toLocaleString("en-US");
+
+function readJson(path: string): any | null {
+  try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; }
+}
+
+function escapeXml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderSvg(svg: string, pngPath: string): string {
+  mkdirSync(join(pngPath, ".."), { recursive: true });
+  const rendered = new Resvg(svg, {
+    fitTo: { mode: "width", value: 1440 },
+    font: { loadSystemFonts: true },
+  }).render();
+  writeFileSync(pngPath, rendered.asPng());
+  return pngPath;
+}
+
+function writeFigure(dir: string, name: string, svg: string): { svg: string; png: string } {
+  mkdirSync(dir, { recursive: true });
+  const svgPath = join(dir, `${name}.svg`);
+  const pngPath = join(dir, `${name}.png`);
+  writeFileSync(svgPath, svg);
+  renderSvg(svg, pngPath);
+  return { svg: svgPath, png: pngPath };
+}
+
+function keyMetric(rec: any): string {
+  if (!rec) return "not recorded";
+  const m = rec.metrics ?? {};
+  switch (rec.test) {
+    case "T01": return `success ${round((m.success_rate ?? 0) * 100, 1)}%`;
+    case "T02": return "HTML / forms / scroll equal";
+    case "T03": return m.auto_restore_ok ? "auto-restore ok" : "auto-restore failed";
+    case "T04": return `ratio ${m.max_ratio}`;
+    case "T05": return `per tab ${m.mean_saved_pct}% · tree ${m.mean_tree_saved_pct}%`;
+    case "T06": return `${m.saved_pct}% of ${mib(m.pss_before ?? 0)} MiB`;
+    case "T07": return `rho ${m.ratio}`;
+    case "T08": return `p95 ${round(m.freeze_total_ms_p95 ?? 0, 1)}/${round(m.restore_total_ms_p95 ?? 0, 1)} ms`;
+    case "T09": return `${m.distinct_hashes} hash(es)`;
+    case "T10": return `slope ${m.slope_pct_per_cycle}%/cycle`;
+    default: return "";
+  }
+}
+
+function loadVerificationRecords(runDir: string): any[] {
+  return readdirSync(runDir).filter((f) => /^T\d{2}\.json$/.test(f))
+    .map((f) => readJson(join(runDir, f))).filter(Boolean);
+}
+
+function wrapMetric(text: string, max = 22): [string, string] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= max) { current = candidate; continue; }
+    if (current) lines.push(current);
+    current = word.slice(0, max);
+    if (lines.length === 1) break;
+  }
+  if (lines.length < 2 && current) lines.push(current);
+  return [lines[0] ?? "", lines[1] ?? ""];
+}
+
+function verificationSvg(env: any, records: any[]): string {
+  const byTest = new Map(records.map((r) => [r.test, r]));
+  const tiles = Object.keys(TEST_NAMES).map((tid, i) => {
+    const rec = byTest.get(tid);
+    const result = rec ? String(rec.result).toUpperCase() : "—";
+    const color = rec ? (result === "PASS" ? "#2e7d32" : "#c62828") : "#777";
+    const fill = rec ? (result === "PASS" ? "#e8f5e9" : "#ffebee") : "#f5f5f5";
+    const x = 16 + (i % 5) * 136;
+    const y = 58 + Math.floor(i / 5) * 118;
+    const [line1, line2] = wrapMetric(keyMetric(rec));
+    return `
+  <rect x="${x}" y="${y}" width="128" height="106" rx="8" fill="${fill}" stroke="${color}"/>
+  <text x="${x + 64}" y="${y + 22}" text-anchor="middle" font-size="10" font-weight="700">${tid} ${escapeXml(TEST_NAMES[tid])}</text>
+  <text x="${x + 64}" y="${y + 44}" text-anchor="middle" font-size="10" font-weight="700" fill="${color}">${result}</text>
+  <text x="${x + 64}" y="${y + 70}" text-anchor="middle" font-size="8" fill="#333">${escapeXml(line1)}</text>
+  <text x="${x + 64}" y="${y + 84}" text-anchor="middle" font-size="8" fill="#333">${escapeXml(line2)}</text>`;
+  }).join("");
+
+  const failed = records.filter((r) => r.result !== "pass").length;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="320" fill="#fafbfc"/>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.5 — Generated verification dashboard (${escapeXml(env.run ?? "run")})</text>
+  <text x="360" y="46" text-anchor="middle" font-size="10" fill="#555">${escapeXml(env.os ?? "?")} · ${escapeXml(env.memory_metric ?? "?")} · ${records.length} record(s) · ${failed} not passing</text>
+${tiles}
+  <rect x="16" y="298" width="688" height="14" fill="none"/>
+</svg>`;
+}
+
+function latestRunByOs(resultsRoot: string, os: string): { env: any; dir: string } | null {
+  if (!existsSync(resultsRoot)) return null;
+  const found: { env: any; dir: string }[] = [];
+  for (const name of readdirSync(resultsRoot, { withFileTypes: true })) {
+    if (!name.isDirectory()) continue;
+    const env = readJson(join(resultsRoot, name.name, "env.json"));
+    if (env?.os === os && env?.timestamp) found.push({ env, dir: name.name });
+  }
+  found.sort((a, b) => String(b.env.timestamp).localeCompare(String(a.env.timestamp)));
+  return found[0] ?? null;
+}
+
+function t06Saving(resultsRoot: string, dir: string): string | null {
+  const rec = readJson(join(resultsRoot, dir, "T06.json"));
+  const value = rec?.metrics?.saved_pct;
+  return typeof value === "number" ? `${value}%` : null;
+}
+
+function osComparisonSvg(env: any, resultsRoot: string, currentRunDir: string): string {
+  const os = env.os ?? "?";
+  const otherOs = os === "Windows" ? "Linux" : "Windows";
+  const other = latestRunByOs(resultsRoot, otherOs);
+  const card = (label: string, metric: string, data: { env: any; dir: string } | null, saving: string | null, x: number) => `
+  <rect x="${x}" y="60" width="300" height="190" rx="8" fill="#ffffff" stroke="#454"/>
+  <text x="${x + 150}" y="88" text-anchor="middle" font-size="13" font-weight="700">${label}</text>
+  <text x="${x + 150}" y="112" text-anchor="middle" font-size="10" fill="#555">${metric}</text>
+  ${data ? `
+  <text x="${x + 150}" y="150" text-anchor="middle" font-size="11">T06 ${escapeXml(saving ?? "recorded")}</text>
+  <text x="${x + 150}" y="176" text-anchor="middle" font-size="10">run ${escapeXml(data.dir)}</text>` : `
+  <text x="${x + 150}" y="150" text-anchor="middle" font-size="11" fill="#999">no run recorded</text>`}
+  <text x="${x + 150}" y="220" text-anchor="middle" font-size="10" fill="#555">${escapeXml(data?.env.memory_metric ?? "—")}</text>`;
+  const current = { env, dir: env.run ?? "current" };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="310" fill="#fafbfc"/>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.7 — Generated OS metric comparison</text>
+  <text x="360" y="46" text-anchor="middle" font-size="10" fill="#c62828">PSS and Working Set are not comparable across operating systems.</text>
+${card(os, env.memory_metric ?? "?", current, t06Saving(resultsRoot, currentRunDir), 30)}
+${card(otherOs, other?.env.memory_metric ?? "not recorded", other, other ? t06Saving(resultsRoot, other.dir) : null, 390)}
+</svg>`;
+}
+
+export function generateVerificationFigures(runDir: string, resultsRoot: string): string[] {
+  const env = readJson(join(runDir, "env.json")) ?? {};
+  const records = loadVerificationRecords(runDir);
+  const figuresDir = join(runDir, "figures");
+  const dashboard = writeFigure(figuresDir, "figure3-5-dashboard", verificationSvg(env, records));
+  const osComparison = writeFigure(figuresDir, "figure3-7-os-comparison",
+    osComparisonSvg(env, resultsRoot, runDir));
+
+  const lines = [
+    "# Generated figures", "",
+    `![Figure 3.5 — Verification dashboard](figures/${"figure3-5-dashboard.png"})`,
+    "",
+    `![Figure 3.7 — OS metric comparison](figures/${"figure3-7-os-comparison.png"})`,
+    "",
+    "| Test | Result | Key metric |", "|---|---|---|",
+  ];
+  for (const tid of Object.keys(TEST_NAMES)) {
+    const rec = records.find((r) => r.test === tid);
+    lines.push(`| ${tid} | ${rec ? String(rec.result).toUpperCase() : "—"} | ${keyMetric(rec)} |`);
+  }
+  lines.push("");
+  const mdPath = join(figuresDir, "figures.md");
+  writeFileSync(mdPath, lines.join("\n"));
+  return [dashboard.png, osComparison.png, mdPath];
+}
+
+function benchmarkSvg(env: any, summary: any): string {
+  const idle = summary.idle ?? [], freeze = summary.freeze ?? [];
+  const ratio = summary.idle_ratio;
+  const saving = summary.freeze_saving_pct;
+  const rows = idle.map((t: any, i: number) => {
+    const f = freeze[i] ?? {};
+    return `
+  <text x="40" y="${120 + i * 34}" font-size="11">Trial ${t.trial}: plain ${mib(memoryOf(t.baseline))} MiB, ext ${mib(memoryOf(t.extension))} MiB, ratio ${round(t.ratio ?? 0, 4)}</text>
+  <text x="40" y="${300 + i * 34}" font-size="11">Trial ${t.trial}: frozen ${mib(f.extension?.freeze?.after_pss ?? 0)} MiB, saving ${round(f.saved_vs_plain_pct ?? 0, 1)}%</text>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="440" fill="#fafbfc"/>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.6 — Generated plain-browser vs extension benchmark</text>
+  <text x="360" y="48" text-anchor="middle" font-size="10" fill="#555">${escapeXml(env.os ?? "?")} · ${escapeXml(env.memory_metric ?? "?")} · ${summary.tabs} tabs · ${summary.trials} trials</text>
+  <rect x="20" y="70" width="680" height="180" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="40" y="96" font-size="12" font-weight="700" fill="#0d47a1">Idle overhead — extension loaded, no freeze</text>
+  <text x="40" y="264" font-size="12" font-weight="700" fill="#0d47a1">Mean ratio = ${ratio === null || ratio === undefined ? "—" : round(ratio, 4)}</text>
+  <rect x="20" y="270" width="680" height="160" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="40" y="296" font-size="12" font-weight="700" fill="#1b5e20">Freeze benefit — plain live tabs vs frozen tabs</text>
+${rows}
+  <text x="40" y="420" font-size="12" font-weight="700" fill="#1b5e20">Mean saving vs plain = ${saving === null || saving === undefined ? "—" : `${round(saving, 1)}%`}</text>
+</svg>`;
+}
+
+function memoryOf(result: any): number {
+  return result?.stats?.pss_bytes?.mean ?? result?.stats?.rss_bytes?.mean ?? 0;
+}
+
+export function generateBenchmarkFigures(runDir: string): string[] {
+  const env = readJson(join(runDir, "env.json")) ?? {};
+  const summary = readJson(join(runDir, "summary.json")) ?? {};
+  const figuresDir = join(runDir, "figures");
+  const comparison = writeFigure(figuresDir, "figure3-6-comparison", benchmarkSvg(env, summary));
+
+  const lines = ["# Generated figures", "",
+    `![Figure 3.6 — Plain browser vs extension](figures/figure3-6-comparison.png)`, "",
+    "| Quantity | Mean |", "|---|---|",
+    `| Idle overhead ratio | ${summary.idle_ratio === null || summary.idle_ratio === undefined ? "—" : round(summary.idle_ratio, 4)} |`,
+    `| Saving vs plain (%) | ${summary.freeze_saving_pct === null || summary.freeze_saving_pct === undefined ? "—" : round(summary.freeze_saving_pct, 1)} |`,
+    ""];
+  const mdPath = join(figuresDir, "figures.md");
+  writeFileSync(mdPath, lines.join("\n"));
+  return [comparison.png, mdPath];
+}
+
+/** Copy one run's generated PNGs into the thesis and replace inline SVG blocks. */
+export function publishThesisFigures(runDir: string, kind: "verification" | "benchmark",
+                                     chapterPath: string): string[] {
+  const sourceDir = join(runDir, "figures");
+  if (!existsSync(sourceDir)) throw new Error(`no generated figures in ${sourceDir}`);
+  const targetDir = join(chapterPath, "..", "figures");
+  mkdirSync(targetDir, { recursive: true });
+
+  const names = kind === "verification"
+    ? ["figure3-5-dashboard", "figure3-7-os-comparison"]
+    : ["figure3-6-comparison"];
+  for (const name of names) {
+    const source = join(sourceDir, `${name}.png`);
+    if (!existsSync(source)) throw new Error(`missing ${source}`);
+    copyFileSync(source, join(targetDir, `${name}.png`));
+  }
+
+  let markdown = readFileSync(chapterPath, "utf8");
+  const markers: Record<string, string> = {
+    "figure3-5-dashboard": "Figure 3.5",
+    "figure3-7-os-comparison": "Figure 3.7",
+    "figure3-6-comparison": "Figure 3.6",
+  };
+  for (const name of names) {
+    const marker = markers[name];
+    const lines = markdown.split("\n");
+    let start = -1, end = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].trim() !== "```svg") continue;
+      for (let j = i + 1; j < lines.length; j++) {
+        if (lines[j].trim() === "```") {
+          if (lines.slice(i, j + 1).some((line) => line.includes(marker))) {
+            start = i; end = j;
+          }
+          break;
+        }
+      }
+      if (start >= 0) break;
+    }
+    if (start < 0 || end < 0) continue;
+    const detail = lines.slice(start, end + 1).find((line) => line.includes(`${marker} —`))
+      ?.match(new RegExp(`${marker} — ([^<]+)`))?.[1]?.trim() ?? "generated figure";
+    const caption = `${marker} — ${detail}`;
+    lines.splice(start, end - start + 1,
+      `![${caption}](figures/${name}.png)`);
+    markdown = lines.join("\n");
+  }
+  writeFileSync(chapterPath, markdown);
+  return names.map((name) => join(targetDir, `${name}.png`));
+}

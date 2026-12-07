@@ -86,6 +86,7 @@ macOS and Windows.
 | `bun run bench` | Plain Chrome vs. extension benchmark (idle + freeze benefit) |
 | `bun run summary` | Regenerate `results/verification/SUMMARY.md` |
 | `bun run publish-results` | Publish a verification or benchmark run as a PR branch |
+| `bun run figures` | Regenerate a run's infographics; `--publish` copies PNGs into Chapter 3 |
 
 **Always use `bun run build` before loading the extension.** A successful run
 prints a clean Vite asset list; `dist/` is a build artifact and is gitignored.
@@ -391,6 +392,16 @@ Each trial stores `trial-N-baseline.json`, `trial-N-extension-idle.json` and
 `trial-N-extension-frozen.json`. Linux records PSS, Windows records Working
 Set (RSS); numbers from different OSes are not comparable. Publish a benchmark
 run with `bun run publish-results -- --run <run-id> --kind benchmark`.
+
+Both `verify` and `bench` generate SVG + PNG figures into `<run-dir>/figures/`
+at the end of every run, including failed and aborted runs (fail tiles are
+red). `@resvg/resvg-js` rasterizes at 1440 px width (2x the SVG viewBox).
+The thesis chapter is updated only by the explicit command:
+
+```sh
+bun run figures -- --run <run-id> --publish
+# add --kind benchmark for a benchmark run
+```
 
 ---
 

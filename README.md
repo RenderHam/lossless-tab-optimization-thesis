@@ -118,6 +118,14 @@ Linux measures PSS from `/proc/smaps_rollup`; Windows measures Working Set (RSS)
 Every run records which metric it used, and the two are not directly
 comparable. No `smem`, `zstd` CLI, Python or venv is needed.
 
+Every `verify` and `bench` run also writes SVG + PNG infographics into its own
+run directory (`figures/`). To put a chosen run's figures into Chapter 3:
+
+```sh
+bun run figures -- --run <run-id>                  # regenerate only
+bun run figures -- --run <run-id> --publish       # also update docs/figures/ and the chapter
+```
+
 ```sh
 bun test          # extension contracts + platform unit tests
 bun run typecheck # extension and tooling

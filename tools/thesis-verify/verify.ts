@@ -19,6 +19,7 @@ import { platform } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CDPError, ChromeSession, Page } from "./cdp.ts";
+import { generateVerificationFigures } from "./figures.ts";
 import {
   CLK_TCK, IS_WINDOWS, MEMORY_PSS, MEMORY_WORKING_SET,
   chromeVersion, decompressRequestJs, findChrome, machineMemoryKb,
@@ -1406,9 +1407,9 @@ async function main(): Promise<void> {
   if (unknown.length) throw new Error(`unknown tests: ${unknown.join(", ")}`);
   const ctx = new Harness(args);
   console.log(`run ${ctx.runId}: ${wanted.join(", ")}`);
-  await ctx.start();
-  console.log(`extension loaded: ${ctx.session?.extensionId}`);
   try {
+    await ctx.start();
+    console.log(`extension loaded: ${ctx.session?.extensionId}`);
     for (const tid of wanted) {
       console.log(`--- ${tid}: ${TEST_NAMES[tid]}`);
       await TESTS[tid](ctx);
@@ -1416,8 +1417,18 @@ async function main(): Promise<void> {
   } finally {
     try { await ctx.ext?.cleanupSnapshots(); } catch { /* ignore */ }
     try { await ctx.stop(); } catch (error) { console.log(`warning: cleanup failed: ${error}`); }
-    console.log(`report: ${writeReport(ctx.runDir)}`);
-    try { writeSummary(); } catch (error) { console.log(`summary update skipped: ${error}`); }
+    const hasRecords = existsSync(join(ctx.runDir, "env.json")) ||
+      readdirSync(ctx.runDir).some((f) => /^T\d{2}\.json$/.test(f));
+    if (hasRecords) {
+      console.log(`report: ${writeReport(ctx.runDir)}`);
+      try { writeSummary(); } catch (error) { console.log(`summary update skipped: ${error}`); }
+      try {
+        const figures = generateVerificationFigures(ctx.runDir, RESULTS);
+        console.log(`figures: ${figures.length} file(s) in ${join(ctx.runDir, "figures")}`);
+      } catch (error) {
+        console.log(`figure generation skipped: ${error}`);
+      }
+    }
   }
 }
 

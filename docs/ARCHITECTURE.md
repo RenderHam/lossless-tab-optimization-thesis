@@ -437,6 +437,9 @@ hop.
   [`tools/thesis-verify/README.md`](../tools/thesis-verify/README.md).
 - **`tools/thesis-verify/tests/`** — Bun unit tests for the platform layer
   (both OS branches, injected fakes, no browser).
+- **`tools/thesis-verify/figures.ts`** — generates SVG + PNG infographics from
+  each verification/benchmark run and can publish a chosen run's images into
+  the Chapter 3 draft.
 - **`tools/thesis-verify/bench.ts`** — standalone plain-Chrome vs. extension
   benchmark; writes idle-overhead and freeze-benefit tables under
   `results/benchmark/<run-id>/`.

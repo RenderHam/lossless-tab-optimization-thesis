@@ -19,6 +19,7 @@ import { platform } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CDPError, ChromeSession, Page } from "./cdp.ts";
+import { generateBenchmarkFigures } from "./figures.ts";
 import {
   CLK_TCK, IS_WINDOWS, MEMORY_PSS, MEMORY_WORKING_SET,
   chromeVersion, findChrome, machineMemoryKb, sampleMemory, sleep,
@@ -512,6 +513,12 @@ async function main(): Promise<void> {
   writeFileSync(join(runDir, "summary.json"), JSON.stringify(summary, null, 2));
   console.log(`report: ${writeReport(runDir)}`);
   console.log(`summary: ${join(runDir, "summary.json")}`);
+  try {
+    const figures = generateBenchmarkFigures(runDir);
+    console.log(`figures: ${figures.length} file(s) in ${join(runDir, "figures")}`);
+  } catch (error) {
+    console.log(`figure generation skipped: ${error}`);
+  }
 }
 
 if (import.meta.main) await main();

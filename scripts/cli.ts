@@ -14,12 +14,15 @@ import { existsSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  generateBenchmarkFigures, generateVerificationFigures, publishThesisFigures,
+} from "../tools/thesis-verify/figures.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 const COMMANDS = [
   "setup", "dev", "test", "typecheck", "build", "preview",
-  "verify", "bench", "report", "summary", "publish-results", "doctor", "help",
+  "verify", "bench", "figures", "report", "summary", "publish-results", "doctor", "help",
 ] as const;
 
 type Command = (typeof COMMANDS)[number];
@@ -137,6 +140,8 @@ function help(): void {
   console.log("  preview     Preview the built extension");
   console.log("  verify      Run the recorded T01–T10 verification suite (needs Chrome)");
   console.log("  bench       Plain Chrome vs extension benchmark (idle + freeze benefit)");
+  console.log("  figures     Regenerate figures for a run, optionally publish to Chapter 3:");
+  console.log("              bun run figures -- --run <id> [--kind verification|benchmark] [--publish]");
   console.log("  report      Regenerate a run report: report --run <run-id>");
   console.log("  summary     Regenerate results/verification/SUMMARY.md");
   console.log("  publish-results  Publish one run as a branch for PR review:");
@@ -329,6 +334,53 @@ async function main(): Promise<number> {
         return 1;
       }
       return run("bun", [harness, "run", ...rest]);
+    }
+    case "figures": {
+      const opts = parseArgs(rest);
+      const runId = String(opts.run ?? "");
+      if (!runId || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runId)) {
+        console.error("Use --run <run-id>.");
+        return 2;
+      }
+      const verificationDir = join(ROOT, "results", "verification", runId);
+      const benchmarkDir = join(ROOT, "results", "benchmark", runId);
+      const verification = existsSync(join(verificationDir, "env.json"));
+      const benchmark = existsSync(join(benchmarkDir, "env.json"));
+      const requested = opts.kind ? String(opts.kind) : "";
+      let kind: "verification" | "benchmark";
+      if (requested === "verification" || requested === "benchmark") kind = requested;
+      else if (verification && !benchmark) kind = "verification";
+      else if (benchmark && !verification) kind = "benchmark";
+      else {
+        console.error("Could not determine run type. Use --kind verification|benchmark.");
+        return 1;
+      }
+      const runDir = kind === "benchmark" ? benchmarkDir : verificationDir;
+      if (!existsSync(runDir)) {
+        console.error(`No such run: ${runDir}`);
+        return 1;
+      }
+      let files: string[];
+      try {
+        files = kind === "benchmark"
+          ? generateBenchmarkFigures(runDir)
+          : generateVerificationFigures(runDir, join(ROOT, "results", "verification"));
+      } catch (error) {
+        console.error(`Figure generation failed: ${error}`);
+        return 1;
+      }
+      console.log(`Generated ${files.length} figure file(s) in ${join(runDir, "figures")}`);
+      if (opts.publish) {
+        try {
+          const published = publishThesisFigures(runDir, kind,
+            join(ROOT, "docs", "chapter2-chapter3-thesis.md"));
+          console.log(`Published to thesis: ${published.map((p) => p.replace(ROOT, "")).join(", ")}`);
+        } catch (error) {
+          console.error(`Publish to thesis failed: ${error}`);
+          return 1;
+        }
+      }
+      return 0;
     }
     case "publish-results": {
       const opts = parseArgs(rest);
