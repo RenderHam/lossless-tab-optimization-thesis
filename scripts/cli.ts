@@ -274,7 +274,10 @@ function publishResults(runId: string, dryRun: boolean, requestedKind?: string):
 
 /** The verification harness is TypeScript after the Bun migration. */
 function verifyArgs(args: string[]): string[] {
-  return args.length ? args : ["run", "--tests", "all"];
+  if (!args.length) return ["run", "--tests", "all"];
+  // Allow both `bun run verify -- --tests T09` and
+  // `bun run verify -- run --tests T09`.
+  return args[0].startsWith("--") ? ["run", ...args] : args;
 }
 
 async function main(): Promise<number> {
