@@ -225,7 +225,9 @@ function publishResults(runId: string, dryRun: boolean, requestedKind?: string):
   }
 
   const status = git(["status", "--porcelain"]);
-  const unexpected = status.stdout.split("\n").map((line) => line.trim()).filter(Boolean)
+  // Porcelain format is XY + space + path. Do not trim: " M path" would lose
+  // the leading space and slice(3) would cut the first character of the path.
+  const unexpected = status.stdout.split("\n").filter((line) => line.length > 3)
     .filter((line) => {
       const path = line.slice(3).replace(/^"|"$/g, "");
       return !extraFiles.includes(path) && !path.startsWith(`${runRel}/`);
