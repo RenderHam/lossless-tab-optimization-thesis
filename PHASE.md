@@ -78,6 +78,10 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   Python, venv, `smem` or `zstd` CLI is needed. `scripts/bootstrap.sh` /
   `.ps1` / `.cmd` install Bun only after confirmation, then delegate to
   `scripts/cli.ts`. CI uses `oven-sh/setup-bun@v2` on Ubuntu and Windows.
+- **Latency percentiles now have a curved diagram.** Figure 3.8 is generated
+  from T08 freeze/restore timings as smooth percentile curves with the p95
+  point marked; it is produced on every verification run and published with
+  `--publish`.
 - **Chapter figures are real `.svg` image files.** `bun run figures -- --extract`
   converted every inline `<svg>` code block into `docs/figures/figure3-N.svg`
   (with a PNG companion) and rewrote the Markdown to embed the SVG.

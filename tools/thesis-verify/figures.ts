@@ -40,12 +40,17 @@ function renderSvg(svg: string, pngPath: string): string {
   return pngPath;
 }
 
+function normalizeSvg(svg: string): string {
+  return svg.split("\n").map((line) => line.replace(/\s+$/, "")).join("\n");
+}
+
 function writeFigure(dir: string, name: string, svg: string): { svg: string; png: string } {
   mkdirSync(dir, { recursive: true });
   const svgPath = join(dir, `${name}.svg`);
   const pngPath = join(dir, `${name}.png`);
-  writeFileSync(svgPath, svg);
-  renderSvg(svg, pngPath);
+  const clean = normalizeSvg(svg);
+  writeFileSync(svgPath, clean);
+  renderSvg(clean, pngPath);
   return { svg: svgPath, png: pngPath };
 }
 
@@ -157,6 +162,78 @@ ${card(otherOs, other?.env.memory_metric ?? "not recorded", other, other ? t06Sa
 </svg>`;
 }
 
+function nearestRank(sorted: number[], percentile: number): number {
+  if (!sorted.length) return 0;
+  const rank = Math.max(1, Math.ceil(percentile / 100 * sorted.length));
+  return sorted[Math.min(rank, sorted.length) - 1];
+}
+
+function smoothPath(points: { x: number; y: number }[]): string {
+  if (!points.length) return "";
+  let path = `M ${round(points[0].x, 1)} ${round(points[0].y, 1)}`;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1], cur = points[i];
+    const mid = round((prev.x + cur.x) / 2, 1);
+    path += ` C ${mid} ${round(prev.y, 1)}, ${mid} ${round(cur.y, 1)}, ${round(cur.x, 1)} ${round(cur.y, 1)}`;
+  }
+  return path;
+}
+
+function percentileCurveSvg(runId: string, records: any[]): string {
+  const t08 = records.find((r) => r.test === "T08");
+  const rows: any[] = t08?.metrics?.rows ?? [];
+  const series = (phase: string) => rows.filter((r) => r.phase === phase)
+    .map((r) => Number(r.timings?.totalMs ?? r.totalMs))
+    .filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  const freeze = series("freeze"), restore = series("restore");
+  const all = [...freeze, ...restore];
+  const maxMs = Math.max(20, Math.ceil(Math.max(...all, 0) * 1.2 / 20) * 20);
+  const left = 66, right = 680, top = 70, bottom = 318;
+  const xp = (p: number) => left + p / 100 * (right - left);
+  const yp = (ms: number) => bottom - ms / maxMs * (bottom - top);
+  const points = (values: number[]) => {
+    const out: { x: number; y: number }[] = [];
+    for (let p = 0; p <= 100; p += 4) out.push({ x: xp(p), y: yp(nearestRank(values, p)) });
+    return out;
+  };
+  const freezePath = smoothPath(points(freeze));
+  const restorePath = smoothPath(points(restore));
+  const f95 = nearestRank(freeze, 95), r95 = nearestRank(restore, 95);
+  const grid = [0, 25, 50, 75, 100].map((p) => `
+  <line x1="${xp(p)}" y1="${top}" x2="${xp(p)}" y2="${bottom}" stroke="#e0e0e0"/>
+  <text x="${xp(p)}" y="336" text-anchor="middle" font-size="9" fill="#666">${p}</text>`).join("");
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => {
+    const ms = maxMs * f;
+    return `
+  <line x1="${left}" y1="${yp(ms)}" x2="${right}" y2="${yp(ms)}" stroke="#e0e0e0"/>
+  <text x="${left - 8}" y="${yp(ms) + 3}" text-anchor="end" font-size="9" fill="#666">${round(ms, 0)}</text>`;
+  }).join("");
+  const p95Line = `
+  <line x1="${xp(95)}" y1="${top}" x2="${xp(95)}" y2="${bottom}" stroke="#c62828" stroke-dasharray="5 4"/>
+  <text x="${xp(95) - 6}" y="${top + 12}" text-anchor="end" font-size="10" fill="#c62828">p95</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="390" fill="#fafbfc"/>
+  <text x="360" y="26" text-anchor="middle" font-size="15" font-weight="700">Figure 3.8 — Curved percentile diagram of latency (run ${escapeXml(runId)})</text>
+  <text x="360" y="46" text-anchor="middle" font-size="10" fill="#555">Nearest-rank percentiles from ${freeze.length} freeze and ${restore.length} restore runs; thresholds are far above this range.</text>
+  <line x1="${left}" y1="${top}" x2="${left}" y2="${bottom}" stroke="#444"/>
+  <line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="#444"/>
+${grid}${ticks}
+  <path d="${freezePath}" fill="none" stroke="#1565c0" stroke-width="3"/>
+  <path d="${restorePath}" fill="none" stroke="#2e7d32" stroke-width="3"/>
+  <circle cx="${xp(95)}" cy="${yp(f95)}" r="4" fill="#1565c0"/>
+  <circle cx="${xp(95)}" cy="${yp(r95)}" r="4" fill="#2e7d32"/>
+${p95Line}
+  <text x="${xp(95) - 8}" y="${yp(f95) - 8}" text-anchor="end" font-size="10" fill="#1565c0">freeze ${round(f95, 1)} ms</text>
+  <text x="${xp(95) - 8}" y="${yp(r95) + 14}" text-anchor="end" font-size="10" fill="#2e7d32">restore ${round(r95, 1)} ms</text>
+  <text x="360" y="360" text-anchor="middle" font-size="10" fill="#555">Percentile (0 = fastest, 100 = slowest)</text>
+  <text x="18" y="200" transform="rotate(-90 18 200)" text-anchor="middle" font-size="10" fill="#555">Latency (ms)</text>
+  <rect x="80" y="58" width="14" height="4" fill="#1565c0"/>
+  <text x="100" y="64" font-size="10" fill="#1565c0">freeze</text>
+  <rect x="160" y="58" width="14" height="4" fill="#2e7d32"/>
+  <text x="180" y="64" font-size="10" fill="#2e7d32">restore</text>
+</svg>`;
+}
+
 export function generateVerificationFigures(runDir: string, resultsRoot: string): string[] {
   const env = readJson(join(runDir, "env.json")) ?? {};
   const records = loadVerificationRecords(runDir);
@@ -164,12 +241,16 @@ export function generateVerificationFigures(runDir: string, resultsRoot: string)
   const dashboard = writeFigure(figuresDir, "figure3-5-dashboard", verificationSvg(env, records));
   const osComparison = writeFigure(figuresDir, "figure3-7-os-comparison",
     osComparisonSvg(env, resultsRoot, runDir));
+  const percentile = writeFigure(figuresDir, "figure3-8-percentiles",
+    percentileCurveSvg(String(env.run ?? runDir.split(/[\\/]/).pop() ?? "run"), records));
 
   const lines = [
     "# Generated figures", "",
-    `![Figure 3.5 — Verification dashboard](figures/${"figure3-5-dashboard.png"})`,
+    `![Figure 3.5 — Verification dashboard](figures/figure3-5-dashboard.png)`,
     "",
-    `![Figure 3.7 — OS metric comparison](figures/${"figure3-7-os-comparison.png"})`,
+    `![Figure 3.7 — OS metric comparison](figures/figure3-7-os-comparison.png)`,
+    "",
+    `![Figure 3.8 — Curved percentile diagram](figures/figure3-8-percentiles.png)`,
     "",
     "| Test | Result | Key metric |", "|---|---|---|",
   ];
@@ -180,7 +261,7 @@ export function generateVerificationFigures(runDir: string, resultsRoot: string)
   lines.push("");
   const mdPath = join(figuresDir, "figures.md");
   writeFileSync(mdPath, lines.join("\n"));
-  return [dashboard.png, osComparison.png, mdPath];
+  return [dashboard.png, osComparison.png, percentile.png, mdPath];
 }
 
 function benchmarkSvg(env: any, summary: any): string {
@@ -231,6 +312,7 @@ const FIGURE_NAMES: Record<string, string> = {
   "figure3-5-dashboard": "figure3-5",
   "figure3-7-os-comparison": "figure3-7",
   "figure3-6-comparison": "figure3-6",
+  "figure3-8-percentiles": "figure3-8",
 };
 
 function captionFrom(text: string, marker: string): string {
@@ -269,7 +351,7 @@ export function publishThesisFigures(runDir: string, kind: "verification" | "ben
   mkdirSync(targetDir, { recursive: true });
 
   const sourceNames = kind === "verification"
-    ? ["figure3-5-dashboard", "figure3-7-os-comparison"]
+    ? ["figure3-5-dashboard", "figure3-7-os-comparison", "figure3-8-percentiles"]
     : ["figure3-6-comparison"];
   const written: string[] = [];
   let markdown = readFileSync(chapterPath, "utf8");
@@ -319,8 +401,9 @@ export function extractChapterSvgFigures(chapterPath: string): string[] {
   for (const block of blocks.reverse()) {
     const name = `figure3-${block.number}`;
     const svgPath = join(targetDir, `${name}.svg`);
-    writeFileSync(svgPath, block.svg);
-    renderSvg(block.svg, join(targetDir, `${name}.png`));
+    const cleanSvg = normalizeSvg(block.svg);
+    writeFileSync(svgPath, cleanSvg);
+    renderSvg(cleanSvg, join(targetDir, `${name}.png`));
     lines.splice(block.start, block.end - block.start + 1,
       `![${block.caption}](figures/${name}.svg)`);
   }

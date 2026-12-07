@@ -4,6 +4,8 @@
 
 ![Figure 3.7 — OS metric comparison](figures/figure3-7-os-comparison.png)
 
+![Figure 3.8 — Curved percentile diagram](figures/figure3-8-percentiles.png)
+
 | Test | Result | Key metric |
 |---|---|---|
 | T01 | PASS | success 100% |
