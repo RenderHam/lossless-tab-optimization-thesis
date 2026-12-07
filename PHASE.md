@@ -78,6 +78,9 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   Python, venv, `smem` or `zstd` CLI is needed. `scripts/bootstrap.sh` /
   `.ps1` / `.cmd` install Bun only after confirmation, then delegate to
   `scripts/cli.ts`. CI uses `oven-sh/setup-bun@v2` on Ubuntu and Windows.
+- **Chapter figures are real `.svg` image files.** `bun run figures -- --extract`
+  converted every inline `<svg>` code block into `docs/figures/figure3-N.svg`
+  (with a PNG companion) and rewrote the Markdown to embed the SVG.
 - **Every `verify` and `bench` run generates infographics automatically.**
   SVG + PNG figures are written into `<run-dir>/figures/`, including failed
   runs (with red result tiles). The explicit `bun run figures -- --run <id>

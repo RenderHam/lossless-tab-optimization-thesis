@@ -403,6 +403,14 @@ bun run figures -- --run <run-id> --publish
 # add --kind benchmark for a benchmark run
 ```
 
+The chapter embeds figures as real `.svg` image files under `docs/figures/`,
+not as inline code blocks. To extract any inline SVG block into an image file
+and update the Markdown link, run:
+
+```sh
+bun run figures -- --extract
+```
+
 ---
 
 ## 12. Troubleshooting

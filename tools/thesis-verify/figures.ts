@@ -227,7 +227,40 @@ export function generateBenchmarkFigures(runDir: string): string[] {
   return [comparison.png, mdPath];
 }
 
-/** Copy one run's generated PNGs into the thesis and replace inline SVG blocks. */
+const FIGURE_NAMES: Record<string, string> = {
+  "figure3-5-dashboard": "figure3-5",
+  "figure3-7-os-comparison": "figure3-7",
+  "figure3-6-comparison": "figure3-6",
+};
+
+function captionFrom(text: string, marker: string): string {
+  const detail = text.match(new RegExp(`${marker} — ([^<\\]]+)`))?.[1]?.trim()
+    ?? "generated figure";
+  return `${marker} — ${detail}`;
+}
+
+/** Replace either an inline SVG block or an existing image link for one figure. */
+function replaceFigure(lines: string[], marker: string, relativePath: string): boolean {
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].includes(marker) && lines[i].startsWith("![")) {
+      lines[i] = `![${captionFrom(lines[i], marker)}](${relativePath})`;
+      return true;
+    }
+    if (lines[i].trim() !== "```svg") continue;
+    for (let j = i + 1; j < lines.length; j++) {
+      if (lines[j].trim() !== "```") continue;
+      const block = lines.slice(i, j + 1);
+      if (block.some((line) => line.includes(marker))) {
+        lines.splice(i, j - i + 1, `![${captionFrom(block.join("\n"), marker)}](${relativePath})`);
+        return true;
+      }
+      break;
+    }
+  }
+  return false;
+}
+
+/** Copy one run's generated figures into the thesis and update its image links. */
 export function publishThesisFigures(runDir: string, kind: "verification" | "benchmark",
                                      chapterPath: string): string[] {
   const sourceDir = join(runDir, "figures");
@@ -235,45 +268,62 @@ export function publishThesisFigures(runDir: string, kind: "verification" | "ben
   const targetDir = join(chapterPath, "..", "figures");
   mkdirSync(targetDir, { recursive: true });
 
-  const names = kind === "verification"
+  const sourceNames = kind === "verification"
     ? ["figure3-5-dashboard", "figure3-7-os-comparison"]
     : ["figure3-6-comparison"];
-  for (const name of names) {
-    const source = join(sourceDir, `${name}.png`);
-    if (!existsSync(source)) throw new Error(`missing ${source}`);
-    copyFileSync(source, join(targetDir, `${name}.png`));
-  }
-
+  const written: string[] = [];
   let markdown = readFileSync(chapterPath, "utf8");
-  const markers: Record<string, string> = {
-    "figure3-5-dashboard": "Figure 3.5",
-    "figure3-7-os-comparison": "Figure 3.7",
-    "figure3-6-comparison": "Figure 3.6",
-  };
-  for (const name of names) {
-    const marker = markers[name];
-    const lines = markdown.split("\n");
-    let start = -1, end = -1;
-    for (let i = 0; i < lines.length; i++) {
-      if (lines[i].trim() !== "```svg") continue;
-      for (let j = i + 1; j < lines.length; j++) {
-        if (lines[j].trim() === "```") {
-          if (lines.slice(i, j + 1).some((line) => line.includes(marker))) {
-            start = i; end = j;
-          }
-          break;
-        }
-      }
-      if (start >= 0) break;
+  for (const sourceName of sourceNames) {
+    const canonical = FIGURE_NAMES[sourceName];
+    const marker = `Figure 3.${canonical.split("-")[2]}`;
+    for (const ext of ["svg", "png"]) {
+      const source = join(sourceDir, `${sourceName}.${ext}`);
+      if (!existsSync(source)) continue;
+      const target = join(targetDir, `${canonical}.${ext}`);
+      copyFileSync(source, target);
+      written.push(target);
     }
-    if (start < 0 || end < 0) continue;
-    const detail = lines.slice(start, end + 1).find((line) => line.includes(`${marker} —`))
-      ?.match(new RegExp(`${marker} — ([^<]+)`))?.[1]?.trim() ?? "generated figure";
-    const caption = `${marker} — ${detail}`;
-    lines.splice(start, end - start + 1,
-      `![${caption}](figures/${name}.png)`);
+    const lines = markdown.split("\n");
+    replaceFigure(lines, marker, `figures/${canonical}.svg`);
     markdown = lines.join("\n");
   }
   writeFileSync(chapterPath, markdown);
-  return names.map((name) => join(targetDir, `${name}.png`));
+  return written;
+}
+
+/** Turn the chapter's inline ```svg blocks into real .svg image files. */
+export function extractChapterSvgFigures(chapterPath: string): string[] {
+  const markdown = readFileSync(chapterPath, "utf8");
+  const lines = markdown.split("\n");
+  const targetDir = join(chapterPath, "..", "figures");
+  mkdirSync(targetDir, { recursive: true });
+  const blocks: { start: number; end: number; svg: string; number: string; caption: string }[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim() !== "```svg") continue;
+    for (let j = i + 1; j < lines.length; j++) {
+      if (lines[j].trim() !== "```") continue;
+      const svg = lines.slice(i + 1, j).join("\n");
+      const match = svg.match(/Figure 3\.(\d+)\s*—\s*([^<]+)/);
+      if (match) {
+        blocks.push({
+          start: i, end: j, svg,
+          number: match[1],
+          caption: `Figure 3.${match[1]} — ${match[2].trim()}`,
+        });
+      }
+      break;
+    }
+  }
+
+  for (const block of blocks.reverse()) {
+    const name = `figure3-${block.number}`;
+    const svgPath = join(targetDir, `${name}.svg`);
+    writeFileSync(svgPath, block.svg);
+    renderSvg(block.svg, join(targetDir, `${name}.png`));
+    lines.splice(block.start, block.end - block.start + 1,
+      `![${block.caption}](figures/${name}.svg)`);
+  }
+  writeFileSync(chapterPath, lines.join("\n"));
+  return blocks.map((block) => join(targetDir, `figure3-${block.number}.svg`));
 }

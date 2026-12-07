@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="720" height="430" fill="#fafbfc"/>
+  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.6 — Plain Chrome vs. extension (50 tabs, 3 trials, Linux PSS)</text>
+
+  <!-- idle panel -->
+  <rect x="20" y="50" width="335" height="330" rx="8" fill="#ffffff" stroke="#90caf9"/>
+  <text x="187" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#0d47a1">Idle overhead (no freeze)</text>
+  <text x="40" y="106" font-size="10" fill="#444">Plain Chrome</text>
+  <rect x="40" y="114" width="252" height="24" fill="#90caf9"/>
+  <text x="300" y="131" font-size="10" fill="#1a1a2e">2517.9 MiB</text>
+  <text x="40" y="162" font-size="10" fill="#444">With extension</text>
+  <rect x="40" y="170" width="257" height="24" fill="#42a5f5"/>
+  <text x="305" y="187" font-size="10" fill="#1a1a2e">2569.7 MiB</text>
+  <text x="40" y="220" font-size="11" font-weight="600" fill="#0d47a1">Mean ratio rho = 1.0208</text>
+  <text x="40" y="242" font-size="10" fill="#555">(1.0172 + 1.0437 + 1.0016) / 3</text>
+  <text x="40" y="262" font-size="10" fill="#555">overhead about 2%; threshold 1.10</text>
+  <rect x="40" y="290" width="295" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="187" y="312" text-anchor="middle" font-size="10" fill="#1b5e20">Per-trial ratios</text>
+  <text x="187" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#1b5e20">1.0172 · 1.0437 · 1.0016</text>
+  <text x="187" y="349" text-anchor="middle" font-size="10" fill="#555">mean = 1.0208</text>
+
+  <!-- freeze panel -->
+  <rect x="365" y="50" width="335" height="330" rx="8" fill="#ffffff" stroke="#a5d6a7"/>
+  <text x="532" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#1b5e20">Freeze benefit (tabs frozen)</text>
+  <text x="385" y="106" font-size="10" fill="#444">Plain live tabs</text>
+  <rect x="385" y="114" width="252" height="24" fill="#ef9a9a"/>
+  <text x="645" y="131" font-size="10" fill="#1a1a2e">2517.9 MiB</text>
+  <text x="385" y="162" font-size="10" fill="#444">Extension frozen</text>
+  <rect x="385" y="170" width="51" height="24" fill="#66bb6a"/>
+  <text x="444" y="187" font-size="10" fill="#1a1a2e">513.8 MiB</text>
+  <text x="385" y="220" font-size="11" font-weight="600" fill="#1b5e20">Mean saving vs plain = 79.6%</text>
+  <text x="385" y="242" font-size="10" fill="#555">(79.2 + 79.3 + 80.3) / 3</text>
+  <text x="385" y="262" font-size="10" fill="#555">(2517.9 - 513.8) / 2517.9 = 79.6%</text>
+  <rect x="385" y="290" width="295" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="532" y="312" text-anchor="middle" font-size="10" fill="#1b5e20">Mean latency (nearest-rank p95 per trial)</text>
+  <text x="532" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#1b5e20">freeze 121.0 ms · restore 237.8 ms</text>
+  <text x="532" y="349" text-anchor="middle" font-size="10" fill="#555">budget: 2000 ms / 5000 ms</text>
+
+  <text x="360" y="404" text-anchor="middle" font-size="10" fill="#555">Bars are proportional to mean MiB. Raw evidence: results/benchmark/20261206233121/</text>
+</svg>

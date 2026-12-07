@@ -124,6 +124,7 @@ run directory (`figures/`). To put a chosen run's figures into Chapter 3:
 ```sh
 bun run figures -- --run <run-id>                  # regenerate only
 bun run figures -- --run <run-id> --publish       # also update docs/figures/ and the chapter
+bun run figures -- --extract                      # turn inline SVG blocks into image files
 ```
 
 ```sh

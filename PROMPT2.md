@@ -61,7 +61,10 @@ Never lead with code, file paths, or acronyms. Lead with the *why*.
 15. **Determinism is a character in the story.** Whenever randomness,
     AI, or heuristics could appear, explicitly say the system does **not**
     use them and why that matters for trust.
-16. **Math is protected content.** Equations, formulas, symbols, constants,
+16. **Figures are images, not code.** Save diagrams as `.svg` files under
+    `docs/figures/` and embed them with `![Figure caption](figures/name.svg)`.
+    Do not leave raw `<svg>` code blocks in the Markdown.
+17. **Math is protected content.** Equations, formulas, symbols, constants,
     thresholds, and measured numbers are **never** simplified away,
     approximated in prose only, re-derived with different symbols, or
     replaced by “roughly” when an exact form exists. Simplify the

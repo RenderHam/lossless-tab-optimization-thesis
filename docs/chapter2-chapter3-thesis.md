@@ -227,86 +227,7 @@ Storage is provided by IndexedDB through a thin key-value wrapper (`src/storage/
 
 **Figure 3.1** shows the end-to-end architecture and the direction of each data hop.
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <defs>
-    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-      <path d="M0,0 L6,3 L0,6 Z" fill="#1a1a2e"/>
-    </marker>
-  </defs>
-  <rect width="720" height="420" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.1 — Lossless Tab Optimization: system architecture</text>
-
-  <!-- Popup -->
-  <rect x="40" y="60" width="140" height="56" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
-  <text x="110" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">Popup UI</text>
-  <text x="110" y="102" text-anchor="middle" font-size="10" fill="#444">Freeze / Restore</text>
-
-  <!-- Background -->
-  <rect x="240" y="60" width="160" height="56" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
-  <text x="320" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">Background SW</text>
-  <text x="320" y="102" text-anchor="middle" font-size="10" fill="#444">orchestration · idle sweep</text>
-
-  <!-- Offscreen -->
-  <rect x="460" y="60" width="160" height="56" rx="8" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
-  <text x="540" y="84" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">Offscreen doc</text>
-  <text x="540" y="102" text-anchor="middle" font-size="10" fill="#444">JSON hop · base64</text>
-
-  <!-- Worker -->
-  <rect x="460" y="150" width="160" height="56" rx="8" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
-  <text x="540" y="174" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">Compression Worker</text>
-  <text x="540" y="192" text-anchor="middle" font-size="10" fill="#444">zstd WASM · level 3</text>
-
-  <!-- IndexedDB -->
-  <rect x="460" y="240" width="160" height="56" rx="8" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="1.5"/>
-  <text x="540" y="264" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">IndexedDB</text>
-  <text x="540" y="282" text-anchor="middle" font-size="10" fill="#444">64 KiB chunks · tab-*</text>
-
-  <!-- Content script -->
-  <rect x="40" y="240" width="180" height="70" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
-  <text x="130" y="268" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">Content script</text>
-  <text x="130" y="286" text-anchor="middle" font-size="10" fill="#444">BFS capture · forms · restore</text>
-  <text x="130" y="300" text-anchor="middle" font-size="10" fill="#444">isolated world</text>
-
-  <!-- Page DOM -->
-  <rect x="40" y="330" width="180" height="50" rx="8" fill="#eceff1" stroke="#546e7a" stroke-width="1.5"/>
-  <text x="130" y="352" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">Page DOM</text>
-  <text x="130" y="370" text-anchor="middle" font-size="10" fill="#444">live document</text>
-
-  <!-- Chrome process -->
-  <rect x="260" y="240" width="160" height="70" rx="8" fill="#fce4ec" stroke="#c62828" stroke-width="1.5"/>
-  <text x="340" y="268" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a2e">chrome.tabs</text>
-  <text x="340" y="286" text-anchor="middle" font-size="10" fill="#444">discard · reload</text>
-  <text x="340" y="300" text-anchor="middle" font-size="10" fill="#444">renderer teardown</text>
-
-  <!-- Arrows -->
-  <line x1="180" y1="88" x2="240" y2="88" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="210" y="80" text-anchor="middle" font-size="9" fill="#555">msg</text>
-
-  <line x1="400" y1="88" x2="460" y2="88" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="430" y="80" text-anchor="middle" font-size="9" fill="#555">b64</text>
-
-  <line x1="540" y1="116" x2="540" y2="150" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="555" y="136" font-size="9" fill="#555">Transferable</text>
-
-  <line x1="540" y1="206" x2="540" y2="240" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="555" y="226" font-size="9" fill="#555">ArrayBuffer</text>
-
-  <line x1="320" y1="116" x2="320" y2="240" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="335" y="180" font-size="9" fill="#555">freeze / restore</text>
-
-  <line x1="240" y1="275" x2="220" y2="275" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="230" y="268" text-anchor="middle" font-size="9" fill="#555">LTO_* msgs</text>
-
-  <line x1="130" y1="310" x2="130" y2="330" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="145" y="324" font-size="9" fill="#555">read / write</text>
-
-  <line x1="400" y1="275" x2="460" y2="275" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="430" y="268" text-anchor="middle" font-size="9" fill="#555">discard</text>
-
-  <text x="360" y="410" text-anchor="middle" font-size="10" fill="#666">Deterministic pipeline · no ML · no cloud</text>
-</svg>
-```
+![Figure 3.1 — Lossless Tab Optimization: system architecture](figures/figure3-1.svg)
 
 ### 3.2.2 Message protocol
 
@@ -385,66 +306,7 @@ Consequence: restoration may process `domTree[0..N)` in array order, looking up 
 
 **Figure 3.2** illustrates BFS flattening of a simple document into the descriptor array.
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="360" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.2 — BFS DOM flattening and parent-before-child invariant</text>
-
-  <!-- Tree -->
-  <text x="160" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a2e">DOM tree (document order)</text>
-  <rect x="120" y="75" width="80" height="32" rx="6" fill="#e3f2fd" stroke="#1565c0"/>
-  <text x="160" y="96" text-anchor="middle" font-size="11" font-weight="600">HTML id=0</text>
-
-  <rect x="40" y="130" width="80" height="32" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="80" y="151" text-anchor="middle" font-size="11" font-weight="600">HEAD id=1</text>
-  <rect x="200" y="130" width="80" height="32" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="240" y="151" text-anchor="middle" font-size="11" font-weight="600">BODY id=2</text>
-
-  <rect x="40" y="185" width="80" height="32" rx="6" fill="#fff3e0" stroke="#ef6c00"/>
-  <text x="80" y="206" text-anchor="middle" font-size="11" font-weight="600">TITLE id=3</text>
-  <rect x="200" y="185" width="80" height="32" rx="6" fill="#fff3e0" stroke="#ef6c00"/>
-  <text x="240" y="206" text-anchor="middle" font-size="11" font-weight="600">H1 id=4</text>
-  <rect x="320" y="185" width="80" height="32" rx="6" fill="#fff3e0" stroke="#ef6c00"/>
-  <text x="360" y="206" text-anchor="middle" font-size="11" font-weight="600">P id=5</text>
-
-  <rect x="200" y="240" width="80" height="28" rx="6" fill="#fce4ec" stroke="#c62828"/>
-  <text x="240" y="259" text-anchor="middle" font-size="10">#text id=6</text>
-  <rect x="320" y="240" width="80" height="28" rx="6" fill="#fce4ec" stroke="#c62828"/>
-  <text x="360" y="259" text-anchor="middle" font-size="10">#text id=7</text>
-
-  <!-- queue levels -->
-  <text x="560" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a2e">BFS queue levels</text>
-  <rect x="470" y="75" width="180" height="28" rx="6" fill="#e3f2fd" stroke="#1565c0"/>
-  <text x="560" y="94" text-anchor="middle" font-size="11">L0: HTML(0)</text>
-  <rect x="470" y="115" width="180" height="28" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="560" y="134" text-anchor="middle" font-size="11">L1: HEAD(1), BODY(2)</text>
-  <rect x="470" y="155" width="180" height="28" rx="6" fill="#fff3e0" stroke="#ef6c00"/>
-  <text x="560" y="174" text-anchor="middle" font-size="11">L2: TITLE, H1, P</text>
-  <rect x="470" y="195" width="180" height="28" rx="6" fill="#fce4ec" stroke="#c62828"/>
-  <text x="560" y="214" text-anchor="middle" font-size="11">L3: text(6), text(7)</text>
-
-  <!-- flat array -->
-  <text x="360" y="300" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a2e">FlatNodeDescriptor[] (ids dense; parentId &lt; id)</text>
-  <g font-size="10" font-family="Consolas, monospace">
-    <rect x="40" y="315" width="70" height="32" fill="#e3f2fd" stroke="#1565c0"/>
-    <text x="75" y="335" text-anchor="middle">[0] p=-1</text>
-    <rect x="120" y="315" width="70" height="32" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="155" y="335" text-anchor="middle">[1] p=0</text>
-    <rect x="200" y="315" width="70" height="32" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="235" y="335" text-anchor="middle">[2] p=0</text>
-    <rect x="280" y="315" width="70" height="32" fill="#fff3e0" stroke="#ef6c00"/>
-    <text x="315" y="335" text-anchor="middle">[3] p=1</text>
-    <rect x="360" y="315" width="70" height="32" fill="#fff3e0" stroke="#ef6c00"/>
-    <text x="395" y="335" text-anchor="middle">[4] p=2</text>
-    <rect x="440" y="315" width="70" height="32" fill="#fff3e0" stroke="#ef6c00"/>
-    <text x="475" y="335" text-anchor="middle">[5] p=2</text>
-    <rect x="520" y="315" width="70" height="32" fill="#fce4ec" stroke="#c62828"/>
-    <text x="555" y="335" text-anchor="middle">[6] p=4</text>
-    <rect x="600" y="315" width="70" height="32" fill="#fce4ec" stroke="#c62828"/>
-    <text x="635" y="335" text-anchor="middle">[7] p=5</text>
-  </g>
-</svg>
-```
+![Figure 3.2 — BFS DOM flattening and parent-before-child invariant](figures/figure3-2.svg)
 
 ### 3.3.2 Serialized tab state
 
@@ -654,48 +516,7 @@ else:           hydrateDOM(state, documentElement)
 
 **Figure 3.3** contrasts the two restore paths.
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="340" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.3 — Restore mode selection: overlay vs. full hydration</text>
-
-  <rect x="280" y="50" width="160" height="40" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
-  <text x="360" y="75" text-anchor="middle" font-size="12" font-weight="600">LTO_RESTORE_PUSH</text>
-
-  <line x1="360" y1="90" x2="360" y2="120" stroke="#1a1a2e" stroke-width="1.5"/>
-  <polygon points="360,128 354,116 366,116" fill="#1a1a2e"/>
-
-  <rect x="240" y="130" width="240" height="44" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5"/>
-  <text x="360" y="150" text-anchor="middle" font-size="11" font-weight="600">hasLiveDom?</text>
-  <text x="360" y="166" text-anchor="middle" font-size="10" fill="#555">body.children &gt; 0 after reload</text>
-
-  <!-- yes -->
-  <line x1="240" y1="152" x2="140" y2="152" stroke="#1a1a2e" stroke-width="1.5"/>
-  <line x1="140" y1="152" x2="140" y2="200" stroke="#1a1a2e" stroke-width="1.5"/>
-  <polygon points="140,208 134,196 146,196" fill="#1a1a2e"/>
-  <text x="175" y="145" font-size="10" fill="#2e7d32" font-weight="600">YES</text>
-
-  <rect x="40" y="210" width="200" height="100" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
-  <text x="140" y="235" text-anchor="middle" font-size="13" font-weight="600" fill="#1b5e20">overlayRestore</text>
-  <text x="140" y="258" text-anchor="middle" font-size="10">• forms ×2</text>
-  <text x="140" y="274" text-anchor="middle" font-size="10">• window.scrollTo</text>
-  <text x="140" y="290" text-anchor="middle" font-size="10">• no DOM rebuild</text>
-  <text x="140" y="306" text-anchor="middle" font-size="10" fill="#555">avoids duplicated UI</text>
-
-  <!-- no -->
-  <line x1="480" y1="152" x2="580" y2="152" stroke="#1a1a2e" stroke-width="1.5"/>
-  <line x1="580" y1="152" x2="580" y2="200" stroke="#1a1a2e" stroke-width="1.5"/>
-  <polygon points="580,208 574,196 586,196" fill="#1a1a2e"/>
-  <text x="530" y="145" font-size="10" fill="#c62828" font-weight="600">NO (empty)</text>
-
-  <rect x="480" y="210" width="200" height="100" rx="8" fill="#fff3e0" stroke="#ef6c00" stroke-width="1.5"/>
-  <text x="580" y="235" text-anchor="middle" font-size="13" font-weight="600" fill="#e65100">hydrateDOM</text>
-  <text x="580" y="258" text-anchor="middle" font-size="10">• 100 nodes / idle frame</text>
-  <text x="580" y="274" text-anchor="middle" font-size="10">• requestIdleCallback ≤50 ms</text>
-  <text x="580" y="290" text-anchor="middle" font-size="10">• parentId &lt; id ⇒ ordered</text>
-  <text x="580" y="306" text-anchor="middle" font-size="10" fill="#555">forms reapplied ×2</text>
-</svg>
-```
+![Figure 3.3 — Restore mode selection: overlay vs. full hydration](figures/figure3-3.svg)
 
 ### 3.6.4 Batched DOM hydration
 
@@ -801,42 +622,7 @@ $$
 
 **Figure 3.4** visualizes the memory composition before and after freezing all tabs.
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="320" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.4 — Process-tree memory before and after freeze (50 tabs)</text>
-
-  <!-- Before -->
-  <text x="180" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a2e">Before (regular browsing)</text>
-  <rect x="60" y="75" width="240" height="40" fill="#c62828"/>
-  <text x="180" y="100" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">50 renderers ≈ 50 × 45–97 MiB</text>
-  <rect x="60" y="115" width="240" height="36" fill="#546e7a"/>
-  <text x="180" y="138" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">B_fixed ≈ 500 MiB baseline</text>
-  <text x="180" y="175" text-anchor="middle" font-size="12" font-weight="600" fill="#c62828">M_tree ≈ 2.6–5.7 GiB</text>
-
-  <!-- arrow -->
-  <line x1="320" y1="120" x2="400" y2="120" stroke="#1a1a2e" stroke-width="2"/>
-  <polygon points="410,120 396,114 396,126" fill="#1a1a2e"/>
-  <text x="360" y="108" text-anchor="middle" font-size="10" fill="#555">freeze</text>
-  <text x="360" y="138" text-anchor="middle" font-size="10" fill="#555">discard</text>
-
-  <!-- After -->
-  <text x="540" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#1a1a2e">After (all frozen)</text>
-  <rect x="420" y="75" width="240" height="8" fill="#e0e0e0" stroke="#bdbdbd"/>
-  <text x="540" y="72" text-anchor="middle" font-size="10" fill="#999">renderers exited (ε ≈ 0)</text>
-  <rect x="420" y="83" width="240" height="36" fill="#546e7a"/>
-  <text x="540" y="106" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">B_fixed ≈ 500–790 MiB</text>
-  <rect x="420" y="119" width="240" height="32" fill="#2e7d32"/>
-  <text x="540" y="140" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">snapshots in IndexedDB (~14 KB/tab)</text>
-  <text x="540" y="175" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">M_tree′ ≈ baseline only</text>
-
-  <!-- savings -->
-  <rect x="60" y="200" width="600" height="90" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="360" y="225" text-anchor="middle" font-size="12" font-weight="600" fill="#1b5e20">Measured aggregate saving (T06, heavy fixtures, 50 tabs)</text>
-  <text x="360" y="250" text-anchor="middle" font-size="11">Linux PSS: 80.49% of 2583 MiB (43.7 MiB/tab) · run 20261125-081732</text>
-  <text x="360" y="270" text-anchor="middle" font-size="11">Windows RSS: 86.07% of 5650 MiB (97.4 MiB/tab) · run 20261202061405</text>
-</svg>
-```
+![Figure 3.4 — Process-tree memory before and after freeze (50 tabs)](figures/figure3-4.svg)
 
 ### 3.7.2 Per-tab saving (claim: 90%)
 
@@ -1211,127 +997,11 @@ The figures below convert the recorded JSON evidence into thesis visuals. Values
 
 **Figure 3.5** summarizes the ten-test matrix. Every tile carries the measured key value that was compared with its threshold.
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="430" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.5 — Verification matrix at a glance (run 20261207-linux-thesis-1, Linux PSS)</text>
-
-  <g font-size="9" fill="#1a1a2e">
-    <!-- row 1 -->
-    <rect x="16" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="80" y="76" text-anchor="middle" font-size="11" font-weight="700">T01 FREEZE</text>
-    <text x="80" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="80" y="124" text-anchor="middle">50 / 50 tabs</text>
-    <text x="80" y="142" text-anchor="middle">success 100%</text>
-
-    <rect x="156" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="220" y="76" text-anchor="middle" font-size="11" font-weight="700">T02 FIDELITY</text>
-    <text x="220" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="220" y="124" text-anchor="middle">HTML / forms /</text>
-    <text x="220" y="142" text-anchor="middle">scroll equal</text>
-
-    <rect x="296" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="360" y="76" text-anchor="middle" font-size="11" font-weight="700">T03 MODES</text>
-    <text x="360" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="360" y="124" text-anchor="middle">overlay / full /</text>
-    <text x="360" y="142" text-anchor="middle">auto-restore</text>
-
-    <rect x="436" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="500" y="76" text-anchor="middle" font-size="11" font-weight="700">T04 DUPLICATION</text>
-    <text x="500" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="500" y="124" text-anchor="middle">element ratio</text>
-    <text x="500" y="142" text-anchor="middle">1.0 (limit 1.10)</text>
-
-    <rect x="576" y="55" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="640" y="76" text-anchor="middle" font-size="11" font-weight="700">T05 PER TAB</text>
-    <text x="640" y="100" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="640" y="124" text-anchor="middle">100% per renderer</text>
-    <text x="640" y="142" text-anchor="middle">tree 66.43%</text>
-
-    <!-- row 2 -->
-    <rect x="16" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="80" y="198" text-anchor="middle" font-size="11" font-weight="700">T06 AGGREGATE</text>
-    <text x="80" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="80" y="246" text-anchor="middle">79.61% of 2797 MiB</text>
-    <text x="80" y="264" text-anchor="middle">45.8 MiB / tab</text>
-
-    <rect x="156" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="220" y="198" text-anchor="middle" font-size="11" font-weight="700">T07 IDLE COST</text>
-    <text x="220" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="220" y="246" text-anchor="middle">rho = 1.0001</text>
-    <text x="220" y="264" text-anchor="middle">limit 1.10</text>
-
-    <rect x="296" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="360" y="198" text-anchor="middle" font-size="11" font-weight="700">T08 LATENCY</text>
-    <text x="360" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="360" y="246" text-anchor="middle">freeze p95 19.6 ms</text>
-    <text x="360" y="264" text-anchor="middle">restore p95 147.7 ms</text>
-
-    <rect x="436" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="500" y="198" text-anchor="middle" font-size="11" font-weight="700">T09 DETERMINISM</text>
-    <text x="500" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="500" y="246" text-anchor="middle">1 distinct SHA-256</text>
-    <text x="500" y="264" text-anchor="middle">3 frozen runs</text>
-
-    <rect x="576" y="177" width="128" height="108" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-    <text x="640" y="198" text-anchor="middle" font-size="11" font-weight="700">T10 STRESS</text>
-    <text x="640" y="222" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700">PASS</text>
-    <text x="640" y="246" text-anchor="middle">slope -0.0816%</text>
-    <text x="640" y="264" text-anchor="middle">per cycle, 0 errors</text>
-  </g>
-
-  <rect x="16" y="310" width="688" height="96" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
-  <text x="360" y="336" text-anchor="middle" font-size="12" font-weight="600" fill="#0d47a1">Thesis claims evidenced by this run</text>
-  <text x="360" y="360" text-anchor="middle" font-size="11">90% per tab  →  T05 = 100% renderer reclaimed (tree-level delta recorded separately)</text>
-  <text x="360" y="382" text-anchor="middle" font-size="11">80% aggregate  →  T06 = 79.61% of whole-tree PSS in steady state</text>
-  <text x="360" y="400" text-anchor="middle" font-size="10" fill="#555">Lossless  →  T02–T04; Deterministic  →  T09–T10; Usable  →  T07–T08</text>
-</svg>
-```
+![Figure 3.5 — Verification matrix at a glance (run 20261207-linux-thesis-1, Linux PSS)](figures/figure3-5.svg)
 
 **Figure 3.6** turns the standalone benchmark into a plain-browser vs. extension-browser comparison. The idle panel shows the cost of merely loading the extension; the freeze panel shows the memory actually reclaimed.
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="430" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.6 — Plain Chrome vs. extension (50 tabs, 3 trials, Linux PSS)</text>
-
-  <!-- idle panel -->
-  <rect x="20" y="50" width="335" height="330" rx="8" fill="#ffffff" stroke="#90caf9"/>
-  <text x="187" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#0d47a1">Idle overhead (no freeze)</text>
-  <text x="40" y="106" font-size="10" fill="#444">Plain Chrome</text>
-  <rect x="40" y="114" width="252" height="24" fill="#90caf9"/>
-  <text x="300" y="131" font-size="10" fill="#1a1a2e">2517.9 MiB</text>
-  <text x="40" y="162" font-size="10" fill="#444">With extension</text>
-  <rect x="40" y="170" width="257" height="24" fill="#42a5f5"/>
-  <text x="305" y="187" font-size="10" fill="#1a1a2e">2569.7 MiB</text>
-  <text x="40" y="220" font-size="11" font-weight="600" fill="#0d47a1">Mean ratio rho = 1.0208</text>
-  <text x="40" y="242" font-size="10" fill="#555">(1.0172 + 1.0437 + 1.0016) / 3</text>
-  <text x="40" y="262" font-size="10" fill="#555">overhead about 2%; threshold 1.10</text>
-  <rect x="40" y="290" width="295" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="187" y="312" text-anchor="middle" font-size="10" fill="#1b5e20">Per-trial ratios</text>
-  <text x="187" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#1b5e20">1.0172 · 1.0437 · 1.0016</text>
-  <text x="187" y="349" text-anchor="middle" font-size="10" fill="#555">mean = 1.0208</text>
-
-  <!-- freeze panel -->
-  <rect x="365" y="50" width="335" height="330" rx="8" fill="#ffffff" stroke="#a5d6a7"/>
-  <text x="532" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#1b5e20">Freeze benefit (tabs frozen)</text>
-  <text x="385" y="106" font-size="10" fill="#444">Plain live tabs</text>
-  <rect x="385" y="114" width="252" height="24" fill="#ef9a9a"/>
-  <text x="645" y="131" font-size="10" fill="#1a1a2e">2517.9 MiB</text>
-  <text x="385" y="162" font-size="10" fill="#444">Extension frozen</text>
-  <rect x="385" y="170" width="51" height="24" fill="#66bb6a"/>
-  <text x="444" y="187" font-size="10" fill="#1a1a2e">513.8 MiB</text>
-  <text x="385" y="220" font-size="11" font-weight="600" fill="#1b5e20">Mean saving vs plain = 79.6%</text>
-  <text x="385" y="242" font-size="10" fill="#555">(79.2 + 79.3 + 80.3) / 3</text>
-  <text x="385" y="262" font-size="10" fill="#555">(2517.9 - 513.8) / 2517.9 = 79.6%</text>
-  <rect x="385" y="290" width="295" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="532" y="312" text-anchor="middle" font-size="10" fill="#1b5e20">Mean latency (nearest-rank p95 per trial)</text>
-  <text x="532" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#1b5e20">freeze 121.0 ms · restore 237.8 ms</text>
-  <text x="532" y="349" text-anchor="middle" font-size="10" fill="#555">budget: 2000 ms / 5000 ms</text>
-
-  <text x="360" y="404" text-anchor="middle" font-size="10" fill="#555">Bars are proportional to mean MiB. Raw evidence: results/benchmark/20261206233121/</text>
-</svg>
-```
+![Figure 3.6 — Plain Chrome vs. extension (50 tabs, 3 trials, Linux PSS)](figures/figure3-6.svg)
 
 **Table 3.1 — Mean calculation sheet.** Each mean is the arithmetic average of the three recorded trials; the last row derives the saving from the two mean masses, which reproduces the mean of the three per-trial percentages.
 
@@ -1348,31 +1018,7 @@ The figures below convert the recorded JSON evidence into thesis visuals. Values
 
 **Figure 3.7** keeps the two operating systems visually separate. Working Set counts shared pages in every process, so Windows percentages are systematically larger than Linux PSS percentages; the numbers are evidence for each platform independently, not for a cross-platform comparison.
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="300" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 3.7 — Same claim, two memory metrics: do not compare across OS</text>
-
-  <rect x="30" y="55" width="300" height="180" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
-  <text x="180" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#0d47a1">Linux — PSS</text>
-  <text x="180" y="112" text-anchor="middle" font-size="11">proportional set size</text>
-  <text x="180" y="146" text-anchor="middle" font-size="12" font-weight="600">T06 aggregate 79.61%</text>
-  <text x="180" y="172" text-anchor="middle" font-size="11">2797 MiB before → 570 MiB after</text>
-  <text x="180" y="198" text-anchor="middle" font-size="11">T07 idle ratio 1.0001</text>
-  <text x="180" y="220" text-anchor="middle" font-size="10" fill="#555">run 20261207-linux-thesis-1</text>
-
-  <rect x="390" y="55" width="300" height="180" rx="8" fill="#fff3e0" stroke="#ef6c00"/>
-  <text x="540" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#e65100">Windows — Working Set (RSS)</text>
-  <text x="540" y="112" text-anchor="middle" font-size="11">PowerShell/CIM over the Chrome tree</text>
-  <text x="540" y="146" text-anchor="middle" font-size="12" font-weight="600">T06 aggregate 86.07%</text>
-  <text x="540" y="172" text-anchor="middle" font-size="11">5650 MiB before → 787 MiB after</text>
-  <text x="540" y="198" text-anchor="middle" font-size="11">T07 idle ratio 1.0799</text>
-  <text x="540" y="220" text-anchor="middle" font-size="10" fill="#555">run 20261202061405</text>
-
-  <rect x="30" y="250" width="660" height="34" rx="6" fill="#ffebee" stroke="#c62828"/>
-  <text x="360" y="272" text-anchor="middle" font-size="11" font-weight="600" fill="#b71c1c">Shared pages are counted in every Windows process; PSS apportions them. Report each OS separately.</text>
-</svg>
-```
+![Figure 3.7 — Same claim, two memory metrics: do not compare across OS](figures/figure3-7.svg)
 
 ---
 

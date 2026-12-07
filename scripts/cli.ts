@@ -15,7 +15,8 @@ import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  generateBenchmarkFigures, generateVerificationFigures, publishThesisFigures,
+  extractChapterSvgFigures, generateBenchmarkFigures,
+  generateVerificationFigures, publishThesisFigures,
 } from "../tools/thesis-verify/figures.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -142,6 +143,7 @@ function help(): void {
   console.log("  bench       Plain Chrome vs extension benchmark (idle + freeze benefit)");
   console.log("  figures     Regenerate figures for a run, optionally publish to Chapter 3:");
   console.log("              bun run figures -- --run <id> [--kind verification|benchmark] [--publish]");
+  console.log("              bun run figures -- --extract   # turn inline SVG blocks into image files");
   console.log("  report      Regenerate a run report: report --run <run-id>");
   console.log("  summary     Regenerate results/verification/SUMMARY.md");
   console.log("  publish-results  Publish one run as a branch for PR review:");
@@ -337,6 +339,17 @@ async function main(): Promise<number> {
     }
     case "figures": {
       const opts = parseArgs(rest);
+      if (opts.extract) {
+        try {
+          const files = extractChapterSvgFigures(
+            join(ROOT, "docs", "chapter2-chapter3-thesis.md"));
+          console.log(`Extracted ${files.length} SVG figure(s) into docs/figures/`);
+          return 0;
+        } catch (error) {
+          console.error(`Figure extraction failed: ${error}`);
+          return 1;
+        }
+      }
       const runId = String(opts.run ?? "");
       if (!runId || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runId)) {
         console.error("Use --run <run-id>.");
