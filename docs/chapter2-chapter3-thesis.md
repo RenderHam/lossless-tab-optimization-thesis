@@ -1024,6 +1024,35 @@ The figures below convert the recorded JSON evidence into thesis visuals. Values
 
 ![Figure 3.8 — Curved percentile diagram of latency](figures/figure3-8.svg)
 
+The same curves as plain text (generated with `asciichart`), so they remain readable without an image viewer:
+
+**Terminal percentile curves**
+
+Freeze latency (ms) by percentile
+```
+      19.60 ┤        ╭─
+      19.13 ┤        │
+      18.66 ┤       ╭╯
+      18.19 ┤       │
+      17.71 ┤     ╭─╯
+      17.24 ┤  ╭──╯
+      16.77 ┤ ╭╯
+      16.30 ┼─╯
+```
+
+Restore latency (ms) by percentile
+```
+     147.70 ┤        ╭─
+     147.21 ┤       ╭╯
+     146.73 ┤     ╭─╯
+     146.24 ┤   ╭─╯
+     145.76 ┤  ╭╯
+     145.27 ┤  │
+     144.79 ┤ ╭╯
+     144.30 ┼─╯
+```
+
+
 ---
 
 ## 3.9 Development Methodology

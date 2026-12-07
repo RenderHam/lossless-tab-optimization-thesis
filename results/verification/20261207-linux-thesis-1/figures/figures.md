@@ -18,3 +18,29 @@
 | T08 | PASS | p95 19.6/147.7 ms |
 | T09 | PASS | 1 hash(es) |
 | T10 | PASS | slope -0.0816%/cycle |
+
+## Terminal percentile curves (asciichart)
+
+Freeze latency (ms) by percentile
+```
+      19.60 ┤        ╭─
+      19.13 ┤        │
+      18.66 ┤       ╭╯
+      18.19 ┤       │
+      17.71 ┤     ╭─╯
+      17.24 ┤  ╭──╯
+      16.77 ┤ ╭╯
+      16.30 ┼─╯
+```
+
+Restore latency (ms) by percentile
+```
+     147.70 ┤        ╭─
+     147.21 ┤       ╭╯
+     146.73 ┤     ╭─╯
+     146.24 ┤   ╭─╯
+     145.76 ┤  ╭╯
+     145.27 ┤  │
+     144.79 ┤ ╭╯
+     144.30 ┼─╯
+```
