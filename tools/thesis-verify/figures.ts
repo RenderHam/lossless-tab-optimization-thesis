@@ -12,6 +12,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import asciichart from "asciichart";
+import { View, parse } from "vega";
+import { compile } from "vega-lite";
 
 const TEST_NAMES: Record<string, string> = {
   T01: "Freeze success", T02: "Byte-exact fidelity", T03: "Restore modes",
@@ -180,58 +182,74 @@ function smoothPath(points: { x: number; y: number }[]): string {
   return path;
 }
 
-function percentileCurveSvg(runId: string, records: any[]): string {
+async function percentileCurveSvg(runId: string, records: any[]): Promise<string> {
   const t08 = records.find((r) => r.test === "T08");
   const rows: any[] = t08?.metrics?.rows ?? [];
   const series = (phase: string) => rows.filter((r) => r.phase === phase)
     .map((r) => Number(r.timings?.totalMs ?? r.totalMs))
     .filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
   const freeze = series("freeze"), restore = series("restore");
-  const left = 66, right = 680;
-  const xp = (p: number) => left + p / 100 * (right - left);
 
-  const panels = [
-    { name: "freeze", title: "Freeze latency", values: freeze, y0: 92, y1: 206, color: "#1565c0" },
-    { name: "restore", title: "Restore latency", values: restore, y0: 286, y1: 400, color: "#2e7d32" },
-  ];
+  const data = (values: number[]) => {
+    const out: { percentile: number; ms: number }[] = [];
+    for (let p = 0; p <= 100; p += 2) out.push({ percentile: p, ms: nearestRank(values, p) });
+    return out;
+  };
 
-  const panelSvgs = panels.map((panel) => {
-    const values = panel.values;
-    const lo = Math.min(...values), hi = Math.max(...values);
-    const pad = Math.max(0.4, (hi - lo) * 0.35);
-    const yMin = Math.max(0, lo - pad), yMax = hi + pad;
-    const yp = (ms: number) => panel.y1 - (ms - yMin) / (yMax - yMin) * (panel.y1 - panel.y0);
-    const points: { x: number; y: number }[] = [];
-    for (let p = 0; p <= 100; p += 2) points.push({ x: xp(p), y: yp(nearestRank(values, p)) });
+  const panel = (name: string, title: string, values: number[], color: string) => {
     const p95 = nearestRank(values, 95);
-    const verticals = [0, 25, 50, 75, 100].map((p) => `
-  <line x1="${xp(p)}" y1="${panel.y0}" x2="${xp(p)}" y2="${panel.y1}" stroke="#e0e0e0"/>
-  <text x="${xp(p)}" y="${panel.y1 + 16}" text-anchor="middle" font-size="9" fill="#666">${p}</text>`).join("");
-    const ticks = [0, 0.5, 1].map((f) => {
-      const ms = yMin + f * (yMax - yMin);
-      return `
-  <line x1="${left}" y1="${yp(ms)}" x2="${right}" y2="${yp(ms)}" stroke="#e8e8e8"/>
-  <text x="${left - 8}" y="${yp(ms) + 3}" text-anchor="end" font-size="9" fill="#666">${round(ms, 1)}</text>`;
-    }).join("");
-    return `
-  <text x="${left}" y="${panel.y0 - 12}" font-size="11" font-weight="600" fill="${panel.color}">${panel.title} (own scale)</text>
-  <text x="${right}" y="${panel.y0 - 12}" text-anchor="end" font-size="10" fill="${panel.color}">p95 = ${round(p95, 1)} ms</text>
-  <line x1="${left}" y1="${panel.y0}" x2="${left}" y2="${panel.y1}" stroke="#444"/>
-  <line x1="${left}" y1="${panel.y1}" x2="${right}" y2="${panel.y1}" stroke="#444"/>
-${verticals}${ticks}
-  <path d="${smoothPath(points)}" fill="none" stroke="${panel.color}" stroke-width="3"/>
-  <line x1="${xp(95)}" y1="${panel.y0}" x2="${xp(95)}" y2="${panel.y1}" stroke="#c62828" stroke-dasharray="5 4"/>
-  <circle cx="${xp(95)}" cy="${yp(p95)}" r="4" fill="${panel.color}"/>
-  <text x="${xp(95) - 6}" y="${panel.y0 + 14}" text-anchor="end" font-size="9" fill="#c62828">p95</text>`;
-  }).join("");
+    return {
+      title: { text: title, anchor: "start", fontSize: 12, color },
+      width: 850,
+      height: 170,
+      data: { values: data(values) },
+      encoding: {
+        x: {
+          field: "percentile", type: "quantitative",
+          scale: { domain: [0, 100], nice: false },
+          title: "Percentile", axis: { values: [0, 25, 50, 75, 100] },
+        },
+        y: { field: "ms", type: "quantitative", title: "Latency (ms)", scale: { zero: false } },
+      },
+      layer: [
+        { mark: { type: "line", interpolate: "monotone", strokeWidth: 3, color } },
+        {
+          data: { values: [{ percentile: 95, ms: p95 }] },
+          mark: { type: "rule", color: "#c62828", strokeWidth: 1.5, strokeDash: [4, 3] },
+        },
+        {
+          data: { values: [{ percentile: 95, ms: p95 }] },
+          mark: { type: "point", color, size: 70, filled: true },
+        },
+        {
+          data: { values: [{ percentile: 95, ms: p95 }] },
+          mark: {
+            type: "text", text: `p95 = ${round(p95, 1)} ms`,
+            align: "right", dx: -8, dy: -10, color, fontSize: 10,
+          },
+        },
+      ],
+    };
+  };
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="440" fill="#fafbfc"/>
-  <text x="360" y="26" text-anchor="middle" font-size="15" font-weight="700">Figure 3.8 — Curved percentile diagram of latency (run ${escapeXml(runId)})</text>
-  <text x="360" y="46" text-anchor="middle" font-size="10" fill="#555">Nearest-rank percentiles; each panel uses its own millisecond scale so the curve is visible.</text>
-${panelSvgs}
-  <text x="360" y="430" text-anchor="middle" font-size="10" fill="#555">Percentile (0 = fastest, 100 = slowest); thresholds are far above these ranges.</text>
-</svg>`;
+  const spec: any = {
+    $schema: "https://vega.github.io/schema/vega-lite/v5.json",
+    title: {
+      text: `Figure 3.8 — Curved percentile diagram of latency (run ${runId})`,
+      subtitle: `${freeze.length} freeze and ${restore.length} restore samples; Vega-Lite monotone cubic interpolation`,
+      fontSize: 15, subtitleFontSize: 10,
+    },
+    vconcat: [
+      panel("freeze", "Freeze latency (own scale)", freeze, "#1565c0"),
+      panel("restore", "Restore latency (own scale)", restore, "#2e7d32"),
+    ],
+    config: { view: { stroke: null }, axis: { labelFontSize: 10, titleFontSize: 10 } },
+  };
+  const runtime = parse(compile(spec).spec as any);
+  const view = new View(runtime as any).renderer("svg").initialize();
+  const svg = await view.toSVG();
+  view.finalize();
+  return svg;
 }
 
 function asciiCurve(values: number[], label: string): string {
@@ -242,7 +260,7 @@ function asciiCurve(values: number[], label: string): string {
   return `${label}\n\`\`\`\n${chart}\n\`\`\``;
 }
 
-export function generateVerificationFigures(runDir: string, resultsRoot: string): string[] {
+export async function generateVerificationFigures(runDir: string, resultsRoot: string): Promise<string[]> {
   const env = readJson(join(runDir, "env.json")) ?? {};
   const records = loadVerificationRecords(runDir);
   const figuresDir = join(runDir, "figures");
@@ -250,7 +268,7 @@ export function generateVerificationFigures(runDir: string, resultsRoot: string)
   const osComparison = writeFigure(figuresDir, "figure3-7-os-comparison",
     osComparisonSvg(env, resultsRoot, runDir));
   const percentile = writeFigure(figuresDir, "figure3-8-percentiles",
-    percentileCurveSvg(String(env.run ?? runDir.split(/[\\/]/).pop() ?? "run"), records));
+    await percentileCurveSvg(String(env.run ?? runDir.split(/[\\/]/).pop() ?? "run"), records));
 
   const lines = [
     "# Generated figures", "",

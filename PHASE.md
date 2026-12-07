@@ -81,7 +81,8 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
 - **Latency percentiles now have a curved diagram.** Figure 3.8 is generated
   from T08 freeze/restore timings as smooth percentile curves with the p95
   point marked; it is produced on every verification run and published with
-  `--publish`.
+  `--publish`. The curve uses Vega-Lite monotone cubic interpolation for
+  accurate axes and smooth lines; `asciichart` also writes a text version.
 - **Chapter figures are real `.svg` image files.** `bun run figures -- --extract`
   converted every inline `<svg>` code block into `docs/figures/figure3-N.svg`
   (with a PNG companion) and rewrote the Markdown to embed the SVG.

@@ -377,7 +377,7 @@ async function main(): Promise<number> {
       try {
         files = kind === "benchmark"
           ? generateBenchmarkFigures(runDir)
-          : generateVerificationFigures(runDir, join(ROOT, "results", "verification"));
+          : await generateVerificationFigures(runDir, join(ROOT, "results", "verification"));
       } catch (error) {
         console.error(`Figure generation failed: ${error}`);
         return 1;

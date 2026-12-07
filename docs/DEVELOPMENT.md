@@ -396,8 +396,10 @@ run with `bun run publish-results -- --run <run-id> --kind benchmark`.
 Both `verify` and `bench` generate SVG + PNG figures into `<run-dir>/figures/`
 at the end of every run, including failed and aborted runs (fail tiles are
 red). Verification runs also generate a curved percentile diagram from the
-T08 freeze/restore timings, with the p95 point marked. `@resvg/resvg-js`
-rasterizes at 1440 px width (2x the SVG viewBox).
+T08 freeze/restore timings, with the p95 point marked. The curve is rendered
+by Vega-Lite with monotone cubic interpolation (accurate axes and scales);
+`@resvg/resvg-js` rasterizes at 1440 px width (2x the SVG viewBox). An
+`asciichart` text version is also written to `figures.md`.
 The thesis chapter is updated only by the explicit command:
 
 ```sh

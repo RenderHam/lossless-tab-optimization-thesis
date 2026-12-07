@@ -1423,7 +1423,7 @@ async function main(): Promise<void> {
       console.log(`report: ${writeReport(ctx.runDir)}`);
       try { writeSummary(); } catch (error) { console.log(`summary update skipped: ${error}`); }
       try {
-        const figures = generateVerificationFigures(ctx.runDir, RESULTS);
+        const figures = await generateVerificationFigures(ctx.runDir, RESULTS);
         console.log(`figures: ${figures.length} file(s) in ${join(ctx.runDir, "figures")}`);
       } catch (error) {
         console.log(`figure generation skipped: ${error}`);

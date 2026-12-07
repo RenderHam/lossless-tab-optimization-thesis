@@ -1020,7 +1020,7 @@ The figures below convert the recorded JSON evidence into thesis visuals. Values
 
 ![Figure 3.7 — Same claim, two memory metrics: do not compare across OS](figures/figure3-7.svg)
 
-**Figure 3.8** shows the latency results as smooth percentile curves. The horizontal axis is the percentile, from fastest (0) to slowest (100). The vertical axis is time in milliseconds. The dashed line marks percentile 95 (p95), the near-worst case used by T08. Freeze ends at p95 = 19.6 ms and restore at p95 = 147.7 ms in run `20261207-linux-thesis-1` (2026-12-07); both are far below the 2000 ms and 5000 ms thresholds.
+**Figure 3.8** shows the latency results as smooth percentile curves, rendered with Vega-Lite monotone cubic interpolation so the axes and scales are accurate. The horizontal axis is the percentile, from fastest (0) to slowest (100). The vertical axis is time in milliseconds. The dashed line marks percentile 95 (p95), the near-worst case used by T08. Freeze ends at p95 = 19.6 ms and restore at p95 = 147.7 ms in run `20261207-linux-thesis-1` (2026-12-07); both are far below the 2000 ms and 5000 ms thresholds.
 
 ![Figure 3.8 — Curved percentile diagram of latency](figures/figure3-8.svg)
 
