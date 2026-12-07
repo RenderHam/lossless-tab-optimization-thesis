@@ -78,9 +78,12 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   Python, venv, `smem` or `zstd` CLI is needed. `scripts/bootstrap.sh` /
   `.ps1` / `.cmd` install Bun only after confirmation, then delegate to
   `scripts/cli.ts`. CI uses `oven-sh/setup-bun@v2` on Ubuntu and Windows.
-- **Chapter 3 now includes result infographics.** `docs/chapter3-chapter4-thesis.md`
-  has Figures 3.5–3.7 (T01–T10 dashboard, plain-vs-extension benchmark with
-  mean calculations, and the Linux-PSS vs Windows-Working-Set caveat) plus a
+- **The thesis draft now covers Chapters 2 and 3 only.**
+  `docs/chapter2-chapter3-thesis.md` contains a new Chapter 2 literature review
+  (browser process model, native tab unloading, state preservation, zstd, MV3
+  constraints, measurement, research gap) and the Chapter 3 methodology with
+  Figures 3.5–3.7 (T01–T10 dashboard, plain-vs-extension benchmark with mean
+  calculations, and the Linux-PSS vs Windows-Working-Set caveat) plus a
   mean-calculation table. All values come from recorded runs.
 - **Results are published through PR review.** `bun run publish-results -- --run
   <run-id>` creates a `results/<machine>-<run-id>` branch, stages only that run

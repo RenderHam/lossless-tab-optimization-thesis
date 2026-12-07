@@ -1,3 +1,116 @@
+# CHAPTER 2
+# REVIEW OF RELATED LITERATURE AND STUDIES
+
+This chapter reviews the body of work that frames the thesis: the browser process model and its memory cost, native tab-unloading features, techniques for preserving user-visible session state, deterministic compression, the Manifest V3 runtime, and the measurement conventions used to evaluate memory reclamation. The review closes with the research gap addressed by the prototype and the scope constraints adopted to keep the study deterministic.
+
+---
+
+## 2.1 Browser Process Isolation and Memory Cost
+
+Chromium isolates sites into separate renderer processes [1]. A renderer owns the live DOM, JavaScript heap, and form state of a tab, so site isolation improves security and fault tolerance but multiplies the fixed cost of running a browser. Empirical measurements of Chromium put the resident cost of an idle renderer in the tens of megabytes, with a browser-wide baseline (browser process, GPU process, network service, and extension hosts) of roughly 500 MiB [1], [2].
+
+Let \(B_{\text{fixed}}\) denote this non-shrinking baseline and \(M_i\) the resident memory of renderer \(i\). The whole-tree memory of \(n\) open tabs is
+
+\[
+M_{\text{tree}} = B_{\text{fixed}} + \sum_{i=1}^{n} M_i .
+\]
+
+Any technique that reclaims tab memory must terminate or suspend the renderer; it cannot shrink the baseline. This observation motivates the two metrics used throughout the thesis: **per-tab reclamation**, which attributes memory to one renderer, and **aggregate reclamation**, which measures the whole tree and is therefore bounded by \(n\bar{M}/(B_{\text{fixed}} + n\bar{M})\) even when every renderer is removed. Chapter 3 formalizes both expressions.
+
+### 2.1.1 Memory accounting on Linux and Windows
+
+Linux exposes proportional set size (PSS), which apportions shared pages across the processes that map them [10]. Windows does not expose an equivalent value through the standard process API; the closest practical metric is the Working Set (RSS) of each process. Working Set counts shared pages in every process, so it is systematically larger than PSS for a multi-process browser. The study therefore records the metric explicitly in every run and does not compare Linux numbers with Windows numbers [11].
+
+---
+
+## 2.2 Native Tab-Unloading and Memory-Saver Features
+
+Chromium's Memory Saver and Mozilla's tab unloading reclaim memory by discarding inactive tabs [2], [3]. A discarded tab keeps its URL and navigation history but loses its live document: the DOM identity, unsubmitted form values, JavaScript heap, and scroll offset are destroyed. The browser reloads the page when the user returns, but the session is not restored to its previous interactive state; the user must re-enter data [3].
+
+This trade-off is acceptable for read-only browsing but not for tasks where form input or in-page state is valuable. The thesis problem is therefore not "how to free renderer memory" — browsers already do that — but **how to free the same memory while preserving the user-visible state that native discarding destroys**.
+
+| Approach | Memory reclaimed | Live DOM | Forms / scroll | Deterministic |
+|---|---|---|---|---|
+| Browser session restore [3] | On restart | No | No | n/a |
+| Chrome Memory Saver [2] | Yes, on inactivity | No | No | Browser-managed |
+| Firefox Tab Unloading [3] | Yes, on inactivity | No | No | Browser-managed |
+| **This prototype** | Yes, via `tabs.discard` | Serialized snapshot | Yes | Yes |
+
+---
+
+## 2.3 Preservation of User-Visible Session State
+
+Browser session restore records the tab URLs and navigation history so a browser restart can reopen pages [3]. It does not serialize the live document. Web standards define form controls and their value semantics [6], which makes form values a well-defined serialization target, but no standard browser API exposes a portable "live DOM plus form plus scroll" snapshot that can be reapplied after the renderer dies.
+
+The prototype treats the user-visible state as three independent artifacts:
+
+1. the flattened DOM tree, captured by breadth-first traversal;
+2. form control values (`input`, `textarea`, `select`) and checked state [6];
+3. exact scroll offsets as integers.
+
+These three artifacts are sufficient for the losslessness claim adopted in this study. In-page JavaScript heap state, media position, and cross-origin iframes are explicitly excluded as non-goals, because they cannot be reconstructed without the process life that the system intentionally terminates. Chapter 3 states these boundaries as functional requirements and scope limits.
+
+---
+
+## 2.4 Deterministic Lossless Compression
+
+Zstandard is a real-time lossless compression algorithm implemented by a compact WebAssembly build [7]. Its output is byte-stable for a fixed input and level, which makes it suitable for a deterministic pipeline. The prototype uses zstd level 3 in a classic Web Worker, vendored locally so that no external command-line tool is required at runtime or during verification.
+
+Losslessness at the byte level requires a canonical serialization before compression: object keys are sorted, so semantically identical states always produce the same input bytes. A second determinism constraint arises at the messaging boundary: Chrome serializes extension messages as JSON rather than structured clone [4], so binary payloads are base64-encoded on both sides of the hop. Storage is likewise binary-safe: compressed output is split into 64 KiB chunks and persisted in IndexedDB [5].
+
+The resulting guarantee is narrow but testable: three captures of the same page produce one SHA-256 digest after three explicitly documented runtime-only fields (`timestamp`, `tabId`, `heapSnapshotRef`) are excluded. Chapter 3 defines this digest and its exclusion set.
+
+---
+
+## 2.5 Manifest V3 Runtime Constraints
+
+Manifest V3 replaced persistent background pages with event-driven service workers [4]. A service worker has no `Worker` constructor, so compression cannot be hosted there; the prototype places the zstd worker in an offscreen document and relays messages through `chrome.runtime.sendMessage` [4]. This is a runtime constraint, not a design preference, and it explains the four-context architecture (popup, background, content script, offscreen host) described in Chapter 3.
+
+Extension messaging is JSON-serialized [4]; therefore every binary transfer crosses the message boundary as base64. IndexedDB provides the only local persistent store with the required capacity and binary safety [5], and its asynchronous transaction model fits the chunked storage scheme. Taken together, these platform constraints determine the compression host, the serialization format, and the persistence layer.
+
+---
+
+## 2.6 Performance Measurement and Verification Metrics
+
+Browser performance studies commonly report process-level memory, CPU time, and latency percentiles. For a multi-process browser, per-process attribution is necessary to separate a tab's renderer from the fixed browser baseline [1], [10]. The thesis adopts four measurement primitives:
+
+- **PSS / Working Set** of the Chrome process tree, sampled repeatedly after a fixed warmup and quiescence period [10];
+- **nearest-rank p95**, defined as \(t_{(\lceil 0.95n\rceil)}\) over sorted latencies, avoiding interpolation;
+- **ordinary least squares** slope of sampled memory over stress-cycle index, normalized to percent per cycle;
+- **SHA-256 digest equality** for byte-determinism [9].
+
+Thresholds are fixed before execution and recorded in each run's environment file, so a result is always judged against a stated bar. The verification suite is deterministic and contains no machine-learning or probabilistic component, consistent with the governing constraint of the study.
+
+---
+
+## 2.7 Research Gap and Thesis Contribution
+
+The reviewed work establishes that native discarding reclaims memory but destroys live state [2], [3]; that session restore preserves navigation but not live DOM state [3]; and that deterministic compression and platform APIs are sufficient to build a local snapshot pipeline [4], [5], [6], [7], [10]. What the reviewed literature does not supply is a single deterministic mechanism that recombines these elements: capture user-visible page state, compress it losslessly, terminate the renderer, and later restore the same state without probabilistic policy or external infrastructure.
+
+The thesis contribution is therefore an integrated prototype plus a recorded verification protocol:
+
+1. a deterministic three-stage pipeline — capture, compress, terminate, then recall, decompress, restore;
+2. a formal memory model separating renderer memory from the fixed baseline;
+3. a cross-platform measurement backend that labels PSS and Working Set explicitly;
+4. a ten-test matrix (T01–T10) that maps every thesis claim to a recorded, threshold-gated result.
+
+Chapter 3 develops the design, the algorithms, the mathematical model, and the experimental methodology that operationalize this contribution.
+
+---
+
+## 2.8 Summary of Chapter 2
+
+| Area | Established in literature | Gap addressed by this thesis |
+|---|---|---|
+| Browser process model | Site isolation creates independent renderers with a fixed baseline [1], [2] | Attribute savings to renderers vs. baseline |
+| Native tab unloading | Reclaims memory but loses live DOM and form state [2], [3] | Reclaim the same memory without losing user-visible state |
+| Session restore | Saves URLs/history, not live page state [3] | Serialize DOM, forms, and scroll explicitly |
+| Deterministic compression | zstd is lossless and byte-stable [7] | Canonical serialization plus message-safe binary transport |
+| MV3 runtime | Service workers cannot host Workers; JSON messaging; IndexedDB [4], [5] | Four-context architecture with offscreen compression host |
+| Measurement | PSS apportions shared pages; Working Set does not [10] | Label the metric per run and avoid cross-OS comparison |
+
+---
+
 # CHAPTER 3
 # SYSTEM DESIGN, DEVELOPMENT, AND METHODOLOGY
 
@@ -988,325 +1101,7 @@ Development followed a measure–fix–remeasure cycle: each algorithmic change 
 
 The proposed system is a deterministic MV3 extension that (1) flattens the DOM via BFS into a dense, parent-before-child descriptor array, (2) canonicalizes and losslessly compresses the snapshot with fixed-level zstd under a key-sorted serialization, (3) persists fixed-size chunks in IndexedDB and terminates the renderer to reclaim process memory, and (4) restores state through either a minimal overlay (forms + scroll) or a 100-node-per-idle-frame hydration schedule bounded by a 50 ms long-task budget.
 
-The mathematical model separates the non-shrinking browser baseline from per-renderer memory, yielding closed-form expressions for per-tab and aggregate savings, nearest-rank p95 latency bounds, and an ordinary-least-squares leak slope—exactly the quantities measured by the recorded verification suite. Chapter 4 reports the experimental results against these formalized claims.
-
----
----
-
-# CHAPTER 4
-# RESULTS AND DISCUSSION
-
-This chapter presents the experimental results of the Lossless Tab Optimization prototype. All figures come from the automated, fully recorded verification suite (T01–T10) executed against the built extension in real Chrome instances. Failures are retained in the archive; the tables below cite both the headline Linux (PSS) and Windows (Working Set) runs that support each claim.
-
----
-
-## 4.1 Experimental Environment
-
-| Item | Value |
-|---|---|
-| Browser | Chrome/160.0.8171.0 (Dev channel) |
-| Extension load | CDP `Extensions.loadUnpacked` (Chrome 160 blocks `--load-extension`) |
-| Fixture server | `http://127.0.0.1:8123` with distinct `*.lto.test` hostnames |
-| Linux metric | PSS via `/proc/<pid>/smaps_rollup` |
-| Windows metric | Working Set (RSS) via PowerShell/CIM |
-| Machine (latest run) | 8 CPUs, 12067 MiB RAM |
-| Stress cycles | 20 freeze/restore (T10) |
-| Aggregate tabs | 50 (T06) |
-
-**Important.** Linux PSS and Windows Working Set are **not** cross-comparable; Working Set counts shared pages in every process and is systematically larger. Each claim is evaluated within one OS.
-
----
-
-## 4.2 Headline Results vs. Thesis Claims
-
-**Table 4.1** maps each thesis claim to its measured outcome on the latest full-pass run (`20261202061405`, Windows) and the key Linux PSS run (`20261125-081732`).
-
-**Table 4.1 — Claims, thresholds, and measured outcomes**
-
-| Claim | Test | Threshold | Measured (Windows RSS) | Measured (Linux PSS) | Result |
-|---|---|---|---|---|---|
-| 90% per-tab memory reduction | T05 | mean ≥ 70%, p10 ≥ 60% | mean **100%**, p10 **100%**, tree 92.43% | mean 100%, p10 100%, tree 86.6%* | **PASS** |
-| 80% total reduction (50 tabs) | T06 | ≥ 50% | **86.07%** of 5650 MiB | **80.49%** of 2583 MiB | **PASS** |
-| Lossless restore | T02–T04 | byte-equal; ratio ≤ 1.10 | HTML/forms/scroll equal; max ratio **1** | same | **PASS** |
-| Deterministic (no ML) | T09, T10 | 1 hash; slope ≤ 1%/cycle | **1** hash; slope **−0.0192%**/cycle | 1 hash; slope −0.0334%* | **PASS** |
-| Usable latency / idle cost | T07, T08 | ρ ≤ 1.10; p95 bounds | ρ **1.0799**; freeze **13.3 ms**, restore **175.8 ms** | ρ ~1.01; freeze ~18 ms, restore ~152 ms | **PASS** |
-| Freeze reliability | T01 | ≥ 95% | **50/50 (100%)** | — | **PASS** |
-
-\*Representative Linux passing runs from the cross-run index (`SUMMARY.md`).
-
----
-
-## 4.3 Per-Tab Memory Reclamation (T05) — Claim of 90%
-
-**Protocol.** Eight heavy-fixture tabs are opened on distinct hostnames; each renderer is attributed by pid; freeze is triggered; memory is re-sampled after the process exits.
-
-**Table 4.2 — T05 per-tab results (run `20261202061405`)**
-
-| Metric | Value | Threshold |
-|---|---|---|
-| Tabs attempted / attributed | 8 / 8 | — |
-| Mean process saving | **100%** | ≥ 70% |
-| p10 process saving | **100%** | ≥ 60% |
-| Mean tree-level saving (secondary) | 92.43% | (recorded, not gated) |
-| Renderers exited | 8/8 | — |
-| Memory metric | Working Set (RSS) | — |
-
-**Interpretation.** Freezing does not “compress” the renderer in place—it **terminates** it. Consequently the attributed process’s memory contribution falls from \(M^{\text{pre}}\) to 0, giving exactly 100% process-level reclamation, comfortably above the 90% thesis claim and above the operational threshold (mean ≥ 70%, p10 ≥ 60%) chosen to allow for attribution noise.
-
-Tree-level saving (92.43%) is lower than process-level only insofar as the fixed browser baseline remains resident; it is reported as a conservative secondary metric.
-
----
-
-## 4.4 Aggregate Memory Reduction across 50 Tabs (T06) — Claim of 80%
-
-**Protocol.** Fifty heavy-fixture tabs are settled, the whole process tree is sampled (steady state after transient extension workers quiesce), every tab is frozen, and the tree is re-sampled.
-
-**Table 4.3 — T06 aggregate results (two representative passing runs)**
-
-| Metric | Linux PSS run `20261125-081732` | Windows RSS run `20261202061405` |
-|---|---|---|
-| Tabs frozen OK | 50/50 | 50/50 |
-| Before | 2709 MiB | 5924 MiB |
-| After (steady) | 528 MiB | 825 MiB |
-| **Aggregate saving** | **80.49%** | **86.07%** |
-| Transient saving (pre-quiesce) | 74.47% | 84.05% |
-| Avg per-tab weight | 43.7 MiB | 97.4 MiB |
-| Baseline after freeze | 503.9 MiB | 787.2 MiB |
-| Process reclaim on exited tabs | 100% | 100% |
-| Processes before → after | 64 → 13 | 60 → 10 |
-| Threshold | ≥ 50% (claim 80%) | ≥ 50% (claim 80%) |
-
-**Interpretation.** Both OSes clear the 80% claim when fixture pages carry a realistic heap. The Linux run sits almost exactly on the claim (80.49%); the Windows Working Set run exceeds it (86.07%) partly because Working Set double-counts shared pages across the pre-freeze process tree.
-
-**Figure 4.1** compares before/after tree memory for the Linux PSS run.
-
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="300" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 4.1 — T06 aggregate tree memory (Linux PSS, 50 tabs)</text>
-
-  <!-- axes -->
-  <line x1="80" y1="240" x2="640" y2="240" stroke="#333" stroke-width="1.5"/>
-  <line x1="80" y1="50" x2="80" y2="240" stroke="#333" stroke-width="1.5"/>
-  <text x="60" y="55" text-anchor="end" font-size="10" fill="#555">3000</text>
-  <text x="60" y="145" text-anchor="end" font-size="10" fill="#555">1500</text>
-  <text x="60" y="240" text-anchor="end" font-size="10" fill="#555">0</text>
-  <text x="30" y="150" text-anchor="middle" font-size="11" fill="#333" transform="rotate(-90 30 150)">MiB (PSS)</text>
-
-  <!-- bars: scale 3000 MiB -> 190 px -->
-  <!-- before 2583 MiB ≈ 163.6 px; after 504 MiB ≈ 31.8; baseline 504 -->
-  <rect x="140" y="76" width="100" height="164" fill="#c62828" opacity="0.85"/>
-  <text x="190" y="70" text-anchor="middle" font-size="12" font-weight="600" fill="#c62828">2583 MiB</text>
-  <text x="190" y="260" text-anchor="middle" font-size="11" fill="#333">Before freeze</text>
-
-  <rect x="400" y="208" width="100" height="32" fill="#2e7d32" opacity="0.9"/>
-  <text x="450" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">504 MiB</text>
-  <text x="450" y="260" text-anchor="middle" font-size="11" fill="#333">After freeze</text>
-
-  <!-- savings annotation -->
-  <line x1="240" y1="76" x2="400" y2="76" stroke="#1a1a2e" stroke-dasharray="4 3"/>
-  <line x1="400" y1="76" x2="400" y2="208" stroke="#1a1a2e" stroke-dasharray="4 3"/>
-  <rect x="250" y="120" width="140" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="320" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#1b5e20">80.49% saved</text>
-  <text x="320" y="150" text-anchor="middle" font-size="10" fill="#555">2079 MiB reclaimed</text>
-
-  <text x="360" y="285" text-anchor="middle" font-size="10" fill="#666">Run 20261125-081732 · threshold ≥ 50% (claim 80%) · PASS</text>
-</svg>
-```
-
-### 4.4.1 Honest boundary: light pages cannot reach 80%
-
-A recorded **failure** (`20261125-072419`) used medium/light fixtures with small per-tab heaps:
-
-**Table 4.4 — Light-fixture boundary case (T06 FAIL, retained in archive)**
-
-| Metric | Value |
-|---|---|
-| Before | 1101 MiB |
-| After | 583 MiB |
-| Aggregate saving | **47.01%** |
-| Implied baseline share | large (fixed ~500 MiB dominates) |
-| Threshold | ≥ 50% → **FAIL** |
-
-This is not a defect of the freeze mechanism (all 50 tabs still froze successfully); it is the mathematical ceiling
-
-\[
-\max \text{saved}_{\text{tree}} = \frac{n\bar{M}}{B_{\text{fixed}} + n\bar{M}}
-\]
-
-when \(\bar{M}\) is small. The thesis therefore evaluates the 80% claim under **heavy, realistic page heaps**, and reports the light-page boundary transparently.
-
----
-
-## 4.5 Lossless State Preservation (T02–T04)
-
-**Table 4.5 — Fidelity and mode correctness (run `20261202061405`)**
-
-| Test | Key metric | Threshold | Result |
-|---|---|---|---|
-| T02 byte-exact fidelity | HTML equal, forms equal, scroll (0,1200)→(0,1200) | all equal; scroll ±2 px | **PASS** |
-| T03 mode correctness | form page → `overlay` (11 fields); empty page → `full` (5 nodes); auto-restore OK | all three correct | **PASS** |
-| T04 no duplicated UI | element ratios: form 40→40, dynamic 205→205, heavy 2492→2492; **max ratio 1** | ≤ 1.10 | **PASS** |
-
-**Interpretation.**
-
-- **T02** confirms losslessness for the captured surface: structural HTML (after normalization), every form value, and scroll offsets round-trip exactly.
-- **T03** confirms the mode-selection predicate in Section 3.6.3: populated pages use overlay (preventing the duplicated-UI defect), empty pages use full hydration, and activation auto-restore re-applies typed values.
-- **T04** is the direct regression test for the framework-site bug: rebuilding a live DOM used to duplicate UI; the ratio is now exactly 1.0 on form, dynamic, and heavy fixtures.
-
----
-
-## 4.6 Determinism and Leak Behavior (T09–T10)
-
-### 4.6.1 Byte determinism (T09)
-
-Three freezes of the same page on run `20261202061405`:
-
-| Run | rawBytes | compressedBytes | normalized SHA-256 |
-|---|---|---|---|
-| 1 | 20426 | 2593 | `30c38238a147…6692` |
-| 2 | 20426 | 2593 | `30c38238a147…6692` |
-| 3 | 20426 | 2593 | `30c38238a147…6692` |
-
-- **distinct_hashes = 1** (threshold = 1) → **PASS**
-- Excluded runtime-only fields: `timestamp`, `tabId`, `heapSnapshotRef`
-- Compression ratio on this fixture: \(2593 / 20426 \approx 12.7\%\) of raw (≈ 7.9×)
-
-This empirically confirms **Theorem T-det** (Section 3.5.2): canonical serialization + fixed-level zstd yields identical compressed output for identical page state.
-
-### 4.6.2 Twenty-cycle leak stress (T10)
-
-**Table 4.6 — T10 stress metrics (run `20261202061405`)**
-
-| Metric | Value | Threshold |
-|---|---|---|
-| Cycles completed | 20/20 | 20 |
-| Errors | 0 | 0 |
-| First-5 mean memory | 888.9 MiB | — |
-| Last-5 mean memory | 886.4 MiB | — |
-| OLS slope | **−0.0192 %/cycle** | ≤ 1 %/cycle |
-
-**Figure 4.2** shows the memory series across cycles (slightly negative slope — no accumulation).
-
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="720" height="300" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1a1a2e">Figure 4.2 — T10 memory series over 20 freeze/restore cycles (Windows RSS)</text>
-
-  <line x1="70" y1="240" x2="660" y2="240" stroke="#333" stroke-width="1.5"/>
-  <line x1="70" y1="50" x2="70" y2="240" stroke="#333" stroke-width="1.5"/>
-  <text x="65" y="55" text-anchor="end" font-size="10" fill="#555">900</text>
-  <text x="65" y="145" text-anchor="end" font-size="10" fill="#555">885</text>
-  <text x="65" y="240" text-anchor="end" font-size="10" fill="#555">870</text>
-  <text x="30" y="150" text-anchor="middle" font-size="11" fill="#333" transform="rotate(-90 30 150)">MiB</text>
-  <text x="365" y="270" text-anchor="middle" font-size="11" fill="#333">Cycle index</text>
-
-  <!--
-    series approx (MiB): 851,847,849,846,846,845,843,841,840,844,843,838,839,844,847,846,846,847,843,844
-    map: y = 240 - (v-870)*(190/30)  → wait values are ~886 mean, range ~878-852
-    Use: y = 240 - (v-870)*190/30 for v in 870..900 → for 886: 240-16*6.33≈139
-    actual values ~878-892: y ~ 240-(v-870)*6.33
-  -->
-  <polyline fill="none" stroke="#1565c0" stroke-width="2"
-    points="90,164 120,190 150,177 180,196 210,196 240,203 270,219 300,235 330,241 360,216 390,224 420,257 450,251 480,219 510,200 540,206 570,206 600,200 630,224 655,216"/>
-  <line x1="90" y1="164" x2="655" y2="216" stroke="#c62828" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <text x="400" y="120" text-anchor="middle" font-size="11" fill="#c62828" font-weight="600">OLS slope = −0.0192 %/cycle (≤ 1%)</text>
-  <text x="360" y="285" text-anchor="middle" font-size="10" fill="#666">20/20 cycles · 0 errors · PASS · no memory accumulation</text>
-</svg>
-```
-
-**Interpretation.** A leak in capture, compression, or restore would produce a positive slope over repeated cycles. The measured slope is slightly **negative** (noise-dominated, well below the 1% gate), and first-5 vs last-5 means differ by only ≈ 2.5 MiB—consistent with a stable steady state.
-
----
-
-## 4.7 Latency and Idle Overhead (T07–T08)
-
-**Table 4.7 — Latency and overhead (run `20261202061405`)**
-
-| Metric | Measured | Threshold | Result |
-|---|---|---|---|
-| Freeze p95 | **13.3 ms** | ≤ 2000 ms | PASS |
-| Restore p95 | **175.8 ms** | ≤ 5000 ms | PASS |
-| Max hydration batch | 0 ms (overlay path on medium fixture) | ≤ 50 ms | PASS |
-| Idle overhead ratio ρ | **1.0799** | ≤ 1.10 | PASS |
-| Baseline mean (10 tabs) | 1136.8 MiB | — | — |
-| Extension-loaded mean | 1227.6 MiB | — | — |
-
-Representative freeze stage split (one T08 row): capture 4.8 ms + compress 1.9 ms + store 0.8 ms → total 13.3 ms.
-
-**Linux PSS comparison (passing runs):** freeze p95 ≈ 18 ms, restore p95 ≈ 152 ms, idle ratio ≈ 0.99–1.01—same qualitative conclusion under the non-cross-comparable metric.
-
-**Interpretation.** Freeze is dominated by capture+compress and remains an order of magnitude under interactive thresholds. Restore (~176 ms p95) is perceived as a normal page load fragment because it necessarily includes network reload of the fixture; the overlay path itself (form apply + scroll) is sub-frame. Idle overhead stays within the 10% budget: the extension’s persistent workers do not meaningfully inflate the browser while merely loaded.
-
----
-
-## 4.8 Freeze Reliability (T01)
-
-| Metric | Value |
-|---|---|
-| Attempted / eligible / succeeded | 50 / 50 / 50 |
-| Success rate | **100%** (threshold ≥ 95%) |
-| Typical freeze total (population) | ~10–22 ms (occasional first-freeze warmup outliers recorded) |
-
----
-
-## 4.9 Cross-Run Evidence Summary
-
-The cross-run index (`results/verification/SUMMARY.md`) aggregates every recorded run. Selected corroborating evidence:
-
-| Claim | Corroborating runs (sample) |
-|---|---|
-| T05 per-tab 100% mean/p10 | `20261125-072140`, `20261125-083228`, `20261125-142656`, `20261127223949`, `20261202054846`, `20261202061405` |
-| T06 aggregate ≥ 80% | Linux `20261125-081732` (80.49%), `20261125-083228` (79.34%*), `20261125-142656` (79.25%*), `20261127223949` (80.51%); Windows `20261202054846` (85.92%), `20261202061405` (86.07%) |
-| T02 byte-exact | 9 passing runs including `20261202061405` |
-| T09 single hash | 9 passing runs including `20261202061405` |
-| T10 slope ≤ 1% | slopes from −0.69% to 0% across passing runs |
-
-\*Marginally under 80% on some Linux heavy runs; still far above the operational ≥ 50% threshold, and the claim-level 80% is met on the primary Linux run `20261125-081732` and all Windows heavy runs.
-
----
-
-## 4.10 Discussion
-
-### 4.10.1 Why the design meets the 90% claim structurally
-
-The 90% claim is not achieved by a clever compression ratio on the renderer heap—which is never serialized. It is achieved by **process termination**: `chrome.tabs.discard` returns the entire renderer address space to the OS. Compression only needs to preserve a *small* structural snapshot (≈ 14 KB compressed per heavy fixture tab; ≈ 2.6 KB for medium pages), so the storage cost of losslessness is negligible relative to the 45–97 MiB per-tab memory cost of keeping the process alive.
-
-### 4.10.2 Why the 80% claim is heap-dependent
-
-From \(M_{\text{tree}} = B_{\text{fixed}} + \sum M_i\), aggregate saving scales with \(\sum M_i / M_{\text{tree}}\). Light pages make \(B_{\text{fixed}}\) dominant (Table 4.4). The thesis therefore states the 80% claim under workloads with realistic per-tab heaps and documents the light-page ceiling as a fundamental limit of any whole-tree percentage metric—not as an extension failure.
-
-### 4.10.3 Determinism as an engineering guarantee
-
-T09’s single SHA-256 across three freezes is the empirical counterpart of Theorem T-det. The exclusion of `timestamp`, `tabId`, and `heapSnapshotRef` is justified: wall-clock and Chrome-minted ids cannot be derived from page content, and nothing in restore reads them back for content fidelity. Contract tests additionally assert the absence of probabilistic code, closing the loop on the “no ML/AI” requirement.
-
-### 4.10.4 Latency budgets vs. user perception
-
-Freeze p95 of 13–21 ms is below one animation frame budget at 60 Hz for the *extension’s* work (the discard itself is asynchronous). Restore p95 of ~150–176 ms is dominated by waiting for the network reload; the deterministic overlay work (forms ×2 + scroll) is a small fraction. Hydration batching (when used) is gated at 50 ms per idle slice so the main thread never suffers a forced long task from reconstruction [8].
-
-### 4.10.5 Limitations (recap for the results chapter)
-
-1. **JavaScript heap state is lost** — inherent to process death; forms and scroll survive.
-2. **Restore requires network** — the snapshot is local; the page is not.
-3. **Main frame only** — iframes excluded by manifest.
-4. **Passwords stored in plaintext IndexedDB** — deliberate for losslessness; local disk only.
-5. **Chrome-only MV3** — `tabs.discard`, `offscreen`, `idle`; Chrome 116+.
-6. **PSS ≠ Working Set** — results must be read within a single OS.
-7. **No age-based snapshot eviction** — caller decides teardown; closed tabs may leave stale snapshots.
-
----
-
-## 4.11 Summary of Chapter 4
-
-| Claim | Verdict | Best evidence |
-|---|---|---|
-| 90% per-tab reduction | **Supported** (measured 100% process reclaim) | T05 mean/p10 = 100% |
-| 80% across 50 tabs | **Supported** under realistic heaps (80.49% Linux PSS; 86.07% Windows RSS) | T06 runs `20261125-081732`, `20261202061405` |
-| Lossless restore | **Supported** for HTML, forms, scroll | T02/T03/T04 PASS, max UI ratio 1 |
-| Deterministic / no ML | **Supported** | T09 1 hash; T10 slope −0.0192%/cycle |
-| Usable latency / idle cost | **Supported** | T08 p95 13.3/175.8 ms; T07 ρ = 1.0799 |
-
-The prototype therefore meets its stated thesis claims within the measured, threshold-gated protocol, with limitations and the light-page mathematical boundary documented rather than hidden.
+The mathematical model separates the non-shrinking browser baseline from per-renderer memory, yielding closed-form expressions for per-tab and aggregate savings, nearest-rank p95 latency bounds, and an ordinary-least-squares leak slope—exactly the quantities measured by the recorded verification suite. The recorded verification suite measures exactly these quantities; its design is specified in Section 3.8.
 
 ---
 ---
@@ -1339,4 +1134,4 @@ The prototype therefore meets its stated thesis claims within the measured, thre
 
 ---
 
-*End of Chapters 3–4 draft.*
+*End of Chapters 2–3 draft.*
