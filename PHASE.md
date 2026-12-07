@@ -83,6 +83,17 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   point marked; it is produced on every verification run and published with
   `--publish`. The curve uses Vega-Lite monotone cubic interpolation for
   accurate axes and smooth lines; `asciichart` also writes a text version.
+- **T08 rerun with 30 samples (run `20261208-linux-t08-30`, 2026-12-08,
+  Linux PSS).** PASS: freeze p95 20.1 ms, restore p95 151.0 ms — both far
+  below the 2000/5000 ms thresholds. Freeze mean 16.53 ms (sample SD 2.78);
+  restore mean 139.68 ms (SD 18.60), which includes one genuinely fast
+  47.7 ms restore; without it 142.85 ms (SD 6.78). The extra samples make
+  nearest-rank p95 and any normal-curve fit more precise than the old
+  8-sample run.
+- **Run `20261207164720` is an interrupted run, kept on purpose.** A
+  `verify --help` typo started the full suite and it was stopped during T04.
+  T01–T03 passed and are recorded; runs are never deleted, so it keeps its
+  own `report.md` and a row in `SUMMARY.md`.
 - **Chapter figures are real `.svg` image files.** `bun run figures -- --extract`
   converted every inline `<svg>` code block into `docs/figures/figure3-N.svg`
   (with a PNG companion) and rewrote the Markdown to embed the SVG.
