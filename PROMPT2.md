@@ -238,6 +238,9 @@ These rules override any urge to “make the math friendlier” by deleting it.
 10. **When unsure, keep both forms:** formal block first (or adjacent),
     then the friendly reading. Never only the friendly reading if a
     formal version existed in the source doc.
+11. **Use dollar-sign LaTeX delimiters.** Write inline math as
+    `$x = 1$` and display equations as `$$...$$` on their own lines.
+    Do not use `\\(...\\)` or `\\[...\\]` in Markdown documents.
 
 **Allowed:** reorder sections, add glosses, add diagrams, fix typos in
 surrounding prose, add “how to read a pass.”  

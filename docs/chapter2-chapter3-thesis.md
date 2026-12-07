@@ -25,7 +25,7 @@
 | **p95** (percentile 95) | The near-worst case: about 1 run in 20 is slower than this value. |
 | **MV3** (Manifest V3) | Chrome's current extension rules; they change where background code may run. |
 | **Deterministic** | No AI, no randomness: the same page always produces the same bytes. |
-| **Mean** | The average of all runs; in symbols, \(\bar{x} = \frac{1}{n}\sum_i x_i\). |
+| **Mean** | The average of all runs; in symbols, $\bar{x} = \frac{1}{n}\sum_i x_i$. |
 | **Distinct hashes** | Fingerprint count; 1 means the output never changed. |
 | **Threshold** | The score a test must reach to pass. |
 
@@ -47,13 +47,13 @@ Open 50 tabs and leave them alone. The computer still holds a large amount of me
 
 Chromium isolates sites into separate renderer processes [1]. A renderer owns the live DOM, JavaScript heap, and form state of a tab, so site isolation improves security and fault tolerance but multiplies the fixed cost of running a browser. Empirical measurements of Chromium put the resident cost of an idle renderer in the tens of megabytes, with a browser-wide baseline (browser process, GPU process, network service, and extension hosts) of roughly 500 MiB [1], [2].
 
-Let \(B_{\text{fixed}}\) denote this non-shrinking baseline and \(M_i\) the resident memory of renderer \(i\). The whole-tree memory of \(n\) open tabs is
+Let $B_{\text{fixed}}$ denote this non-shrinking baseline and $M_i$ the resident memory of renderer $i$. The whole-tree memory of $n$ open tabs is
 
-\[
+$$
 M_{\text{tree}} = B_{\text{fixed}} + \sum_{i=1}^{n} M_i .
-\]
+$$
 
-Any technique that reclaims tab memory must terminate or suspend the renderer; it cannot shrink the baseline. This observation motivates the two metrics used throughout the thesis: **per-tab reclamation**, which attributes memory to one renderer, and **aggregate reclamation**, which measures the whole tree and is therefore bounded by \(n\bar{M}/(B_{\text{fixed}} + n\bar{M})\) even when every renderer is removed. Chapter 3 formalizes both expressions.
+Any technique that reclaims tab memory must terminate or suspend the renderer; it cannot shrink the baseline. This observation motivates the two metrics used throughout the thesis: **per-tab reclamation**, which attributes memory to one renderer, and **aggregate reclamation**, which measures the whole tree and is therefore bounded by $n\bar{M}/(B_{\text{fixed}} + n\bar{M})$ even when every renderer is removed. Chapter 3 formalizes both expressions.
 
 ### 2.1.1 Memory accounting on Linux and Windows
 
@@ -113,7 +113,7 @@ Extension messaging is JSON-serialized [4]; therefore every binary transfer cros
 Browser performance studies commonly report process-level memory, CPU time, and latency percentiles. For a multi-process browser, per-process attribution is necessary to separate a tab's renderer from the fixed browser baseline [1], [10]. The thesis adopts four measurement primitives:
 
 - **PSS / Working Set** of the Chrome process tree, sampled repeatedly after a fixed warmup and quiescence period [10];
-- **nearest-rank p95**, defined as \(t_{(\lceil 0.95n\rceil)}\) over sorted latencies, avoiding interpolation;
+- **nearest-rank p95**, defined as $t_{(\lceil 0.95n\rceil)}$ over sorted latencies, avoiding interpolation;
 - **ordinary least squares** slope of sampled memory over stress-cycle index, normalized to percent per cycle;
 - **SHA-256 digest equality** for byte-determinism [9].
 
@@ -515,7 +515,7 @@ while queue non-empty:
       nextId ← nextId - 1                         // doctype, PI, etc.
 ```
 
-**Complexity.** Let \(N\) be the number of visited nodes and \(A\) the total attribute count. Each node is enqueued and dequeued at most once; attributes are read once per element. Time \(O(N + A)\); auxiliary space \(O(N)\) for the output plus \(O(W)\) for the BFS frontier (max width \(W\)).
+**Complexity.** Let $N$ be the number of visited nodes and $A$ the total attribute count. Each node is enqueued and dequeued at most once; attributes are read once per element. Time $O(N + A)$; auxiliary space $O(N)$ for the output plus $O(W)$ for the BFS frontier (max width $W$).
 
 **Determinism lemma (D1).** *For a fixed DOM and fixed rules, `captureDOMTree` emits the same sequence of descriptors on every execution.*
 
@@ -548,11 +548,11 @@ The `|v=` suffix prevents same-name toggle groups (radio lists, checkbox sets) f
 
 In addition, `formInputNodeIds[key] = bfsId` records the authoritative BFS identity of each control so restore can match by identity rather than by fragile positional index.
 
-**Cost.** \(O(F)\) for \(F\) form controls, plus one attribute lookup per control.
+**Cost.** $O(F)$ for $F$ form controls, plus one attribute lookup per control.
 
 ### 3.4.3 Snapshot assembly
 
-`captureTabState` combines URL, title, wall-clock timestamp, scroll offsets \((scrollX, scrollY)\), the flat tree, form values, form node ids, and the storage prefix into a `SerializedTabState`. Live resources (WebSockets, timers, media playback) are intentionally excluded and documented as out of scope.
+`captureTabState` combines URL, title, wall-clock timestamp, scroll offsets $(scrollX, scrollY)$, the flat tree, form values, form node ids, and the storage prefix into a `SerializedTabState`. Live resources (WebSockets, timers, media playback) are intentionally excluded and documented as out of scope.
 
 ---
 
@@ -580,7 +580,7 @@ if value is object:
 return JSON.stringify(String(value))
 ```
 
-**Property (D2).** *If \(S_1\) and \(S_2\) are semantically equal as JSON values (same structure, same leaf values), then `stableStringify(S₁) = stableStringify(S₂)` as strings, hence identical UTF-8 byte sequences.*
+**Property (D2).** *If $S_1$ and $S_2$ are semantically equal as JSON values (same structure, same leaf values), then `stableStringify(S₁) = stableStringify(S₂)` as strings, hence identical UTF-8 byte sequences.*
 
 *Proof.* By structural induction: primitives map to the same JSON literals; arrays map element-wise; objects map over the sorted key set with equal values. Sorting removes dependence on insertion order. ∎
 
@@ -599,9 +599,9 @@ state
 
 **zstd interface (WASM).** The worker allocates with `ZSTD_compressBound(|R|)`, copies `R` into the Emscripten heap, calls `ZSTD_compress`, copies the result out with `.slice()` (the heap is reused), and frees allocations in a `finally` block. Decompression reads `ZSTD_getFrameContentSize` for the exact output length (4 MiB fallback if unknown) before `ZSTD_decompress` [7].
 
-**Theorem (T-det).** *For a fixed page state \(S\) and fixed constants (level 3, key sort, UTF-8, chunk size), the compressed byte string \(C = \mathrm{ZSTD}_3(\mathrm{UTF8}(\mathrm{stableStringify}(S)))\) is identical across executions.*
+**Theorem (T-det).** *For a fixed page state $S$ and fixed constants (level 3, key sort, UTF-8, chunk size), the compressed byte string $C = \mathrm{ZSTD}_3(\mathrm{UTF8}(\mathrm{stableStringify}(S)))$ is identical across executions.*
 
-*Proof.* By (D2) the pre-image of the codec is a unique canonical string; UTF-8 encoding of a string is unique; zstd at a fixed level is a deterministic function of input bytes; chunk slicing is a pure function of \(C\). ∎
+*Proof.* By (D2) the pre-image of the codec is a unique canonical string; UTF-8 encoding of a string is unique; zstd at a fixed level is a deterministic function of input bytes; chunk slicing is a pure function of $C$. ∎
 
 This theorem is empirically tested by T09 (Section 3.8): three freezes of the same page must yield one distinct SHA-256 after decompression, excluding only the three runtime-only fields `timestamp`, `tabId`, and `heapSnapshotRef`.
 
@@ -609,13 +609,13 @@ This theorem is empirically tested by T09 (Section 3.8): three freezes of the sa
 
 Because extension messaging is JSON-serialized, `Uint8Array` values would arrive as objects of the form `{"0":12,"1":45,…}`. All binary crossing `runtime.sendMessage` is therefore base64-encoded. The encoder processes input in 32 KiB windows through `String.fromCharCode` to stay within engine argument limits.
 
-**Chunking.** For compressed length \(C\):
+**Chunking.** For compressed length $C$:
 
-\[
+$$
 n_{\text{chunks}} = \left\lceil \frac{C}{65536} \right\rceil \quad (C > 0), \qquad n_{\text{chunks}} = 1 \text{ if } C = 0
-\]
+$$
 
-`joinChunks` concatenates in index order into a single `Uint8Array` of length \(C\) (total work \(O(C)\)).
+`joinChunks` concatenates in index order into a single `Uint8Array` of length $C$ (total work $O(C)$).
 
 ---
 
@@ -723,15 +723,15 @@ return HydrationStats { mode: "full", N, batches, elapsedMs, maxBatchMs, … }
 
 **Scheduling analysis.** Number of batches:
 
-\[
+$$
 B = \left\lceil \frac{N}{100} \right\rceil
-\]
+$$
 
 Each batch materializes at most 100 nodes, then yields via `requestIdleCallback({ timeout: 50 })` (fallback `setTimeout(0)`) [8]. The design goal—and the T08 assertion—is:
 
-\[
+$$
 \texttt{maxBatchMs} \le \texttt{LONG\_TASK\_BUDGET\_MS} = 50\,\text{ms}
-\]
+$$
 
 so hydration itself does not force a long task on the main thread. By (I1), parents always appear earlier in the array than children, so `built.get(parentId)` is defined whenever the parent was emitted; the map is the only lookup structure required.
 
@@ -746,9 +746,9 @@ In overlay mode the live DOM was never stamped with `data-lto-id`. To recover BF
 - do not descend into `SKIP_TAGS`;
 - do not descend into single-text-child elements (leaf fast-path);
 
-producing a live node list of length \(|L|\). If \(|L| = |\texttt{domTree}|\), the lists are zipped index-by-index; each pair must agree on tag name and parent link. Any mismatch returns `null` (dynamic page drifted), and callers fall back to key-based matching.
+producing a live node list of length $|L|$. If $|L| = |\texttt{domTree}|$, the lists are zipped index-by-index; each pair must agree on tag name and parent link. Any mismatch returns `null` (dynamic page drifted), and callers fall back to key-based matching.
 
-**Complexity.** \(O(N)\) time, \(O(N)\) space for the live list and index map—same asymptotic cost as a single capture traversal.
+**Complexity.** $O(N)$ time, $O(N)$ space for the live list and index map—same asymptotic cost as a single capture traversal.
 
 ### 3.6.6 Three-tier form restoration
 
@@ -775,7 +775,7 @@ Proxy target with:
   has / ownKeys / getOwnPropertyDescriptor → forwarded (with cache materialization)
 ```
 
-**Property (D3).** *Loaded values are independent of access order: for keys \(k_1,\ldots,k_m\), each `loader.load(k)` is pure and invoked at most once; therefore the cache content after any access sequence is a function of the set of accessed keys only.* ∎
+**Property (D3).** *Loaded values are independent of access order: for keys $k_1,\ldots,k_m$, each `loader.load(k)` is pure and invoked at most once; therefore the cache content after any access sequence is a function of the set of accessed keys only.* ∎
 
 This implements the thesis’s deferred heap reinitialization concept: heavy slices can be unmarshalled on first touch rather than in a single blocking pass.
 
@@ -787,17 +787,17 @@ This implements the thesis’s deferred heap reinitialization concept: heavy sli
 
 Let the browser process tree memory (PSS on Linux, Working Set on Windows) be
 
-\[
+$$
 M_{\text{tree}} \;=\; B_{\text{fixed}} \;+\; \sum_{i=1}^{n} M_i
-\]
+$$
 
-where \(B_{\text{fixed}} \approx 500\,\text{MiB}\) is the non-shrinking baseline (browser, GPU, network, extension hosts) and \(M_i\) is the resident memory of renderer \(i\) [1], [2].
+where $B_{\text{fixed}} \approx 500\,\text{MiB}$ is the non-shrinking baseline (browser, GPU, network, extension hosts) and $M_i$ is the resident memory of renderer $i$ [1], [2].
 
-Freezing a subset \(F \subseteq \{1,\ldots,n\}\) terminates those renderers, so \(M_i \to 0\) for \(i \in F\) (plus any residual attributable pages):
+Freezing a subset $F \subseteq \{1,\ldots,n\}$ terminates those renderers, so $M_i \to 0$ for $i \in F$ (plus any residual attributable pages):
 
-\[
+$$
 M_{\text{tree}}' \;=\; B_{\text{fixed}} \;+\; \sum_{i \notin F} M_i \;+\; \varepsilon
-\]
+$$
 
 **Figure 3.4** visualizes the memory composition before and after freezing all tabs.
 
@@ -840,73 +840,73 @@ M_{\text{tree}}' \;=\; B_{\text{fixed}} \;+\; \sum_{i \notin F} M_i \;+\; \varep
 
 ### 3.7.2 Per-tab saving (claim: 90%)
 
-For a single attributed renderer with pre-freeze memory \(M^{\text{pre}}\) and post-freeze memory \(M^{\text{post}}\):
+For a single attributed renderer with pre-freeze memory $M^{\text{pre}}$ and post-freeze memory $M^{\text{post}}$:
 
-\[
+$$
 \text{saved}_{\text{process}}(\%) \;=\; \frac{M^{\text{pre}} - M^{\text{post}}}{M^{\text{pre}}} \times 100
-\]
+$$
 
-When the process exits, \(M^{\text{post}} = 0\) and \(\text{saved}_{\text{process}} = 100\%\).
+When the process exits, $M^{\text{post}} = 0$ and $\text{saved}_{\text{process}} = 100\%$.
 
 Tree-level saving for the same event (conservative secondary metric, includes baseline dilution):
 
-\[
+$$
 \text{saved}_{\text{tree}}(\%) \;=\; \frac{M_{\text{tree}}^{\text{pre}} - M_{\text{tree}}^{\text{post}}}{M^{\text{pre}}} \times 100
-\]
+$$
 
-**Ceiling on tree-level percentage.** Even with perfect per-tab reclamation over all \(n\) tabs,
+**Ceiling on tree-level percentage.** Even with perfect per-tab reclamation over all $n$ tabs,
 
-\[
+$$
 \max \text{saved}_{\text{tree}} \;=\; \frac{n \bar{M}}{B_{\text{fixed}} + n \bar{M}} \times 100
-\]
+$$
 
-For light pages (\(\bar{M}\) small) the denominator is dominated by \(B_{\text{fixed}}\), so the tree percentage cannot approach 80%. This boundary is recorded honestly in the verification record for light fixtures (47.01%) and is why heavy fixtures (realistic multi-megabyte JS heaps per tab) are required to test the 80% claim fairly.
+For light pages ($\bar{M}$ small) the denominator is dominated by $B_{\text{fixed}}$, so the tree percentage cannot approach 80%. This boundary is recorded honestly in the verification record for light fixtures (47.01%) and is why heavy fixtures (realistic multi-megabyte JS heaps per tab) are required to test the 80% claim fairly.
 
 ### 3.7.3 Aggregate saving across 50 tabs (claim: 80%)
 
-\[
+$$
 \text{saved}_{\text{agg}}(\%) \;=\; \frac{\sum_{i} M_i^{\text{pre}} - \sum_{i} M_i^{\text{post}}}{\sum_{i} M_i^{\text{pre}}} \times 100
-\]
+$$
 
-**Steady-state condition.** Immediately after the last freeze, the extension’s service worker and offscreen document may hold transient memory (\(\approx +50\,\text{MiB}\) for tens of seconds). The harness therefore waits until sampling is stable (5 samples within 1%, minimum wait 40 s) before recording the pass/fail number; the transient figure is stored separately.
+**Steady-state condition.** Immediately after the last freeze, the extension’s service worker and offscreen document may hold transient memory ($\approx +50\,\text{MiB}$ for tens of seconds). The harness therefore waits until sampling is stable (5 samples within 1%, minimum wait 40 s) before recording the pass/fail number; the transient figure is stored separately.
 
 ### 3.7.4 Idle overhead ratio
 
 With the extension loaded but unused:
 
-\[
+$$
 \rho \;=\; \frac{M_{\text{with ext}}}{M_{\text{baseline}}} \;\le\; 1.10
-\]
+$$
 
 ### 3.7.5 Latency percentiles (p95)
 
-For freeze latencies \(t_1,\ldots,t_n\) sorted ascending, the **nearest-rank** percentile is
+For freeze latencies $t_1,\ldots,t_n$ sorted ascending, the **nearest-rank** percentile is
 
-\[
+$$
 p_{95} \;=\; t_{(\lceil 0.95\, n \rceil)}
-\]
+$$
 
 The same definition is used for restore latencies and for the per-batch hydration times. Thresholds: freeze p95 ≤ 2000 ms, restore p95 ≤ 5000 ms, max batch ≤ 50 ms.
 
 ### 3.7.6 Leak slope over stress cycles (T10)
 
-Over \(c = 20\) freeze/restore cycles, memory samples \(y_1,\ldots,y_c\) are regressed on cycle index \(x_i = i-1\) by ordinary least squares:
+Over $c = 20$ freeze/restore cycles, memory samples $y_1,\ldots,y_c$ are regressed on cycle index $x_i = i-1$ by ordinary least squares:
 
-\[
+$$
 \hat{\beta} \;=\; \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2},
 \qquad
 \text{slope}(\%\!/\text{cycle}) \;=\; \frac{\hat{\beta}}{\bar{y}} \times 100
-\]
+$$
 
-Pass criterion: zero errors across all cycles and \(\text{slope} \le 1\,\%\!/\text{cycle}\).
+Pass criterion: zero errors across all cycles and $\text{slope} \le 1\,\%\!/\text{cycle}$.
 
 ### 3.7.7 Determinism digest (T09)
 
-Let \(H(\cdot)\) denote SHA-256 [9]. For three freezes of the same page, decompress each payload, strip the runtime-only fields \(\{\texttt{timestamp}, \texttt{tabId}, \texttt{heapSnapshotRef}\}\), and require
+Let $H(\cdot)$ denote SHA-256 [9]. For three freezes of the same page, decompress each payload, strip the runtime-only fields $\{\texttt{timestamp}, \texttt{tabId}, \texttt{heapSnapshotRef}\}$, and require
 
-\[
+$$
 \bigl|\{\, H(S^{(1)}),\, H(S^{(2)}),\, H(S^{(3)}) \,\}\bigr| \;=\; 1
-\]
+$$
 
 Any varying field outside the exclusion set fails the test.
 
@@ -914,27 +914,27 @@ Any varying field outside the exclusion set fails the test.
 
 | Symbol | Meaning |
 |---|---|
-| \(M_{\text{tree}}\) | Total memory of the whole Chrome process tree. |
-| \(B_{\text{fixed}}\) | Fixed browser baseline, about \(500\,\text{MiB}\). |
-| \(n\) | Number of tabs or number of measured runs, depending on the formula. |
-| \(M_i\) | Resident memory of renderer \(i\). |
-| \(F\) | Set of frozen renderers. |
-| \(\varepsilon\) | Small residual memory left after a renderer exits. |
-| \(M^{\text{pre}}\), \(M^{\text{post}}\) | One renderer's memory before and after freezing. |
-| \(M_{\text{tree}}^{\text{pre}}\), \(M_{\text{tree}}^{\text{post}}\) | Whole-tree memory before and after freezing. |
-| \(\bar{M}\) | Mean memory of one tab. |
-| \(\rho\) | Idle overhead ratio (extension loaded but unused). |
-| \(t_i\) | Sorted latency of run \(i\); \(p_{95}\) uses nearest rank. |
-| \(c\) | Number of stress cycles, \(c = 20\). |
-| \(y_i\), \(x_i\) | Memory sample and cycle index (\(x_i = i-1\)) for run \(i\). |
-| \(\bar{x}\), \(\bar{y}\) | Means of \(x_i\) and \(y_i\). |
-| \(\hat{\beta}\) | Ordinary-least-squares slope of memory on cycle index. |
-| \(H(\cdot)\) | SHA-256 fingerprint of decompressed state. |
-| \(S^{(1)}, S^{(2)}, S^{(3)}\) | The three normalized snapshots compared by T09. |
-| \(C\) | Compressed byte length; chunk count is \(\lceil C/65536\rceil\). |
-| \(N\) | Number of DOM nodes to rebuild; batch count is \(\lceil N/100\rceil\). |
+| $M_{\text{tree}}$ | Total memory of the whole Chrome process tree. |
+| $B_{\text{fixed}}$ | Fixed browser baseline, about $500\,\text{MiB}$. |
+| $n$ | Number of tabs or number of measured runs, depending on the formula. |
+| $M_i$ | Resident memory of renderer $i$. |
+| $F$ | Set of frozen renderers. |
+| $\varepsilon$ | Small residual memory left after a renderer exits. |
+| $M^{\text{pre}}$, $M^{\text{post}}$ | One renderer's memory before and after freezing. |
+| $M_{\text{tree}}^{\text{pre}}$, $M_{\text{tree}}^{\text{post}}$ | Whole-tree memory before and after freezing. |
+| $\bar{M}$ | Mean memory of one tab. |
+| $\rho$ | Idle overhead ratio (extension loaded but unused). |
+| $t_i$ | Sorted latency of run $i$; $p_{95}$ uses nearest rank. |
+| $c$ | Number of stress cycles, $c = 20$. |
+| $y_i$, $x_i$ | Memory sample and cycle index ($x_i = i-1$) for run $i$. |
+| $\bar{x}$, $\bar{y}$ | Means of $x_i$ and $y_i$. |
+| $\hat{\beta}$ | Ordinary-least-squares slope of memory on cycle index. |
+| $H(\cdot)$ | SHA-256 fingerprint of decompressed state. |
+| $S^{(1)}, S^{(2)}, S^{(3)}$ | The three normalized snapshots compared by T09. |
+| $C$ | Compressed byte length; chunk count is $\lceil C/65536\rceil$. |
+| $N$ | Number of DOM nodes to rebuild; batch count is $\lceil N/100\rceil$. |
 
-**Worked example (aggregate saving, run `20261207-linux-thesis-1`).** Before freezing, \(M_{\text{tree}}^{\text{pre}} = 2933257216\) bytes = \(2797.4\,\text{MiB}\). After steady state, \(M_{\text{tree}}^{\text{post}} = 597991424\) bytes = \(570.3\,\text{MiB}\). Using the saved-aggregate formula above: \((2933257216 - 597991424)/2933257216 \times 100 = 79.61\%\). That is the recorded T06 value.
+**Worked example (aggregate saving, run `20261207-linux-thesis-1`).** Before freezing, $M_{\text{tree}}^{\text{pre}} = 2933257216$ bytes = $2797.4\,\text{MiB}$. After steady state, $M_{\text{tree}}^{\text{post}} = 597991424$ bytes = $570.3\,\text{MiB}$. Using the saved-aggregate formula above: $(2933257216 - 597991424)/2933257216 \times 100 = 79.61\%$. That is the recorded T06 value.
 
 ---
 
@@ -1180,7 +1180,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 Complementing the CDP suite, Bun unit tests assert:
 
 - protocol constants stay in sync across modules;
-- hydration batching arithmetic \((\lceil N/100 \rceil)\);
+- hydration batching arithmetic $(\lceil N/100 \rceil)$;
 - base64 round-trip through the offscreen relay in a Node VM;
 - **absence of ML/probabilistic code** in the source tree.
 
