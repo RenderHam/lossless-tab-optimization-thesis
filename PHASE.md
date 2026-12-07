@@ -83,6 +83,12 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   runs (with red result tiles). The explicit `bun run figures -- --run <id>
   [--kind benchmark] --publish` command copies a chosen run's PNGs into
   `docs/figures/` and rewrites the Chapter 3 image links.
+- **The thesis draft follows `PROMPT2.md` (plain-language documentation).**
+  `docs/chapter2-chapter3-thesis.md` now has TL;DR boxes, a first-use glossary,
+  the canonical pipeline, stage cards, a constants table, symbol keys, worked
+  examples, ten purpose-first test cards, a results table with limits, and a
+  source map. Every original equation, symbol, constant, threshold, and
+  measured value was preserved.
 - **The thesis draft now covers Chapters 2 and 3 only.**
   `docs/chapter2-chapter3-thesis.md` contains a new Chapter 2 literature review
   (browser process model, native tab unloading, state preservation, zstd, MV3
