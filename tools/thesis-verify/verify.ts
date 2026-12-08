@@ -2,12 +2,12 @@
 /**
  * Thesis verification harness (TypeScript, Bun-only).
  *
- * Runs the recorded matrix T01..T10 against the built extension in a real
+ * Runs the recorded matrix T01..T13 against the built extension in a real
  * Chrome, driving freeze/restore through the extension's own message
  * protocol. Every run — including failures and aborted runs — is recorded as
  * JSON + report.md under results/verification/<run-id>/. Failures stay in
  * the record; a full reset happens only by owner decision (logged in
- * PHASE.md).
+ * PHASE.md). T11–T13 are Linux-only (they record PSS).
  *
  *   bun tools/thesis-verify/verify.ts run --tests all
  *   bun tools/thesis-verify/verify.ts report --run <run-id>
@@ -48,6 +48,13 @@ const THRESHOLDS: Record<string, number> = {
   T08_restore_p95_ms: 5000.0,
   T08_max_batch_ms: 50.0,
   T10_slope_pct_per_cycle: 1.0,
+  // T13: per-pair (time ratio)/(state-size ratio) — the denominator is the
+  // serialized state in bytes, which is proportional to DOM node count for
+  // these fixtures (element counts are recorded alongside as the DOM-size
+  // view). Linear growth scores ≈ 1; quadratic growth would score ≈ the
+  // size ratio (≥ 1000 for our fixtures). 5 tolerates fixed-cost noise on
+  // the smallest page without admitting O(N²).
+  T13_time_vs_size_ratio_max: 5.0,
 };
 
 const TEST_NAMES: Record<string, string> = {
@@ -61,6 +68,9 @@ const TEST_NAMES: Record<string, string> = {
   T08: "freeze/restore latency and spikes",
   T09: "determinism of capture+compression",
   T10: "stress: 20 freeze/restore cycles, leak check",
+  T11: "Chrome-native discard vs extension restore",
+  T12: "compression metrics + >4 MiB round trip",
+  T13: "capture/restore scaling (O(N) evidence)",
 };
 
 // --- Small helpers -----------------------------------------------------------
@@ -262,6 +272,66 @@ class FixtureServer {
 
 // --- Sampler ---------------------------------------------------------------
 
+// --- Deterministic large fixture (>4 MiB state, generated not committed) -----
+
+const GEN_FIXTURES = join(FIXTURES, ".gen");
+
+/**
+ * Deterministically generate `.gen/large.html`: ~4.6 MiB of pseudo-random but
+ * reproducible prose (fixed seed + fixed word list), enough to push the
+ * serialized tab state past the 4 MiB decompression fallback in
+ * public/compression-worker.js. Regenerated on every run; never committed
+ * (gitignored) — the run record stores its byte size and SHA-256 instead.
+ */
+export function ensureLargeFixture(): { file: string; bytes: number; sha256: string } {
+  mkdirSync(GEN_FIXTURES, { recursive: true });
+  const file = join(GEN_FIXTURES, "large.html");
+  const WORDS = [
+    "alpha", "brisk", "canvas", "delta", "ember", "flint", "granite", "harbor",
+    "indigo", "jade", "kelp", "lumen", "mica", "nimbus", "onyx", "prairie",
+    "quartz", "ridge", "sable", "thicket", "umbra", "veld", "willow", "xenon",
+    "yarrow", "zephyr", "buffer", "cache", "discard", "entropy", "frame",
+    "graph", "hash", "invariant", "journal", "kernel", "lattice", "metric",
+    "node", "orbit", "payload", "queue", "render", "socket", "thread",
+    "ultra", "vector", "window", "yield", "snapshot", "restore", "freeze",
+  ];
+  let seed = 0x9e3779b9;
+  const next = (): number => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const TARGET_CHARS = Math.round(4.6 * 1024 * 1024);
+  const paras: string[] = [];
+  let chars = 0;
+  while (chars < TARGET_CHARS) {
+    const words: string[] = [];
+    while (words.length < 620) words.push(WORDS[Math.floor(next() * WORDS.length)]);
+    const text = words.join(" ");
+    chars += text.length;
+    paras.push(`<p>${text}</p>`);
+  }
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LTO fixture — large (generated)</title>
+<style>body { font-family: system-ui, sans-serif; margin: 16px; }</style>
+</head>
+<body>
+<h1>Large deterministic fixture</h1>
+<p id="status">generated: ${paras.length} paragraphs, ${chars} text characters</p>
+${paras.join("\n")}
+</body>
+</html>
+`;
+  const bytes = Buffer.byteLength(html);
+  writeFileSync(file, html);
+  const sha256 = createHash("sha256").update(html).digest("hex");
+  return { file, bytes, sha256 };
+}
+
 class Sampler {
   readonly memoryMetric = IS_WINDOWS ? MEMORY_WORKING_SET : MEMORY_PSS;
   samples: any[] = [];
@@ -447,7 +517,7 @@ interface Args {
   benchTabs: number; cycles: number; keepProfile: boolean; chrome?: string;
 }
 
-class Harness {
+export class Harness {
   readonly runId: string;
   readonly runDir: string;
   readonly profileDir: string;
@@ -1251,9 +1321,388 @@ async function t10(ctx: Harness): Promise<void> {
   }
 }
 
+// --- T11–T13 (Linux-only: PSS) ----------------------------------------------
+
+/** Largest renderer PSS drop between two samples (the discarded tab's process). */
+function droppedRendererPss(before: any, after: any): {
+  pid: number | null; tabBefore: number; tabAfter: number; savedPct: number; treePct: number;
+} {
+  let pid: number | null = null;
+  let tabBefore = 0;
+  for (const [p, pss] of before.pidPss as Map<number, number>) {
+    const now = after.pidPss.get(p) ?? 0;
+    if (pss > 0 && now < pss * 0.4 && pss > tabBefore) { pid = p; tabBefore = pss; }
+  }
+  const tabAfter = pid !== null ? (after.pidPss.get(pid) ?? 0) : 0;
+  const savedPct = pid !== null && tabBefore > 0 ? (tabBefore - tabAfter) / tabBefore * 100 : 0;
+  const treePct = before.pss > 0 ? (before.pss - after.pss) / before.pss * 100 : 0;
+  return { pid, tabBefore, tabAfter, savedPct: round(savedPct), treePct: round(treePct) };
+}
+
+async function waitDiscardedUrl(ctx: Harness, url: string, timeoutMs = 6000): Promise<boolean> {
+  // Poll by URL, never by tab id: Chrome replaces the tab id when a tab is
+  // discarded (verified: id changed on discard in background.ts and again in
+  // the Phase B smoke run), so an id lookup would never match again.
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const t = (await ctx.ext!.tabs()).find((x) => x.url === url);
+    if (t?.discarded) return true;
+    await sleep(300);
+  }
+  const t = (await ctx.ext!.tabs()).find((x) => x.url === url);
+  return !!t?.discarded;
+}
+
+/**
+ * T11 — Chrome-native discard vs extension freeze/restore (Linux-only, PSS).
+ *
+ * Same page, same typed state, two paths measured back to back:
+ *   1. Chrome's own chrome.tabs.discard() with no snapshot anywhere — what
+ *      does Chrome reclaim, and what does it restore by itself on activation?
+ *   2. The extension's freeze (capture + compress + discard) + restore.
+ * Pass bars are the thesis claims: the discard reclaims >= 90 % of the tab's
+ * renderer, Chrome restores 0 of the typed values, the extension restores all
+ * of them plus scroll, and password/credit-card fields stay untouched in both
+ * paths (they are never captured).
+ */
+async function t11(ctx: Harness): Promise<void> {
+  const started = nowIso();
+  const notes = ["Linux-only test: memory metric is PSS"];
+  const urls: string[] = [];
+  try {
+    await ctx.warmupExtension();
+    await ctx.ext!.cleanupSnapshots(); // no snapshot: Chrome's path must be pure
+    const url = await ctx.openFixture("form.html");
+    urls.push(url);
+
+    const page = await ctx.pageFor(url, 15000);
+    await page.waitReady(20000);
+    const pristine = await page.evaluate(SNAPSHOT_JS);
+    await page.evaluate(TYPING_JS);
+    const typed = await page.evaluate(SNAPSHOT_JS);
+
+    // Fields the fixture actually drives: non-sensitive entries whose typed
+    // value differs from the pristine page, so a coincidence (default ==
+    // typed) can never count as "restored".
+    const entryKey = (f: any) => `${f.tag}#${f.id || f.name || ""}@${f.i}`;
+    const formMap = (snap: any): Map<string, any> =>
+      new Map<string, any>((snap.forms ?? []).map((f: any): [string, any] => [entryKey(f), f]));
+    const pristineByKey = formMap(pristine);
+    const comparable = (typed.forms ?? []).filter((f: any) =>
+      !isSensitiveFormEntry(f) &&
+      pristineByKey.has(entryKey(f)) &&
+      JSON.stringify(pristineByKey.get(entryKey(f))!.v) !== JSON.stringify(f.v));
+    const valuesRestored = (snap: any): number => {
+      const byKey = formMap(snap);
+      return comparable.filter((f: any) => {
+        const now = byKey.get(entryKey(f));
+        return now !== undefined && JSON.stringify(now.v) === JSON.stringify(f.v);
+      }).length;
+    };
+    const sensitiveUntouched = (snap: any): boolean => {
+      const byKey = formMap(snap);
+      return (typed.forms ?? []).filter(isSensitiveFormEntry).every((f: any) => {
+        const now = byKey.get(entryKey(f));
+        const was = pristineByKey.get(entryKey(f));
+        return now !== undefined && was !== undefined && JSON.stringify(now.v) === JSON.stringify(was.v);
+      });
+    };
+    const scrollMatchesTyped = (snap: any, tol = 2): boolean =>
+      Math.abs(snap.scroll[0] - typed.scroll[0]) <= tol &&
+      Math.abs(snap.scroll[1] - typed.scroll[1]) <= tol;
+
+    // --- Path 1: Chrome's native discard, no snapshot anywhere --------------
+    await ctx.ext!.activateControl();
+    await ctx.sampler!.waitStable(15000);
+    const nativeBefore = await ctx.sampler!.average(5, 500);
+    const tabId = await ctx.tabId(url);
+    await ctx.ext!.activateControl(); // popup active: discard refuses the active tab
+    const discardRes = await ctx.ext!.eval(
+      `(async()=>{const t=await chrome.tabs.discard(${tabId});return t?{id:t.id,discarded:!!t.discarded}:null})()`,
+    );
+    const nativeDiscarded = (await waitDiscardedUrl(ctx, url)) || !!discardRes?.discarded;
+    await ctx.sampler!.waitStable(15000);
+    const nativeAfter = await ctx.sampler!.average(5, 500);
+    const nativeDrop = droppedRendererPss(nativeBefore, nativeAfter);
+
+    // Activation: Chrome reloads the page; there is no snapshot to apply.
+    // The discard may have replaced the tab id — re-resolve it by URL.
+    const nativeTab = (await ctx.ext!.tabs()).find((t) => t.url === url);
+    if (nativeTab?.id !== undefined) await ctx.ext!.activate(nativeTab.id);
+    const nativePage = await ctx.pageFor(url, 15000);
+    await nativePage.waitReady(20000);
+    await sleep(600);
+    const nativeSnap = await nativePage.evaluate(SNAPSHOT_JS);
+    const nativeValues = valuesRestored(nativeSnap);
+
+    // --- Path 2: the extension's freeze + restore on the same page ----------
+    await nativePage.evaluate(TYPING_JS);
+    await ctx.ext!.activateControl();
+    await ctx.sampler!.waitStable(15000);
+    const extBefore = await ctx.sampler!.average(5, 500);
+    const [, fresp] = await ctx.freezeUrl(url);
+    const extDiscarded = await waitDiscardedUrl(ctx, url);
+    await ctx.sampler!.waitStable(15000);
+    const extAfter = await ctx.sampler!.average(5, 500);
+    const extDrop = droppedRendererPss(extBefore, extAfter);
+    const [, rresp] = await ctx.restoreUrl(url);
+    const extPage = await ctx.pageFor(url, 20000);
+    await extPage.waitReady(20000);
+    await sleep(800);
+    const extSnap = await extPage.evaluate(SNAPSHOT_JS);
+    const extValues = valuesRestored(extSnap);
+
+    const pass = nativeDiscarded && nativeDrop.savedPct >= 90 &&
+      nativeValues === 0 && sensitiveUntouched(nativeSnap) &&
+      !!fresp?.ok && !!rresp?.ok && extDiscarded && extDrop.savedPct >= 90 &&
+      extValues === comparable.length && scrollMatchesTyped(extSnap) &&
+      sensitiveUntouched(extSnap);
+
+    ctx.record("T11", pass ? "pass" : "fail", {
+      memory_metric: ctx.sampler?.memoryMetric ?? "unknown",
+      typed_values_total: comparable.length,
+      native: {
+        discard_ok: nativeDiscarded,
+        per_tab_saved_pct: nativeDrop.savedPct,
+        tree_saved_pct: nativeDrop.treePct,
+        renderer_pid: nativeDrop.pid,
+        tab_pss_before: nativeDrop.tabBefore,
+        tab_pss_after: nativeDrop.tabAfter,
+        values_restored: nativeValues,
+        scroll: nativeSnap.scroll,
+        scroll_matches_typed: scrollMatchesTyped(nativeSnap),
+        sensitive_untouched: sensitiveUntouched(nativeSnap),
+      },
+      extension: {
+        freeze_ok: !!fresp?.ok,
+        restore_ok: !!rresp?.ok,
+        per_tab_saved_pct: extDrop.savedPct,
+        tree_saved_pct: extDrop.treePct,
+        renderer_pid: extDrop.pid,
+        tab_pss_before: extDrop.tabBefore,
+        tab_pss_after: extDrop.tabAfter,
+        values_restored: extValues,
+        scroll: extSnap.scroll,
+        scroll_matches_typed: scrollMatchesTyped(extSnap),
+        sensitive_untouched: sensitiveUntouched(extSnap),
+      },
+    }, {
+      started,
+      threshold: `chrome discards and reclaims >= 90% of the tab renderer; chrome restores 0/${comparable.length} typed values; extension restores ${comparable.length}/${comparable.length} + scroll; sensitive fields untouched in both paths`,
+      config: { fixture: "form.html" },
+      notes,
+    });
+  } catch (error) {
+    ctx.record("T11", "error", {}, { error: String(error), started, notes });
+  } finally {
+    await ctx.closeUrls(urls);
+    if (ctx.ext) await ctx.ext.cleanupSnapshots();
+  }
+}
+
+/**
+ * T12 — compression metrics per fixture + >4 MiB round trip (Linux-only).
+ *
+ * For each fixture: raw/compressed bytes and ratio, capture/compress/store
+ * timing from the freeze reply, a harness-side read-back of the stored 64 KiB
+ * chunks (must byte-match the compressed size), a timed decompression, and a
+ * SHA-256 comparison against the hash of the exact bytes the extension
+ * compressed. Decompression time is recorded separately from the restore's
+ * total wall time (which includes the page reload). The generated fixture
+ * pushes the raw state past 4 MiB — the fallback size in
+ * public/compression-worker.js — and its round trip proves >4 MiB payloads
+ * survive intact (zstd frames per RFC 8878).
+ */
+async function t12(ctx: Harness): Promise<void> {
+  const started = nowIso();
+  const notes = ["Linux-only test: memory metric is PSS"];
+  const urls: string[] = [];
+  try {
+    await ctx.warmupExtension();
+    const large = ensureLargeFixture();
+    const fixtures = ["light.html", "medium.html", "heavy.html", ".gen/large.html"];
+    const rows: any[] = [];
+    for (const fixture of fixtures) {
+      const url = await ctx.openFixture(fixture);
+      urls.push(url);
+      const [tabId, fresp] = await ctx.freezeUrl(url);
+      if (!fresp?.ok) {
+        rows.push({ fixture, freeze_ok: false, error: fresp?.error ?? "no reply" });
+        continue;
+      }
+      const chunksB64 = await ctx.ext!.chunksB64(tabId);
+      const chunksBytes = Buffer.from(chunksB64, "base64").length;
+      const t0 = Date.now();
+      const decB64 = await ctx.ext!.decompressB64(chunksB64);
+      const harnessDecompressMs = Date.now() - t0;
+      const roundTripOk =
+        createHash("sha256").update(Buffer.from(decB64, "base64")).digest("hex") === fresp.rawSha256;
+      const [, rresp] = await ctx.restoreUrl(url);
+      const restoreDecompressMs = rresp?.decompressMs;
+      const restoreTotalMs = rresp?.totalMs;
+      rows.push({
+        fixture,
+        freeze_ok: true,
+        raw_bytes: fresp.rawBytes,
+        compressed_bytes: fresp.compressedBytes,
+        ratio: round(fresp.compressedBytes / fresp.rawBytes, 4),
+        capture_ms: round(fresp.timings.captureMs, 1),
+        compress_ms: round(fresp.timings.compressMs, 1),
+        store_ms: round(fresp.timings.storeMs, 1),
+        chunks_bytes: chunksBytes,
+        chunks_match_compressed: chunksBytes === fresp.compressedBytes,
+        harness_decompress_ms: round(harnessDecompressMs, 1),
+        restore_ok: !!rresp?.ok,
+        restore_decompress_ms: restoreDecompressMs !== undefined ? round(restoreDecompressMs, 1) : null,
+        restore_total_ms: restoreTotalMs !== undefined ? round(restoreTotalMs, 1) : null,
+        hydration_ms: rresp?.hydration?.elapsedMs ?? null,
+        decompress_share_pct: restoreDecompressMs !== undefined && restoreTotalMs
+          ? round(restoreDecompressMs / restoreTotalMs * 100, 1) : null,
+        round_trip_sha256_ok: roundTripOk,
+        exceeds_4mib: fresp.rawBytes > 4 * 1024 * 1024,
+        raw_sha256: fresp.rawSha256,
+      });
+      await ctx.closeUrls([url]);
+    }
+
+    const complete = rows.length === fixtures.length;
+    const largeRow = rows.find((r) => r.exceeds_4mib);
+    const allRoundTrips = complete && rows.every(
+      (r) => r.freeze_ok && r.round_trip_sha256_ok && r.chunks_match_compressed && r.restore_ok,
+    );
+    const pass = !!largeRow && allRoundTrips && largeRow.restore_decompress_ms !== null;
+    ctx.record("T12", pass ? "pass" : "fail", {
+      fixture_count: rows.length,
+      fixtures: rows,
+      all_round_trips_ok: allRoundTrips,
+      large_fixture_bytes: large.bytes,
+      large_fixture_sha256: large.sha256,
+      large_raw_bytes: largeRow?.raw_bytes ?? 0,
+      large_exceeds_4mib: !!largeRow?.exceeds_4mib,
+      large_restore_decompress_ms: largeRow?.restore_decompress_ms ?? null,
+      large_restore_total_ms: largeRow?.restore_total_ms ?? null,
+      large_hydration_ms: largeRow?.hydration_ms ?? null,
+    }, {
+      started,
+      threshold: "every fixture: stored chunks == compressed bytes, SHA-256 round trip equal, restore ok with decompress timing; raw state of the generated large fixture > 4 MiB",
+      config: { fixtures },
+      notes,
+    });
+  } catch (error) {
+    ctx.record("T12", "error", {}, { error: String(error), started, notes });
+  } finally {
+    await ctx.closeUrls(urls);
+    if (ctx.ext) await ctx.ext.cleanupSnapshots();
+  }
+}
+
+/**
+ * T13 — capture/restore timing on small/medium/large pages (Linux-only).
+ *
+ * Evidence for the O(N) claim: DOM capture (walk + serialize) and the restore
+ * path (decompress + reload + overlay) should grow in proportion to page
+ * size. For each fixture pair we compute (time ratio)/(state-size ratio),
+ * where the denominator is the serialized state in bytes — proportional to
+ * node count for these fixtures; live element counts are recorded alongside
+ * and their own ratios computed as the DOM-size view. ≈1 means linear growth,
+ * while quadratic growth would score ≈ the size ratio (≥ 1000 here).
+ */
+async function t13(ctx: Harness): Promise<void> {
+  const started = nowIso();
+  const notes = ["Linux-only test: memory metric is PSS"];
+  const urls: string[] = [];
+  try {
+    await ctx.warmupExtension();
+    const large = ensureLargeFixture();
+    const sizes = [
+      { size: "small", fixture: "light.html" },
+      { size: "medium", fixture: "medium.html" },
+      { size: "large", fixture: ".gen/large.html" },
+    ];
+    const rows: any[] = [];
+    for (const s of sizes) {
+      const url = await ctx.openFixture(s.fixture);
+      urls.push(url);
+      const page = await ctx.pageFor(url, 15000);
+      await page.waitReady(20000);
+      // Live DOM size from the page itself — hydration stats can't provide
+      // it: populated pages restore in overlay mode (totalNodes is 0 there).
+      const elements = await page.evaluate("document.querySelectorAll('*').length", false, 10000);
+      const [, fresp] = await ctx.freezeUrl(url);
+      const [, rresp] = await ctx.restoreUrl(url);
+      rows.push({
+        size: s.size,
+        fixture: s.fixture,
+        ok: !!fresp?.ok && !!rresp?.ok,
+        elements: typeof elements === "number" ? elements : null,
+        raw_bytes: fresp?.rawBytes ?? 0,
+        capture_ms: fresp?.timings ? round(fresp.timings.captureMs, 1) : null,
+        compress_ms: fresp?.timings ? round(fresp.timings.compressMs, 1) : null,
+        hydration_ms: rresp?.hydration?.elapsedMs != null ? round(rresp.hydration.elapsedMs, 1) : null,
+        restore_total_ms: rresp?.totalMs != null ? round(rresp.totalMs, 1) : null,
+      });
+      await ctx.closeUrls([url]);
+    }
+
+    const bar = THRESHOLDS.T13_time_vs_size_ratio_max;
+    const pairs: [number, number][] = [[0, 1], [0, 2], [1, 2]];
+    const captureRatios: number[] = [];
+    const restoreRatios: number[] = [];
+    const pairRows: any[] = [];
+    for (const [i, j] of pairs) {
+      const a = rows[i], b = rows[j];
+      if (!a || !b || !a.ok || !b.ok || !a.raw_bytes || !b.raw_bytes ||
+          a.capture_ms == null || b.capture_ms == null ||
+          a.restore_total_ms == null || b.restore_total_ms == null) continue;
+      const sizeRatio = b.raw_bytes / a.raw_bytes;
+      const captureRatio = (b.capture_ms / Math.max(a.capture_ms, 1)) / sizeRatio;
+      const restoreRatio = (b.restore_total_ms / Math.max(a.restore_total_ms, 1)) / sizeRatio;
+      captureRatios.push(captureRatio);
+      restoreRatios.push(restoreRatio);
+      const elementRatio = a.elements && b.elements ? b.elements / a.elements : null;
+      pairRows.push({
+        from: a.size, to: b.size,
+        size_ratio: round(sizeRatio, 1),
+        element_ratio: elementRatio === null ? null : round(elementRatio, 2),
+        capture_ratio_of_ratios: round(captureRatio, 3),
+        restore_ratio_of_ratios: round(restoreRatio, 3),
+        capture_ratio_by_elements: elementRatio
+          ? round((b.capture_ms / Math.max(a.capture_ms, 1)) / elementRatio, 3) : null,
+        restore_ratio_by_elements: elementRatio
+          ? round((b.restore_total_ms / Math.max(a.restore_total_ms, 1)) / elementRatio, 3) : null,
+      });
+    }
+    const maxCapture = captureRatios.length ? Math.max(...captureRatios) : null;
+    const maxRestore = restoreRatios.length ? Math.max(...restoreRatios) : null;
+    const pass = rows.length === 3 && rows.every((r) => r.ok) &&
+      pairRows.length === 3 && maxCapture !== null && maxRestore !== null &&
+      maxCapture <= bar && maxRestore <= bar;
+    ctx.record("T13", pass ? "pass" : "fail", {
+      memory_metric: ctx.sampler?.memoryMetric ?? "unknown",
+      rows,
+      pairs: pairRows,
+      max_capture_ratio_of_ratios: maxCapture === null ? null : round(maxCapture, 3),
+      max_restore_ratio_of_ratios: maxRestore === null ? null : round(maxRestore, 3),
+      large_fixture_bytes: large.bytes,
+      large_fixture_sha256: large.sha256,
+    }, {
+      started,
+      threshold: `all 3 sizes freeze+restore ok; per-pair (time ratio)/(state-size ratio) <= ${bar} for capture and restore total (quadratic growth would score ≈ size ratio); element-based ratios recorded`,
+      config: { fixtures: sizes.map((s) => s.fixture) },
+      notes,
+    });
+  } catch (error) {
+    ctx.record("T13", "error", {}, { error: String(error), started, notes });
+  } finally {
+    await ctx.closeUrls(urls);
+    if (ctx.ext) await ctx.ext.cleanupSnapshots();
+  }
+}
+
 const TESTS: Record<string, (ctx: Harness) => Promise<void>> = {
   T01: t01, T02: t02, T03: t03, T04: t04, T05: t05,
   T06: t06, T07: t07, T08: t08, T09: t09, T10: t10,
+  T11: t11, T12: t12, T13: t13,
 };
 
 // --- Reports ----------------------------------------------------------------
@@ -1270,6 +1719,9 @@ const KEY_METRICS: Record<string, (m: any) => string> = {
   T08: (m) => `freeze p95 ${(m.freeze_total_ms_p95 ?? 0).toFixed(1)}ms, restore p95 ${(m.restore_total_ms_p95 ?? 0).toFixed(1)}ms`,
   T09: (m) => `${m.distinct_hashes} distinct hash(es)`,
   T10: (m) => `slope ${m.slope_pct_per_cycle}%/cycle`,
+  T11: (m) => `chrome ${m.native?.per_tab_saved_pct ?? "?"}%/${m.native?.values_restored ?? "?"} restored, ext ${m.extension?.per_tab_saved_pct ?? "?"}%/${m.extension?.values_restored ?? "?"} restored (PSS)`,
+  T12: (m) => `${m.fixture_count ?? 0} fixtures, round trip ${m.all_round_trips_ok ? "ok" : "BROKEN"}, large ${round((m.large_raw_bytes ?? 0) / 2 ** 20, 1)} MiB raw`,
+  T13: (m) => `capture ratio ${m.max_capture_ratio_of_ratios}, restore ratio ${m.max_restore_ratio_of_ratios} (bar ${THRESHOLDS.T13_time_vs_size_ratio_max})`,
 };
 
 function readRecords(runDir: string): any[] {
@@ -1312,6 +1764,9 @@ const CLAIM_EVIDENCE: [string, string[], string][] = [
   ["Lossless restore", ["T02", "T03", "T04"], "byte-exact DOM/forms/scroll, correct restore mode, no duplicated UI"],
   ["Deterministic pipeline (no ML/AI)", ["T09", "T10"], "identical bytes across freezes; no memory slope over cycles"],
   ["Usable latency / idle cost", ["T07", "T08"], "extension overhead while loaded; freeze/restore p95"],
+  ["Chrome-native discard restores nothing; our freeze restores state", ["T11"], "same-tab A/B: chrome.tabs.discard vs extension freeze/restore (typed values, scroll, PSS)"],
+  ["Lossless zstd compression, incl. >4 MiB snapshots", ["T12"], "per-fixture bytes/timing + SHA-256 round trip of the stored chunks"],
+  ["Capture/restore time grows linearly with page size (O(N))", ["T13"], "small/medium/large: time ratio vs serialized-state byte ratio (element counts recorded)"],
 ];
 
 function writeSummary(): string {
@@ -1461,6 +1916,18 @@ async function main(): Promise<void> {
   if (wanted.length === 1 && wanted[0] === "ALL") wanted = Object.keys(TESTS);
   const unknown = wanted.filter((t) => !(t in TESTS));
   if (unknown.length) throw new Error(`unknown tests: ${unknown.join(", ")}`);
+  // T11–T13 record PSS, so they only run on Linux. On Windows they are
+  // skipped before any run directory exists — never recorded as failures,
+  // just reported as Linux-only. (--linux/--windows already failed fast above.)
+  const LINUX_ONLY = new Set(["T11", "T12", "T13"]);
+  const skippedLinuxOnly = wanted.filter((t) => LINUX_ONLY.has(t));
+  if (IS_WINDOWS && skippedLinuxOnly.length) {
+    wanted = wanted.filter((t) => !LINUX_ONLY.has(t));
+    console.log(`skipped (Linux-only, PSS metric): ${skippedLinuxOnly.join(", ")}`);
+    if (!wanted.length) {
+      throw new Error("T11-T13 are Linux-only: run them on Linux with --linux (nothing was recorded)");
+    }
+  }
   const ctx = new Harness(args);
   console.log(`run ${ctx.runId}: ${wanted.join(", ")}`);
   try {

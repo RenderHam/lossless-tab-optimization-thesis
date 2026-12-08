@@ -36,6 +36,11 @@ export const CHECK_PERIOD_MIN = 5;
 
 const bridge = new CompressionBridge();
 
+/** Hex-encode a digest for reply messages (WebCrypto, no node:crypto in MV3). */
+function toHex(buffer: ArrayBuffer): string {
+  return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function ensureBridge(): Promise<void> {
   if (!bridge.isReady) await bridge.init();
 }
@@ -122,6 +127,8 @@ async function ping(tabId: number): Promise<boolean> {
 export interface FreezeOutcome {
   rawBytes: number;
   compressedBytes: number;
+  /** SHA-256 (hex) of the exact bytes handed to zstd — round-trip proof. */
+  rawSha256: string;
   /** Internal: kept for potential fidelity checks, stripped from popup replies. */
   stateJson: string;
   timings: {
@@ -151,6 +158,7 @@ export async function freezeTab(tabId: number, knownTab?: chrome.tabs.Tab): Prom
     return {
       rawBytes: 0,
       compressedBytes: 0,
+      rawSha256: "",
       stateJson: "",
       timings: { captureMs: 0, compressMs: 0, storeMs: 0, totalMs: 0 },
     };
@@ -166,6 +174,12 @@ export async function freezeTab(tabId: number, knownTab?: chrome.tabs.Tab): Prom
   const compressed = await bridge.compress(raw);
   if (compressed.length === 0) throw new Error("zstd compression returned 0 bytes");
   const compressMs = performance.now() - compressStart;
+
+  // Fidelity proof for the harness: hash the exact bytes handed to zstd, so a
+  // reader can decompress the stored chunks and compare SHA-256 round-trip.
+  // (`raw` is a plain Uint8Array whose generic buffer type TS can't prove is
+  // an ArrayBuffer — it never is a SharedArrayBuffer here.)
+  const rawSha256 = toHex(await crypto.subtle.digest("SHA-256", raw as unknown as BufferSource));
 
   const storeStart = performance.now();
   await writeCompressedChunks(tabId, compressed, {
@@ -193,6 +207,7 @@ export async function freezeTab(tabId: number, knownTab?: chrome.tabs.Tab): Prom
   return {
     rawBytes: raw.length,
     compressedBytes: compressed.length,
+    rawSha256,
     stateJson: json,
     timings: { captureMs, compressMs, storeMs, totalMs: performance.now() - started },
   };
@@ -370,6 +385,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           ok: true,
           rawBytes: r.rawBytes,
           compressedBytes: r.compressedBytes,
+          rawSha256: r.rawSha256,
           timings: r.timings,
         }),
       )
@@ -378,7 +394,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (type === "LTO_RESTORE_TAB") {
     restoreTab((msg as { tabId: number }).tabId)
-      .then((outcome) => sendResponse({ ok: true, hydration: outcome.hydration, totalMs: outcome.totalMs }))
+      .then((outcome) =>
+        sendResponse({
+          ok: true,
+          hydration: outcome.hydration,
+          decompressMs: outcome.decompressMs,
+          totalMs: outcome.totalMs,
+        }),
+      )
       .catch((e: unknown) => sendResponse({ ok: false, error: String(e) }));
     return true;
   }

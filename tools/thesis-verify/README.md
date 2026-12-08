@@ -1,4 +1,4 @@
-# Thesis verification suite (T01–T10)
+# Thesis verification suite (T01–T13)
 
 Automated, fully recorded verification of the tab-freeze extension against the
 thesis claims in `README.md`:
@@ -62,7 +62,7 @@ These work identically in bash, cmd.exe and PowerShell:
 
 ```sh
 bun run build                          # typecheck + Vite build → dist/
-bun run verify                         # full suite (T01..T10), ~30–45 min
+bun run verify                         # full suite (T01..T13; T11–T13 Linux-only), ~45–75 min
 bun run verify -- --tests T01,T02      # subset
 bun run verify -- --tests T01,T02 --tabs 50 --small-tabs 8 --bench-tabs 10 --cycles 20
 bun run report -- --run <run-id>       # regenerate one run's report
@@ -103,6 +103,9 @@ Rules:
   not comparable).
 - **No flags = old behavior.** Plain `bun run verify` still runs everything;
   the run id simply carries the recording OS.
+- **T11–T13 are Linux-only** (they record PSS). On Windows `--tests T11`
+  aborts before recording anything, and `--tests all` skips them with a
+  printed note — they are reported as Linux-only, never recorded as failures.
 
 ## Development tests (no browser)
 
@@ -120,7 +123,7 @@ CI (`.github/workflows/verify.yml`) runs these plus `bun run build` on
 
 ## Browser benchmark (plain Chrome vs. extension)
 
-`bun run bench` is a standalone comparison, separate from the T01–T10 pass/fail
+`bun run bench` is a standalone comparison, separate from the T01–T13 pass/fail
 matrix. It records two comparisons in `results/benchmark/<run-id>/`:
 
 - **idle overhead** — extension loaded, no freeze used;
@@ -185,6 +188,14 @@ Options: `--tabs` (T01/T06, default 50), `--small-tabs` (T05/T08, default 8),
 | T08 | Latency: freeze p95, restore p95, hydration batch time | freeze ≤ 2000 ms, restore ≤ 5000 ms, batch ≤ 50 ms |
 | T09 | Determinism: 3 freezes of the same page → identical bytes | 1 distinct SHA-256 (modulo runtime-only fields) |
 | T10 | Stress: 20 freeze/restore cycles, leak check | 0 errors, memory slope ≤ 1 %/cycle |
+| T11 | **Chrome-native discard vs extension** (Linux-only, PSS): same tab, `chrome.tabs.discard()` with no snapshot vs our freeze/restore — what Chrome reclaims and restores by itself | Chrome discards and reclaims ≥ 90 % of the renderer, restores 0 typed values; extension restores all typed values + scroll; sensitive fields untouched in both paths |
+| T12 | **Compression metrics + >4 MiB round trip** (Linux-only): raw/compressed bytes, ratio, capture/compress/store ms, decompress ms separated from reload time, SHA-256 of stored chunks vs the bytes compressed | every fixture round-trips byte-identically; generated fixture raw state > 4 MiB |
+| T13 | **O(N) scaling** (Linux-only): capture and restore time on small/medium/large pages vs state size (bytes ∝ node count; live element counts recorded too) | all sizes freeze+restore ok; per-pair (time ratio)/(state-size ratio) ≤ 5 for capture and restore total (quadratic growth would score ≈ size ratio) |
+
+T11–T13 record PSS, so they run on Linux only. On Windows they are skipped
+before any run directory exists — reported as Linux-only, never recorded as
+failures. Linux-only runs should be read with the PSS/Working-Set warning in
+`docs/` wherever their numbers sit next to Windows numbers.
 
 Thresholds live in `THRESHOLDS` at the top of `verify.ts` and are copied into
 each run's `env.json`, so a record always states the bar it was judged against.
@@ -260,7 +271,7 @@ each run's `env.json`, so a record always states the bar it was judged against.
 | File | Content |
 |---|---|
 | `env.json` | Chrome version, git revision, Bun version, OS, memory metric, machine, thresholds |
-| `T01.json` … `T10.json` | one record per test: `result`, `metrics`, `notes`, `threshold`, timings |
+| `T01.json` … `T13.json` | one record per test: `result`, `metrics`, `notes`, `threshold`, timings |
 | `report.md` | aggregated table: test → result → key metric → threshold |
 | `T02-*.png`, `T07-*.json`, `T09-run*.zst/.json`, … | raw evidence referenced from the record's `artifacts` list |
 

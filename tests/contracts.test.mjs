@@ -129,6 +129,15 @@ describe("deterministic contracts", () => {
     assert.equal(sensitive({ tagName: "INPUT", type: "checkbox", autocomplete: "" }), false);
     assert.equal(sensitive({ tagName: "TEXTAREA", type: "", autocomplete: "" }), false);
   });
+  it("freeze and restore replies expose fidelity metrics for the harness", () => {
+    // T12 proves the round trip: hash of the exact bytes compressed vs a
+    // harness-side decompression of the stored chunks.
+    assert.match(bgSrc, /rawSha256: string/);
+    assert.match(bgSrc, /crypto\.subtle\.digest\("SHA-256", raw\b/);
+    assert.match(bgSrc, /rawSha256: r\.rawSha256/);
+    // T12 separates decompression time from the restore's page-reload wall time.
+    assert.match(bgSrc, /decompressMs: outcome\.decompressMs/);
+  });
   it("compression runs in an offscreen document, not the MV3 service worker", () => {
     const manifest = JSON.parse(fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
     assert.ok(manifest.permissions.includes("offscreen"));
