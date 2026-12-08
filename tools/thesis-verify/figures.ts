@@ -118,7 +118,7 @@ function verificationSvg(env: any, records: any[]): string {
   const failed = records.filter((r) => r.result !== "pass").length;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <rect width="720" height="320" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.5 — Generated verification dashboard (${escapeXml(env.run ?? "run")})</text>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 4.1 — Generated verification dashboard (${escapeXml(env.run ?? "run")})</text>
   <text x="360" y="46" text-anchor="middle" font-size="10" fill="#555">${escapeXml(env.os ?? "?")} · ${escapeXml(env.memory_metric ?? "?")} · ${records.length} record(s) · ${failed} not passing</text>
 ${tiles}
   <rect x="16" y="298" width="688" height="14" fill="none"/>
@@ -160,7 +160,7 @@ function osComparisonSvg(env: any, resultsRoot: string, currentRunDir: string): 
   const current = { env, dir: currentName };
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <rect width="720" height="310" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.7 — Generated OS metric comparison</text>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 4.3 — Generated OS metric comparison</text>
   <text x="360" y="46" text-anchor="middle" font-size="10" fill="#c62828">PSS and Working Set are not comparable across operating systems.</text>
 ${card(os, env.memory_metric ?? "?", current, t06Saving(resultsRoot, currentName), 30)}
 ${card(otherOs, other?.env.memory_metric ?? "not recorded", other, other ? t06Saving(resultsRoot, other.dir) : null, 390)}
@@ -237,7 +237,7 @@ async function percentileCurveSvg(runId: string, records: any[]): Promise<string
   const spec: any = {
     $schema: "https://vega.github.io/schema/vega-lite/v5.json",
     title: {
-      text: `Figure 3.8 — Curved percentile diagram of latency (run ${runId})`,
+      text: `Figure 4.4 — Curved percentile diagram of latency (run ${runId})`,
       subtitle: `${freeze.length} freeze and ${restore.length} restore samples; Vega-Lite monotone cubic interpolation`,
       fontSize: 15, subtitleFontSize: 10,
     },
@@ -350,11 +350,11 @@ export async function generateVerificationFigures(runDir: string, resultsRoot: s
 
   const lines = [
     "# Generated figures", "",
-    `![Figure 3.5 — Verification dashboard](figures/figure3-5-dashboard.png)`,
+    `![Figure 4.1 — Verification dashboard](figures/figure3-5-dashboard.png)`,
     "",
-    `![Figure 3.7 — OS metric comparison](figures/figure3-7-os-comparison.png)`,
+    `![Figure 4.3 — OS metric comparison](figures/figure3-7-os-comparison.png)`,
     "",
-    `![Figure 3.8 — Curved percentile diagram](figures/figure3-8-percentiles.png)`,
+    `![Figure 4.4 — Curved percentile diagram](figures/figure3-8-percentiles.png)`,
     "",
     "| Test | Result | Key metric |", "|---|---|---|",
   ];
@@ -385,7 +385,7 @@ function benchmarkSvg(env: any, summary: any): string {
   <text x="40" y="${342 + i * 36}" font-size="11">Trial ${t.trial}: frozen ${mib(t.extension?.freeze?.after_pss ?? 0)} MiB, saving ${round(t.saved_vs_plain_pct ?? 0, 1)}%</text>`).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <rect width="720" height="480" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.6 — Generated plain-browser vs extension benchmark</text>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 4.2 — Generated plain-browser vs extension benchmark</text>
   <text x="360" y="48" text-anchor="middle" font-size="10" fill="#555">${escapeXml(env.os ?? "?")} · ${escapeXml(env.memory_metric ?? "?")} · ${summary.tabs} tabs · ${summary.trials} trials</text>
   <rect x="20" y="68" width="680" height="192" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
   <text x="40" y="96" font-size="12" font-weight="700" fill="#0d47a1">Idle overhead — extension loaded, no freeze</text>
@@ -409,7 +409,7 @@ export function generateBenchmarkFigures(runDir: string): string[] {
   const comparison = writeFigure(figuresDir, "figure3-6-comparison", benchmarkSvg(env, summary));
 
   const lines = ["# Generated figures", "",
-    `![Figure 3.6 — Plain browser vs extension](figures/figure3-6-comparison.png)`, "",
+    `![Figure 4.2 — Plain browser vs extension](figures/figure3-6-comparison.png)`, "",
     "| Quantity | Mean |", "|---|---|",
     `| Idle overhead ratio | ${summary.idle_ratio === null || summary.idle_ratio === undefined ? "—" : round(summary.idle_ratio, 4)} |`,
     `| Saving vs plain (%) | ${summary.freeze_saving_pct === null || summary.freeze_saving_pct === undefined ? "—" : round(summary.freeze_saving_pct, 1)} |`,
@@ -424,6 +424,19 @@ const FIGURE_NAMES: Record<string, string> = {
   "figure3-7-os-comparison": "figure3-7",
   "figure3-6-comparison": "figure3-6",
   "figure3-8-percentiles": "figure3-8",
+};
+
+/**
+ * Display numbers of the results figures in the thesis. They moved from
+ * Chapter 3 (3.5–3.8) to Chapter 4 (4.1–4.4) when the results sections were
+ * extracted into `docs/chapter4.md`; the SVG file names stay `figure3-*` so
+ * links, run artifacts, and git history remain stable.
+ */
+const FIGURE_DISPLAY: Record<string, string> = {
+  "figure3-5": "4.1",
+  "figure3-6": "4.2",
+  "figure3-7": "4.3",
+  "figure3-8": "4.4",
 };
 
 function captionFrom(text: string, marker: string): string {
@@ -468,7 +481,7 @@ export function publishThesisFigures(runDir: string, kind: "verification" | "ben
   let markdown = readFileSync(chapterPath, "utf8");
   for (const sourceName of sourceNames) {
     const canonical = FIGURE_NAMES[sourceName];
-    const marker = `Figure 3.${canonical.split("-")[2]}`;
+    const marker = `Figure ${FIGURE_DISPLAY[canonical] ?? `3.${canonical.split("-")[2]}`}`;
     for (const ext of ["svg", "png"]) {
       const source = join(sourceDir, `${sourceName}.${ext}`);
       if (!existsSync(source)) continue;

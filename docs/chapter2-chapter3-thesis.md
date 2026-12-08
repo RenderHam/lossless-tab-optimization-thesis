@@ -971,101 +971,14 @@ Complementing the CDP suite, Bun unit tests assert:
 - base64 round-trip through the offscreen relay in a Node VM;
 - **absence of ML/probabilistic code** in the source tree.
 
-### 3.8.5 Results at a glance
+### 3.8.5 Results and infographics — presented in Chapter 4
 
-The table states the bar first, then the measured value. Values come from run `20261208-linux-baseline-1` (Linux, PSS, 2026-12-08) and run `20261208072554-windows` (Windows, Working Set, 2026-12-08), labelled by OS in each cell; both runs recorded T01–T10 on 2026-12-08.
-
-| Claim | Threshold | Measured | Pass/Fail | How to read this row |
-|---|---|---|---|---|
-| 90 % per-tab reduction | Mean ≥ 90 %, p10 ≥ 90 % | Mean 100 %, p10 100 % (Linux and Windows) | PASS | One renderer's memory was fully reclaimed on both OSes; tree-level delta was 66.81 % (Linux PSS) and 87.34 % (Windows Working Set). |
-| 80 % across 50 tabs | ≥ 80 % | Linux 80.07 % of 2779.9 MiB; Windows 85.56 % of 5342.2 MiB | PASS | Heavy fixtures were needed; light pages gave 47.01 % in run `20261125-072419` (restored to the record on 2026-12-08). The two OS percentages use different metrics and are not compared. |
-| Lossless restore | HTML/forms equal; scroll ±2 px; mode correct | All equal, max UI ratio 1 (Linux and Windows) | PASS | Visible state survived; JavaScript heap state did not. |
-| Deterministic, no AI | 1 SHA-256; slope ≤ 1 %/cycle | Linux 1 hash, −0.082 %/cycle; Windows 1 hash, −0.0693 %/cycle | PASS | Same content in, same bytes out; no upward drift over 20 cycles on either OS. |
-| Usable latency / idle cost | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; ρ ≤ 1.10 | Linux 19.2 ms / 149.7 ms, ρ = 1.0238; Windows 23.7 ms / 167.6 ms, ρ = 1.063 | PASS | Near-worst case is small and idle cost is low on both OSes; the four numbers come from two different memory metrics and are not compared. |
-| Freeze reliability | ≥ 95 % of eligible tabs | 100 % (50/50) in both runs | PASS | Freeze worked on every eligible tab on both OSes. |
-
-**Limits that belong next to these claims:**
-
-- The saved blueprint excludes JavaScript heap state, media position, and cross-origin frames.
-- Restore needs the page to reload; it depends on the network.
-- PSS (Linux) and Working Set (Windows) are different rulers; percentages from different operating systems are not comparable.
-- Light pages cannot reach 80 % tree-level saving because the fixed browser baseline dominates.
-- Snapshots stay on local disk; there is no server copy and no age-based deletion.
-
-### 3.8.6 Recorded results and infographics
-
-The figures below convert the recorded JSON evidence into thesis visuals. Values come from the merged Linux run `20261208-linux-baseline-1` (T01–T10), the Windows run `20261208072554-windows` (T01–T10), and the two standalone benchmarks `20261208-linux-bench-1` and `20261208083107-windows`. Means are plain arithmetic means over the three benchmark trials; no weighting or interpolation is applied. Each operating system is recorded with its own metric — Linux PSS, Windows Working Set (RSS) — and each is presented on its own terms; Figure 3.7 places them side by side without mixing them.
-
-**Figure 3.5** summarizes the ten-test matrix. Every tile carries the measured key value that was compared with its threshold.
-
-![Figure 3.5 — Verification matrix at a glance (run 20261208-linux-baseline-1, Linux PSS)](figures/figure3-5.svg)
-
-**Figure 3.6** turns the standalone benchmark into a plain-browser vs. extension-browser comparison. The idle panel shows the cost of merely loading the extension; the freeze panel shows the memory actually reclaimed.
-
-![Figure 3.6 — Plain Chrome vs. extension (50 tabs, 3 trials, Linux PSS)](figures/figure3-6.svg)
-
-**Table 3.1 — Mean calculation sheet.** Each mean is the arithmetic average of the three recorded trials; the last row derives the saving from the two mean masses, which reproduces the mean of the three per-trial percentages.
-
-| Quantity | Trial 1 | Trial 2 | Trial 3 | Mean calculation | Mean |
-|---|---:|---:|---:|---|---:|
-| Plain live memory (MiB) | 2482.2 | 2476.7 | 2476.6 | (2482.2 + 2476.7 + 2476.6) / 3 | **2478.5** |
-| Extension idle memory (MiB) | 2521.2 | 2516.6 | 2619.1 | (2521.2 + 2516.6 + 2619.1) / 3 | **2552.3** |
-| Idle overhead ratio | 1.0157 | 1.0161 | 1.0575 | (1.0157 + 1.0161 + 1.0575) / 3 | **1.0298** |
-| Extension frozen memory (MiB) | 502.4 | 501.6 | 498.6 | (502.4 + 501.6 + 498.6) / 3 | **500.9** |
-| Saving vs plain (%) | 79.76 | 79.75 | 79.87 | (79.76 + 79.75 + 79.87) / 3 | **79.8** |
-| Derived from means (%) | — | — | — | (2478.5 − 500.9) / 2478.5 | **79.8** |
-| Freeze p95 (ms) | 166.5 | 161.8 | 162.4 | (166.5 + 161.8 + 162.4) / 3 | **163.6** |
-| Restore p95 (ms) | 243.5 | 241.4 | 243.6 | (243.5 + 241.4 + 243.6) / 3 | **242.8** |
-
-**Table 3.2 — Windows mean calculation sheet (run `20261208083107-windows`, Working Set, 2026-12-08).** Same arithmetic as Table 3.1, applied to the Windows recording of the same 50-tab, 3-trial benchmark. Working Set counts shared pages in every process, so these absolute masses run systematically higher than the Linux PSS masses of Table 3.1; the two sheets are independent evidence per platform, not a cross-platform comparison.
-
-| Quantity | Trial 1 | Trial 2 | Trial 3 | Mean calculation | Mean |
-|---|---:|---:|---:|---|---:|
-| Plain live memory (MiB) | 4676.0 | 4692.8 | 4623.6 | (4676.0 + 4692.8 + 4623.6) / 3 | **4664.1** |
-| Extension idle memory (MiB) | 4844.0 | 4869.3 | 4888.2 | (4844.0 + 4869.3 + 4888.2) / 3 | **4867.2** |
-| Idle overhead ratio | 1.0359 | 1.0376 | 1.0572 | (1.0359 + 1.0376 + 1.0572) / 3 | **1.0436** |
-| Extension frozen memory (MiB) | 671.5 | 660.2 | 649.1 | (671.5 + 660.2 + 649.1) / 3 | **660.3** |
-| Saving vs plain (%) | 85.64 | 85.93 | 85.96 | (85.64 + 85.93 + 85.96) / 3 | **85.8** |
-| Derived from means (%) | — | — | — | (4664.1 − 660.3) / 4664.1 | **85.8** |
-| Freeze p95 (ms) | 43.2 | 47.1 | 44.3 | (43.2 + 47.1 + 44.3) / 3 | **44.9** |
-| Restore p95 (ms) | 221.5 | 221.4 | 217.5 | (221.5 + 221.4 + 217.5) / 3 | **220.1** |
-
-**Figure 3.7** keeps the two operating systems visually separate: the Linux panel shows run `20261208-linux-baseline-1` (T06 80.07 %, PSS) and the Windows panel run `20261208072554-windows` (T06 85.56 %, Working Set). Working Set counts shared pages in every process, so Windows percentages are systematically larger than Linux PSS percentages; the numbers are evidence for each platform independently, not for a cross-platform comparison.
-
-![Figure 3.7 — Same claim, two memory metrics: do not compare across OS](figures/figure3-7.svg)
-
-**Figure 3.8** shows the latency results as smooth percentile curves, rendered with Vega-Lite monotone cubic interpolation so the axes and scales are accurate. The horizontal axis is the percentile, from fastest (0) to slowest (100). The vertical axis is time in milliseconds. The dashed line marks percentile 95 (p95), the near-worst case used by T08. Freeze ends at p95 = 19.2 ms and restore at p95 = 149.7 ms in run `20261208-linux-baseline-1` (2026-12-08); both are far below the 2000 ms and 5000 ms thresholds. The Windows run `20261208072554-windows` records freeze p95 = 23.7 ms and restore p95 = 167.6 ms against the same thresholds; its curves are not plotted here, so this figure remains a single-platform (Linux) view.
-
-![Figure 3.8 — Curved percentile diagram of latency](figures/figure3-8.svg)
-
-The same curves as plain text (generated with `asciichart`), so they remain readable without an image viewer:
-
-**Terminal percentile curves**
-
-Freeze latency (ms) by percentile
-```
-      19.20 ┤        ╭─
-      19.03 ┤       ╭╯
-      18.86 ┤      ╭╯
-      18.69 ┤      │
-      18.51 ┤   ╭──╯
-      18.34 ┤  ╭╯
-      18.17 ┤  │
-      18.00 ┼──╯
-```
-
-Restore latency (ms) by percentile
-```
-     149.70 ┤        ╭─
-     148.90 ┤        │
-     148.10 ┤       ╭╯
-     147.30 ┤     ╭─╯
-     146.50 ┤  ╭──╯
-     145.70 ┤  │
-     144.90 ┤ ╭╯
-     144.10 ┼─╯
-```
-
+The results-at-a-glance table, the recorded-results narrative, both mean
+calculation sheets, and the four results figures (displayed as Figures 4.1–4.4,
+file names `figures/figure3-*.svg`) live in `docs/chapter4.md`, together with
+the T11–T13 evidence recorded on 2026-12-08. Chapter 3 keeps the experimental
+design — claims, instrumentation, and the test descriptions — and points there
+for every measured number.
 
 ---
 
@@ -1112,6 +1025,7 @@ The mathematical model separates the non-shrinking browser baseline from per-ren
 | Topic | Where to look |
 |---|---|
 | Why the system exists and what it excludes | `docs/chapter2-chapter3-thesis.md`, Chapter 2 |
+| Results, tables, and the four results figures | `docs/chapter4.md`, Chapter 4 |
 | Freeze/restore orchestration | `src/background/background.ts` |
 | Page capture and message handling | `src/content/content.ts` |
 | Snapshot compression relay | `public/offscreen.js`, `src/workers/compression.bridge.ts` |

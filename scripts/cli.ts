@@ -144,7 +144,7 @@ function help(): void {
   console.log("              (--linux/--windows assert the OS matches; wrong OS aborts before recording)");
   console.log("  bench       Plain Chrome vs extension benchmark (idle + freeze benefit):");
   console.log("              bun run bench -- [--linux | --windows] [--run id]");
-  console.log("  figures     Regenerate figures for a run, optionally publish to Chapter 3:");
+  console.log("  figures     Regenerate figures for a run, optionally publish to Chapter 4:");
   console.log("              bun run figures -- --run <id> [--kind verification|benchmark] [--publish]");
   console.log("              bun run figures -- --extract   # turn inline SVG blocks into image files");
   console.log("  report      Regenerate a run report: report --run <run-id>");
@@ -388,8 +388,10 @@ async function main(): Promise<number> {
       console.log(`Generated ${files.length} figure file(s) in ${join(runDir, "figures")}`);
       if (opts.publish) {
         try {
+          // Results figures live in Chapter 4 (docs/chapter4.md); the SVG file
+          // names stay figure3-* (see FIGURE_DISPLAY in figures.ts).
           const published = publishThesisFigures(runDir, kind,
-            join(ROOT, "docs", "chapter2-chapter3-thesis.md"));
+            join(ROOT, "docs", "chapter4.md"));
           console.log(`Published to thesis: ${published.map((p) => p.replace(ROOT, "")).join(", ")}`);
         } catch (error) {
           console.error(`Publish to thesis failed: ${error}`);
