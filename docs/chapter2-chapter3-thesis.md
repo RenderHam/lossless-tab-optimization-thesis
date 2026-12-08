@@ -511,7 +511,7 @@ if hasLiveDom:  overlayRestore(state)     // normal path after network reload
 else:           hydrateDOM(state, documentElement)
 ```
 
-**Overlay mode** applies only form values (twice) and `window.scrollTo`. Rebuilding a live, framework-initialized DOM would duplicate UI and break framework-owned references—a defect observed and fixed during development on video-site fixtures [3].
+**Overlay mode** applies only form values (twice) and `window.scrollTo`. Rebuilding a live, framework-initialized DOM would duplicate UI and break framework-owned references—a defect observed and fixed during development on video-site fixtures.
 
 **Full hydration** rebuilds the DOM from the descriptor array in bounded batches (Section 3.6.4).
 
@@ -1150,6 +1150,16 @@ The mathematical model separates the non-shrinking browser baseline from per-ren
 [11] R. RenderHam, “lossless-tab-optimization-thesis” (prototype source repository), GitHub, 2026. [Online]. Available: https://github.com/RenderHam/lossless-tab-optimization-thesis
 
 [12] University of Antique, College of Computing and Information Sciences, *Undergraduate Thesis Manual / Format Guidelines*, Antique, Philippines (apply local edition as required by the college).
+
+[13] Chromium Project, “Memory usage backgrounder,” accessed 2026. [Online]. Available: https://www.chromium.org/developers/memory-usage-backgrounder/
+
+[14] J. C. Chang, N. Hahn, Y. Kim, J. Coupland, B. Breneisen, H. S. Kim, J. Hwong, and A. Kittur, “When the tab comes due: Challenges in the cost structure of browser tab usage,” *Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems*, 2021. https://doi.org/10.1145/3411764.3445585
+
+[15] M. Kirisame, P. Shenoy, and P. Panchekha, “Optimal heap limits for reducing browser memory use,” *Proceedings of the ACM on Programming Languages*, 6(OOPSLA2), 2022. https://doi.org/10.1145/3563323
+
+[16] Chrome for Developers, “Page Lifecycle API,” accessed 2026. [Online]. Available: https://developer.chrome.com/docs/web-platform/page-lifecycle-api
+
+[17] Chrome for Developers, “Chrome release channels,” accessed 2026. [Online]. Available: https://developer.chrome.com/docs/web-platform/chrome-release-channels
 
 ---
 

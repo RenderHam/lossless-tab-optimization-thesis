@@ -8,6 +8,7 @@
     "setup": "bun scripts/cli.ts setup",
     "dev": "bun scripts/cli.ts dev",
     "build": "bun scripts/cli.ts build",
+    "icons": "bun scripts/icons.ts",
     "preview": "bun scripts/cli.ts preview",
     "typecheck": "bun scripts/cli.ts typecheck",
     "test": "bun scripts/cli.ts test",

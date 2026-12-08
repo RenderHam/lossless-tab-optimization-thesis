@@ -173,10 +173,12 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   directory plus `SUMMARY.md`, and pushes it for a PR. Benchmark runs use
   `--kind benchmark` and a `bench/<machine>-<run-id>` branch. Direct pushes of
   result commits to `main` are not used.
-- **Windows support is implemented and unit-tested, but not yet run on a
-  Windows machine.** OS behaviour lives in `platform_support.ts`: Chrome
-  discovery (`Program Files`/`App Paths`), RAM and Working Set via
-  PowerShell/CIM, process-tree kill via `taskkill /T /F`, and T09 through the
+- **Windows support is implemented, unit-tested, and has been run on a real
+  Windows machine** (suite run `20261208072554-windows`, benchmark run
+  `20261208083107-windows`, both merged 2026-12-08 via PRs #8/#9). OS
+  behaviour lives in `platform_support.ts`: Chrome discovery
+  (`Program Files`/`App Paths`), RAM and Working Set via PowerShell/CIM,
+  process-tree kill via `taskkill /T /F`, and T09 through the
   extension's own zstd worker. Linux records PSS, Windows records Working Set
   (RSS) — not comparable.
 - **Run history (nothing deleted):** the 2026-11-25 full run
@@ -261,20 +263,28 @@ CI reviews every result PR.
 - Tab lookups use `chrome.tabs.query({})` via `findTab`, with labelled errors.
 - Restore falls back to the most recent snapshot with the same URL when Chrome
   assigns a new tab id after discard; otherwise reports "no snapshot ... freeze it first".
-- Icons are generated placeholder PNGs (`src/ui/icons/`), replace before defense.
+- Icons are a real snowflake glyph, not placeholders: source is
+  `src/ui/icons/icon.svg`, PNGs regenerated with `bun run icons`
+  (deterministic rasterization — edit the SVG, never the PNGs).
 - `PROMPT.md` citation cleanup was committed together with the skeleton.
 
 ## NEXT STEPS
 
 1. Record the owner's manual-intervention test results into
    `results/verification/` (same JSON + report layout as the automated runs).
+   **The guide is ready:** `docs/MANUAL_TESTS.md` — 7 tests, ~45 min,
+   fill-in results table at the end. Waiting on the owner to run it and
+   send the table back.
 2. ~~Run the full T01–T10 suite on a Windows machine and record it~~ —
    **done 2026-12-08**: run `20261208072554-windows` (`"os": "Windows"`,
    `"memory_metric": "Working Set (RSS)"`, Chrome 161 dev), T01–T10 all
    PASS, plus benchmark `20261208083107-windows`. Published as PR #8 /
    PR #9. The numbers are Windows Working Set — never compare them with
    the Linux PSS runs.
-3. Replace the placeholder extension icons (`src/ui/icons/`) before defense.
+3. ~~Replace the placeholder extension icons (`src/ui/icons/`) before
+   defense~~ — **done 2026-12-08**: real snowflake glyph drawn as
+   `src/ui/icons/icon.svg`, rasterized to 16/48/128 PNGs by `bun run icons`
+   (deterministic — `@resvg/resvg-js`, byte-identical output each run).
 4. ~~Update the thesis numbers from the fresh baseline runs~~ — **done
    2026-12-08** (commit `41e6b50`: Chapter 3 citations, results table and
    Figures 3.5–3.8 now come from `20261208-linux-baseline-1` /
