@@ -57,6 +57,17 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   `results/verification/SUMMARY.md` was regenerated empty. The policy is now:
   failures stay in the record, full resets happen only by owner decision.
   Entries in this file that predate the reset are historical.
+- **The reset was reversed the same day (2026-12-08, owner decision: the
+  pre-reset metrics are needed for the chapter).** All 450 deleted files were
+  restored from git history: ~46 verification runs — including every
+  historical failure, the `debug-*` / `diag-*` diagnostics, the interrupted
+  run `20261207164720`, the Windows run `20261202061405`, and the
+  light-page run `20261125-072419` cited by the thesis — plus 3 benchmark
+  runs. `SUMMARY.md` now indexes the combined record; latest-per-test per
+  platform still points at the fresh runs (latest is chosen by
+  `env.timestamp` since `cc59fd9`). Published as PR #11. The "fresh start"
+  framing above is superseded: the record is complete, pre-reset and
+  post-reset runs side by side.
 - **Fresh baseline recorded after the reset (2026-12-08, Linux PSS, Chrome
   160 dev).** Suite run `20261208-linux-baseline-1`: T01–T10 all PASS — T05
   process 100 % / tree 66.81 %, T06 **80.07 %** of 2780 MiB across 50 tabs,
@@ -71,8 +82,10 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   `20261208-linux-bench-1` (headline 80.07 % of 2779.9 MiB, T05 tree 66.81 %,
   T07 ρ 1.0238, T08 p95 19.2/149.7 ms, T10 −0.082 %/cycle, benchmark means
   recomputed); Figures 3.5–3.8 regenerated and published. Pre-reset numbers
-  (Windows `20261202061405`, light-page `20261125-072419`) stay cited but
-  marked as removed in the reset, recoverable from git history. PR #6
+  (Windows `20261202061405`, light-page `20261125-072419`) were marked as
+  removed in the reset; both runs were restored to the record the same day
+  (see the reset-reversal note above), and the light-page note still stands
+  in Chapter 3. PR #6
   corrects the run-dir copy of Figure 3.7 (Windows panel now reads
   "no run recorded").
 - **Platform flags `--linux` / `--windows` added to `verify` and `bench`
@@ -146,7 +159,8 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
 - **Run `20261207164720` was an interrupted run.** A `verify --help` typo
   started the full suite and it was stopped during T04. T01–T03 passed and
   were recorded with their own `report.md`; the run was removed in the
-  2026-12-08 results reset below (still recoverable in git history).
+  2026-12-08 results reset below and restored to the record the same day
+  (see the reset-reversal note above).
 - **Chapter figures are real `.svg` image files.** `bun run figures -- --extract`
   converted every inline `<svg>` code block into `docs/figures/figure3-N.svg`
   (with a PNG companion) and rewrote the Markdown to embed the SVG.

@@ -647,7 +647,7 @@ $$
 \max \text{saved}_{\text{tree}} \;=\; \frac{n \bar{M}}{B_{\text{fixed}} + n \bar{M}} \times 100
 $$
 
-For light pages ($\bar{M}$ small) the denominator is dominated by $B_{\text{fixed}}$, so the tree percentage cannot approach 80%. This boundary is recorded honestly for light fixtures (47.01 %, pre-reset run `20261125-072419`; that record was removed in the 2026-12-08 results reset and is recoverable from git history) and is why heavy fixtures (realistic multi-megabyte JS heaps per tab) are required to test the 80% claim fairly.
+For light pages ($\bar{M}$ small) the denominator is dominated by $B_{\text{fixed}}$, so the tree percentage cannot approach 80%. This boundary is recorded honestly for light fixtures (47.01 %, run `20261125-072419`, restored to the record on 2026-12-08) and is why heavy fixtures (realistic multi-megabyte JS heaps per tab) are required to test the 80% claim fairly.
 
 ### 3.7.3 Aggregate saving across 50 tabs (claim: 80%)
 
@@ -938,7 +938,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** Page content is byte-identical across freezes. It does **not** claim the three raw payloads were identical; the three runtime fields differ by design.
 
-**Real result (latest run):** 1 distinct hash, run `20261208-linux-baseline-1`, 2026-12-08.
+**Real result (latest run):** 1 distinct hash, run `20261208060906-linux`, 2026-12-08 (also confirmed in the full-suite run `20261208-linux-baseline-1`).
 
 **Common confusion to avoid:** Excluding `timestamp`, `tabId`, and `heapSnapshotRef` is deliberate and recorded in `varying_fields`.
 
@@ -978,7 +978,7 @@ The table states the bar first, then the measured value. Values come from run `2
 | Claim | Threshold | Measured | Pass/Fail | How to read this row |
 |---|---|---|---|---|
 | 90 % per-tab reduction | Mean ≥ 70 %, p10 ≥ 60 % | Mean 100 %, p10 100 % (Linux and Windows) | PASS | One renderer's memory was fully reclaimed on both OSes; tree-level delta was 66.81 % (Linux PSS) and 87.34 % (Windows Working Set). |
-| 80 % across 50 tabs | ≥ 50 % | Linux 80.07 % of 2779.9 MiB; Windows 85.56 % of 5342.2 MiB | PASS | Heavy fixtures were needed; light pages gave 47.01 % in pre-reset run `20261125-072419` (removed in the 2026-12-08 reset). The two OS percentages use different metrics and are not compared. |
+| 80 % across 50 tabs | ≥ 50 % | Linux 80.07 % of 2779.9 MiB; Windows 85.56 % of 5342.2 MiB | PASS | Heavy fixtures were needed; light pages gave 47.01 % in run `20261125-072419` (restored to the record on 2026-12-08). The two OS percentages use different metrics and are not compared. |
 | Lossless restore | HTML/forms equal; scroll ±2 px; mode correct | All equal, max UI ratio 1 (Linux and Windows) | PASS | Visible state survived; JavaScript heap state did not. |
 | Deterministic, no AI | 1 SHA-256; slope ≤ 1 %/cycle | Linux 1 hash, −0.082 %/cycle; Windows 1 hash, −0.0693 %/cycle | PASS | Same content in, same bytes out; no upward drift over 20 cycles on either OS. |
 | Usable latency / idle cost | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; ρ ≤ 1.10 | Linux 19.2 ms / 149.7 ms, ρ = 1.0238; Windows 23.7 ms / 167.6 ms, ρ = 1.063 | PASS | Near-worst case is small and idle cost is low on both OSes; the four numbers come from two different memory metrics and are not compared. |
