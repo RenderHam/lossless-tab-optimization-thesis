@@ -1298,6 +1298,11 @@ function writeSummary(): string {
   }
   // Latest status is tracked per platform so "latest" never crosses operating
   // systems (Linux records PSS, Windows records Working Set — not comparable).
+  // Runs are ordered by recorded timestamp (not directory name) so a named
+  // run id like "20261208-linux-t08-30" can never outrank a later run that
+  // sorts after it alphabetically.
+  runs.sort((a, b) =>
+    String(a.env.timestamp ?? a.dir).localeCompare(String(b.env.timestamp ?? b.dir)));
   const osOf = (run: { env: any }): string => String(run.env.os ?? "unknown");
   const latest = new Map<string, [string, any]>();
   const passing = new Map<string, [string, any]>();
