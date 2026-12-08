@@ -10,3 +10,10 @@ __pycache__/
 tools/thesis-verify/.venv/
 tools/thesis-verify/profiles/
 tools/thesis-verify/__pycache__/
+
+# Local AI-assistant working files — never committed
+PROMPT*.md
+AGENTS.md
+CLAUDE.md
+.cursor/
+.github/copilot-instructions.md/

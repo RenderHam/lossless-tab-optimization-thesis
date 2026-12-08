@@ -1,7 +1,7 @@
 # Thesis verification suite (T01–T10)
 
 Automated, fully recorded verification of the tab-freeze extension against the
-thesis claims in `README.md` / `PROMPT.md`:
+thesis claims in `README.md`:
 
 - **90 % reduction in memory footprint per frozen tab** → T05
 - **80 % total reduction across 50 open tabs** → T06

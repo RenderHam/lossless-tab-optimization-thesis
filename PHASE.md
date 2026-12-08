@@ -155,7 +155,7 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   runs (with red result tiles). The explicit `bun run figures -- --run <id>
   [--kind benchmark] --publish` command copies a chosen run's PNGs into
   `docs/figures/` and rewrites the Chapter 3 image links.
-- **The thesis draft follows `PROMPT2.md` (plain-language documentation).**
+- **The thesis draft follows plain-language documentation rules:**
   `docs/chapter2-chapter3-thesis.md` now has TL;DR boxes, a first-use glossary,
   the canonical pipeline, stage cards, a constants table, symbol keys, worked
   examples, ten purpose-first test cards, a results table with limits, and a
@@ -266,7 +266,7 @@ CI reviews every result PR.
 - Icons are a real snowflake glyph, not placeholders: source is
   `src/ui/icons/icon.svg`, PNGs regenerated with `bun run icons`
   (deterministic rasterization — edit the SVG, never the PNGs).
-- `PROMPT.md` citation cleanup was committed together with the skeleton.
+- Citation cleanup was committed together with the skeleton.
 
 ## NEXT STEPS
 
