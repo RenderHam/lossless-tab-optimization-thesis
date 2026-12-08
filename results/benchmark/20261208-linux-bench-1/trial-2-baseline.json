@@ -1,0 +1,269 @@
+{
+  "config": {
+    "memory_source": "proc",
+    "memory_metric": "PSS",
+    "tabs": 50,
+    "warmup_seconds": 15,
+    "sample_interval_seconds": 2,
+    "sample_count": 30
+  },
+  "stats": {
+    "rss_bytes": {
+      "mean": 9509606877
+    },
+    "pss_bytes": {
+      "mean": 2597041425
+    },
+    "cpu_percent": {
+      "mean": 3.484705831505672
+    },
+    "processes": {
+      "mean": 62.266666666666666
+    }
+  },
+  "samples": [
+    {
+      "index": 0,
+      "time": 1796703935,
+      "processes": 66,
+      "rss_bytes": 9890693120,
+      "pss_bytes": 2853455872,
+      "cpu_percent": null
+    },
+    {
+      "index": 1,
+      "time": 1796703937.051,
+      "processes": 66,
+      "rss_bytes": 9886720000,
+      "pss_bytes": 2851372032,
+      "cpu_percent": 10.238907259479097
+    },
+    {
+      "index": 2,
+      "time": 1796703939.102,
+      "processes": 66,
+      "rss_bytes": 9886720000,
+      "pss_bytes": 2851372032,
+      "cpu_percent": 0.48756706903339
+    },
+    {
+      "index": 3,
+      "time": 1796703941.187,
+      "processes": 65,
+      "rss_bytes": 9755959296,
+      "pss_bytes": 2837818368,
+      "cpu_percent": 0.9592325963589042
+    },
+    {
+      "index": 4,
+      "time": 1796703943.265,
+      "processes": 65,
+      "rss_bytes": 9755811840,
+      "pss_bytes": 2837701632,
+      "cpu_percent": 4.331087441100968
+    },
+    {
+      "index": 5,
+      "time": 1796703945.342,
+      "processes": 65,
+      "rss_bytes": 9755852800,
+      "pss_bytes": 2837742592,
+      "cpu_percent": 0
+    },
+    {
+      "index": 6,
+      "time": 1796703947.419,
+      "processes": 65,
+      "rss_bytes": 9755852800,
+      "pss_bytes": 2837742592,
+      "cpu_percent": 0
+    },
+    {
+      "index": 7,
+      "time": 1796703949.496,
+      "processes": 65,
+      "rss_bytes": 9755934720,
+      "pss_bytes": 2837758976,
+      "cpu_percent": 0.48146361677629984
+    },
+    {
+      "index": 8,
+      "time": 1796703951.545,
+      "processes": 62,
+      "rss_bytes": 9487065088,
+      "pss_bytes": 2519526400,
+      "cpu_percent": 55.63689537357425
+    },
+    {
+      "index": 9,
+      "time": 1796703953.594,
+      "processes": 62,
+      "rss_bytes": 9487065088,
+      "pss_bytes": 2519526400,
+      "cpu_percent": 0
+    },
+    {
+      "index": 10,
+      "time": 1796703955.67,
+      "processes": 62,
+      "rss_bytes": 9487065088,
+      "pss_bytes": 2519526400,
+      "cpu_percent": 0
+    },
+    {
+      "index": 11,
+      "time": 1796703957.745,
+      "processes": 61,
+      "rss_bytes": 9372233728,
+      "pss_bytes": 2507357184,
+      "cpu_percent": -2.4096387757119
+    },
+    {
+      "index": 12,
+      "time": 1796703959.82,
+      "processes": 61,
+      "rss_bytes": 9373081600,
+      "pss_bytes": 2504289280,
+      "cpu_percent": 1.9277107990744582
+    },
+    {
+      "index": 13,
+      "time": 1796703961.897,
+      "processes": 61,
+      "rss_bytes": 9373081600,
+      "pss_bytes": 2504289280,
+      "cpu_percent": 0
+    },
+    {
+      "index": 14,
+      "time": 1796703963.971,
+      "processes": 61,
+      "rss_bytes": 9373081600,
+      "pss_bytes": 2504289280,
+      "cpu_percent": 0
+    },
+    {
+      "index": 15,
+      "time": 1796703966.047,
+      "processes": 61,
+      "rss_bytes": 9373020160,
+      "pss_bytes": 2504227840,
+      "cpu_percent": 0
+    },
+    {
+      "index": 16,
+      "time": 1796703968.108,
+      "processes": 61,
+      "rss_bytes": 9373020160,
+      "pss_bytes": 2504227840,
+      "cpu_percent": 0
+    },
+    {
+      "index": 17,
+      "time": 1796703970.157,
+      "processes": 61,
+      "rss_bytes": 9373020160,
+      "pss_bytes": 2504227840,
+      "cpu_percent": 0.48804294187353436
+    },
+    {
+      "index": 18,
+      "time": 1796703972.23,
+      "processes": 61,
+      "rss_bytes": 9373020160,
+      "pss_bytes": 2504227840,
+      "cpu_percent": 0
+    },
+    {
+      "index": 19,
+      "time": 1796703974.305,
+      "processes": 61,
+      "rss_bytes": 9373020160,
+      "pss_bytes": 2504227840,
+      "cpu_percent": 0
+    },
+    {
+      "index": 20,
+      "time": 1796703976.379,
+      "processes": 61,
+      "rss_bytes": 9373020160,
+      "pss_bytes": 2504227840,
+      "cpu_percent": 0
+    },
+    {
+      "index": 21,
+      "time": 1796703978.455,
+      "processes": 61,
+      "rss_bytes": 9373020160,
+      "pss_bytes": 2504227840,
+      "cpu_percent": 0
+    },
+    {
+      "index": 22,
+      "time": 1796703980.53,
+      "processes": 61,
+      "rss_bytes": 9367216128,
+      "pss_bytes": 2498027520,
+      "cpu_percent": 0.9638553995372291
+    },
+    {
+      "index": 23,
+      "time": 1796703982.604,
+      "processes": 61,
+      "rss_bytes": 9368600576,
+      "pss_bytes": 2498297856,
+      "cpu_percent": 2.4108002460515863
+    },
+    {
+      "index": 24,
+      "time": 1796703984.679,
+      "processes": 61,
+      "rss_bytes": 9414701056,
+      "pss_bytes": 2508412928,
+      "cpu_percent": 16.867471429983134
+    },
+    {
+      "index": 25,
+      "time": 1796703986.754,
+      "processes": 61,
+      "rss_bytes": 9426354176,
+      "pss_bytes": 2510916608,
+      "cpu_percent": 4.819276997686231
+    },
+    {
+      "index": 26,
+      "time": 1796703988.829,
+      "processes": 61,
+      "rss_bytes": 9426051072,
+      "pss_bytes": 2510613504,
+      "cpu_percent": 0.48192769976861455
+    },
+    {
+      "index": 27,
+      "time": 1796703990.905,
+      "processes": 61,
+      "rss_bytes": 9426108416,
+      "pss_bytes": 2510670848,
+      "cpu_percent": 0.48169557415408326
+    },
+    {
+      "index": 28,
+      "time": 1796703992.981,
+      "processes": 61,
+      "rss_bytes": 9425870848,
+      "pss_bytes": 2510433280,
+      "cpu_percent": 1.4450867224622497
+    },
+    {
+      "index": 29,
+      "time": 1796703995.057,
+      "processes": 61,
+      "rss_bytes": 9425944576,
+      "pss_bytes": 2510507008,
+      "cpu_percent": 1.4450867224623354
+    }
+  ],
+  "name": "trial-2-baseline",
+  "extension": null,
+  "timestamp": "2026-12-08T04:26:35.057Z"
+}

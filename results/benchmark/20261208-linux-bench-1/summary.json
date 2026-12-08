@@ -1,0 +1,2552 @@
+{
+  "run": "20261208-linux-bench-1",
+  "tabs": 50,
+  "trials": 3,
+  "idle": [
+    {
+      "trial": 1,
+      "baseline": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9410912529
+          },
+          "pss_bytes": {
+            "mean": 2602800332
+          },
+          "cpu_percent": {
+            "mean": 3.9785958105183643
+          },
+          "processes": {
+            "mean": 62.166666666666664
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796703683.989,
+            "processes": 66,
+            "rss_bytes": 9816535040,
+            "pss_bytes": 2865152000,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796703686.066,
+            "processes": 66,
+            "rss_bytes": 9812668416,
+            "pss_bytes": 2863318016,
+            "cpu_percent": 12.036591801086578
+          },
+          {
+            "index": 2,
+            "time": 1796703688.14,
+            "processes": 65,
+            "rss_bytes": 9683554304,
+            "pss_bytes": 2849956864,
+            "cpu_percent": -0.4821600492103173
+          },
+          {
+            "index": 3,
+            "time": 1796703690.214,
+            "processes": 65,
+            "rss_bytes": 9682665472,
+            "pss_bytes": 2848905216,
+            "cpu_percent": 6.75024146492479
+          },
+          {
+            "index": 4,
+            "time": 1796703692.287,
+            "processes": 65,
+            "rss_bytes": 9682599936,
+            "pss_bytes": 2848872448,
+            "cpu_percent": 0
+          },
+          {
+            "index": 5,
+            "time": 1796703694.361,
+            "processes": 65,
+            "rss_bytes": 9682620416,
+            "pss_bytes": 2848893952,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796703696.435,
+            "processes": 65,
+            "rss_bytes": 9682595840,
+            "pss_bytes": 2848869376,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796703698.511,
+            "processes": 65,
+            "rss_bytes": 9682677760,
+            "pss_bytes": 2848951296,
+            "cpu_percent": 0.48169557415408326
+          },
+          {
+            "index": 8,
+            "time": 1796703700.58,
+            "processes": 62,
+            "rss_bytes": 9407725568,
+            "pss_bytes": 2526749696,
+            "cpu_percent": 71.04881565657587
+          },
+          {
+            "index": 9,
+            "time": 1796703702.627,
+            "processes": 61,
+            "rss_bytes": 9294639104,
+            "pss_bytes": 2514610176,
+            "cpu_percent": -2.4425987226961885
+          },
+          {
+            "index": 10,
+            "time": 1796703704.698,
+            "processes": 61,
+            "rss_bytes": 9294639104,
+            "pss_bytes": 2514610176,
+            "cpu_percent": 0.4828585549162191
+          },
+          {
+            "index": 11,
+            "time": 1796703706.771,
+            "processes": 61,
+            "rss_bytes": 9294639104,
+            "pss_bytes": 2514610176,
+            "cpu_percent": 0
+          },
+          {
+            "index": 12,
+            "time": 1796703708.842,
+            "processes": 61,
+            "rss_bytes": 9296539648,
+            "pss_bytes": 2512499712,
+            "cpu_percent": 3.3800094952986437
+          },
+          {
+            "index": 13,
+            "time": 1796703710.914,
+            "processes": 61,
+            "rss_bytes": 9296539648,
+            "pss_bytes": 2512499712,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796703712.987,
+            "processes": 61,
+            "rss_bytes": 9296539648,
+            "pss_bytes": 2512499712,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796703715.059,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796703717.132,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796703719.204,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0.48262547640564096
+          },
+          {
+            "index": 18,
+            "time": 1796703721.274,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796703723.347,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796703725.419,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796703727.491,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796703729.562,
+            "processes": 61,
+            "rss_bytes": 9292541952,
+            "pss_bytes": 2508042240,
+            "cpu_percent": 0.9657169986568166
+          },
+          {
+            "index": 23,
+            "time": 1796703731.634,
+            "processes": 61,
+            "rss_bytes": 9292898304,
+            "pss_bytes": 2508211200,
+            "cpu_percent": 2.413127382028205
+          },
+          {
+            "index": 24,
+            "time": 1796703733.707,
+            "processes": 61,
+            "rss_bytes": 9293029376,
+            "pss_bytes": 2508292096,
+            "cpu_percent": 14.954173026795834
+          },
+          {
+            "index": 25,
+            "time": 1796703735.78,
+            "processes": 61,
+            "rss_bytes": 9293299712,
+            "pss_bytes": 2508303360,
+            "cpu_percent": 0.964785356567451
+          },
+          {
+            "index": 26,
+            "time": 1796703737.852,
+            "processes": 61,
+            "rss_bytes": 9293099008,
+            "pss_bytes": 2508102656,
+            "cpu_percent": 0.48262547640564096
+          },
+          {
+            "index": 27,
+            "time": 1796703739.924,
+            "processes": 61,
+            "rss_bytes": 9293156352,
+            "pss_bytes": 2508160000,
+            "cpu_percent": 1.4478764292170088
+          },
+          {
+            "index": 28,
+            "time": 1796703741.996,
+            "processes": 61,
+            "rss_bytes": 9293373440,
+            "pss_bytes": 2508377088,
+            "cpu_percent": 1.9305019056225639
+          },
+          {
+            "index": 29,
+            "time": 1796703744.069,
+            "processes": 61,
+            "rss_bytes": 9293451264,
+            "pss_bytes": 2508454912,
+            "cpu_percent": 0.4823926782837255
+          }
+        ],
+        "name": "trial-1-baseline",
+        "extension": null,
+        "timestamp": "2026-12-08T04:22:24.069Z"
+      },
+      "extension": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9823810218
+          },
+          "pss_bytes": {
+            "mean": 2643696708
+          },
+          "cpu_percent": {
+            "mean": 4.119067925026069
+          },
+          "processes": {
+            "mean": 63.166666666666664
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796703770.08,
+            "processes": 67,
+            "rss_bytes": 10231447552,
+            "pss_bytes": 2902610944,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796703772.158,
+            "processes": 67,
+            "rss_bytes": 10227306496,
+            "pss_bytes": 2900489216,
+            "cpu_percent": 10.587102633802415
+          },
+          {
+            "index": 2,
+            "time": 1796703774.238,
+            "processes": 67,
+            "rss_bytes": 10227306496,
+            "pss_bytes": 2900489216,
+            "cpu_percent": 0
+          },
+          {
+            "index": 3,
+            "time": 1796703776.32,
+            "processes": 66,
+            "rss_bytes": 10098462720,
+            "pss_bytes": 2887240704,
+            "cpu_percent": 1.440922178321262
+          },
+          {
+            "index": 4,
+            "time": 1796703778.398,
+            "processes": 66,
+            "rss_bytes": 10098397184,
+            "pss_bytes": 2887238656,
+            "cpu_percent": 2.887391627400674
+          },
+          {
+            "index": 5,
+            "time": 1796703780.476,
+            "processes": 66,
+            "rss_bytes": 10098348032,
+            "pss_bytes": 2887189504,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796703782.554,
+            "processes": 66,
+            "rss_bytes": 10098298880,
+            "pss_bytes": 2887140352,
+            "cpu_percent": 0.4812319931140751
+          },
+          {
+            "index": 7,
+            "time": 1796703784.631,
+            "processes": 66,
+            "rss_bytes": 10098397184,
+            "pss_bytes": 2887238656,
+            "cpu_percent": 0.48146361677629984
+          },
+          {
+            "index": 8,
+            "time": 1796703786.68,
+            "processes": 63,
+            "rss_bytes": 9817411584,
+            "pss_bytes": 2568555520,
+            "cpu_percent": 74.67057010663905
+          },
+          {
+            "index": 9,
+            "time": 1796703788.731,
+            "processes": 63,
+            "rss_bytes": 9817411584,
+            "pss_bytes": 2568553472,
+            "cpu_percent": 0
+          },
+          {
+            "index": 10,
+            "time": 1796703790.807,
+            "processes": 63,
+            "rss_bytes": 9817411584,
+            "pss_bytes": 2568555520,
+            "cpu_percent": 0
+          },
+          {
+            "index": 11,
+            "time": 1796703792.883,
+            "processes": 62,
+            "rss_bytes": 9701978112,
+            "pss_bytes": 2555317248,
+            "cpu_percent": -2.408477870770416
+          },
+          {
+            "index": 12,
+            "time": 1796703794.958,
+            "processes": 62,
+            "rss_bytes": 9700102144,
+            "pss_bytes": 2552329216,
+            "cpu_percent": 2.891566198611773
+          },
+          {
+            "index": 13,
+            "time": 1796703797.033,
+            "processes": 62,
+            "rss_bytes": 9700102144,
+            "pss_bytes": 2552329216,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796703799.108,
+            "processes": 62,
+            "rss_bytes": 9700102144,
+            "pss_bytes": 2552329216,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796703801.183,
+            "processes": 62,
+            "rss_bytes": 9700081664,
+            "pss_bytes": 2552308736,
+            "cpu_percent": 0.48192769976861455
+          },
+          {
+            "index": 16,
+            "time": 1796703803.258,
+            "processes": 62,
+            "rss_bytes": 9700081664,
+            "pss_bytes": 2552308736,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796703805.333,
+            "processes": 61,
+            "rss_bytes": 9589297152,
+            "pss_bytes": 2541686784,
+            "cpu_percent": -1.927710799074544
+          },
+          {
+            "index": 18,
+            "time": 1796703807.408,
+            "processes": 61,
+            "rss_bytes": 9589297152,
+            "pss_bytes": 2541686784,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796703809.483,
+            "processes": 61,
+            "rss_bytes": 9589297152,
+            "pss_bytes": 2541686784,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796703811.558,
+            "processes": 62,
+            "rss_bytes": 9697845248,
+            "pss_bytes": 2552878080,
+            "cpu_percent": 1.927710799074544
+          },
+          {
+            "index": 21,
+            "time": 1796703813.634,
+            "processes": 62,
+            "rss_bytes": 9697845248,
+            "pss_bytes": 2552878080,
+            "cpu_percent": 0.48169557415408326
+          },
+          {
+            "index": 22,
+            "time": 1796703815.709,
+            "processes": 62,
+            "rss_bytes": 9691303936,
+            "pss_bytes": 2545871872,
+            "cpu_percent": 0.9638553995372291
+          },
+          {
+            "index": 23,
+            "time": 1796703817.784,
+            "processes": 62,
+            "rss_bytes": 9691529216,
+            "pss_bytes": 2545397760,
+            "cpu_percent": 1.9277110205695374
+          },
+          {
+            "index": 24,
+            "time": 1796703819.86,
+            "processes": 62,
+            "rss_bytes": 9713057792,
+            "pss_bytes": 2551726080,
+            "cpu_percent": 13.96917165046867
+          },
+          {
+            "index": 25,
+            "time": 1796703821.936,
+            "processes": 62,
+            "rss_bytes": 9724698624,
+            "pss_bytes": 2555234304,
+            "cpu_percent": 7.225432782505332
+          },
+          {
+            "index": 26,
+            "time": 1796703824.012,
+            "processes": 62,
+            "rss_bytes": 9724428288,
+            "pss_bytes": 2554963968,
+            "cpu_percent": 0.9633911483081665
+          },
+          {
+            "index": 27,
+            "time": 1796703826.089,
+            "processes": 62,
+            "rss_bytes": 9724522496,
+            "pss_bytes": 2555058176,
+            "cpu_percent": 0.9629273440869057
+          },
+          {
+            "index": 28,
+            "time": 1796703828.165,
+            "processes": 62,
+            "rss_bytes": 9724268544,
+            "pss_bytes": 2554804224,
+            "cpu_percent": 0.48169557415408326
+          },
+          {
+            "index": 29,
+            "time": 1796703830.241,
+            "processes": 62,
+            "rss_bytes": 9724268544,
+            "pss_bytes": 2554804224,
+            "cpu_percent": 0.963391148308252
+          }
+        ],
+        "name": "trial-1-extension-idle",
+        "extension": "/home/kuuki/Project/lossless-tab-optimization-thesis/dist",
+        "timestamp": "2026-12-08T04:23:50.241Z"
+      },
+      "ratio": 1.0157124522758052
+    },
+    {
+      "trial": 2,
+      "baseline": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9509606877
+          },
+          "pss_bytes": {
+            "mean": 2597041425
+          },
+          "cpu_percent": {
+            "mean": 3.484705831505672
+          },
+          "processes": {
+            "mean": 62.266666666666666
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796703935,
+            "processes": 66,
+            "rss_bytes": 9890693120,
+            "pss_bytes": 2853455872,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796703937.051,
+            "processes": 66,
+            "rss_bytes": 9886720000,
+            "pss_bytes": 2851372032,
+            "cpu_percent": 10.238907259479097
+          },
+          {
+            "index": 2,
+            "time": 1796703939.102,
+            "processes": 66,
+            "rss_bytes": 9886720000,
+            "pss_bytes": 2851372032,
+            "cpu_percent": 0.48756706903339
+          },
+          {
+            "index": 3,
+            "time": 1796703941.187,
+            "processes": 65,
+            "rss_bytes": 9755959296,
+            "pss_bytes": 2837818368,
+            "cpu_percent": 0.9592325963589042
+          },
+          {
+            "index": 4,
+            "time": 1796703943.265,
+            "processes": 65,
+            "rss_bytes": 9755811840,
+            "pss_bytes": 2837701632,
+            "cpu_percent": 4.331087441100968
+          },
+          {
+            "index": 5,
+            "time": 1796703945.342,
+            "processes": 65,
+            "rss_bytes": 9755852800,
+            "pss_bytes": 2837742592,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796703947.419,
+            "processes": 65,
+            "rss_bytes": 9755852800,
+            "pss_bytes": 2837742592,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796703949.496,
+            "processes": 65,
+            "rss_bytes": 9755934720,
+            "pss_bytes": 2837758976,
+            "cpu_percent": 0.48146361677629984
+          },
+          {
+            "index": 8,
+            "time": 1796703951.545,
+            "processes": 62,
+            "rss_bytes": 9487065088,
+            "pss_bytes": 2519526400,
+            "cpu_percent": 55.63689537357425
+          },
+          {
+            "index": 9,
+            "time": 1796703953.594,
+            "processes": 62,
+            "rss_bytes": 9487065088,
+            "pss_bytes": 2519526400,
+            "cpu_percent": 0
+          },
+          {
+            "index": 10,
+            "time": 1796703955.67,
+            "processes": 62,
+            "rss_bytes": 9487065088,
+            "pss_bytes": 2519526400,
+            "cpu_percent": 0
+          },
+          {
+            "index": 11,
+            "time": 1796703957.745,
+            "processes": 61,
+            "rss_bytes": 9372233728,
+            "pss_bytes": 2507357184,
+            "cpu_percent": -2.4096387757119
+          },
+          {
+            "index": 12,
+            "time": 1796703959.82,
+            "processes": 61,
+            "rss_bytes": 9373081600,
+            "pss_bytes": 2504289280,
+            "cpu_percent": 1.9277107990744582
+          },
+          {
+            "index": 13,
+            "time": 1796703961.897,
+            "processes": 61,
+            "rss_bytes": 9373081600,
+            "pss_bytes": 2504289280,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796703963.971,
+            "processes": 61,
+            "rss_bytes": 9373081600,
+            "pss_bytes": 2504289280,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796703966.047,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796703968.108,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796703970.157,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0.48804294187353436
+          },
+          {
+            "index": 18,
+            "time": 1796703972.23,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796703974.305,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796703976.379,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796703978.455,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796703980.53,
+            "processes": 61,
+            "rss_bytes": 9367216128,
+            "pss_bytes": 2498027520,
+            "cpu_percent": 0.9638553995372291
+          },
+          {
+            "index": 23,
+            "time": 1796703982.604,
+            "processes": 61,
+            "rss_bytes": 9368600576,
+            "pss_bytes": 2498297856,
+            "cpu_percent": 2.4108002460515863
+          },
+          {
+            "index": 24,
+            "time": 1796703984.679,
+            "processes": 61,
+            "rss_bytes": 9414701056,
+            "pss_bytes": 2508412928,
+            "cpu_percent": 16.867471429983134
+          },
+          {
+            "index": 25,
+            "time": 1796703986.754,
+            "processes": 61,
+            "rss_bytes": 9426354176,
+            "pss_bytes": 2510916608,
+            "cpu_percent": 4.819276997686231
+          },
+          {
+            "index": 26,
+            "time": 1796703988.829,
+            "processes": 61,
+            "rss_bytes": 9426051072,
+            "pss_bytes": 2510613504,
+            "cpu_percent": 0.48192769976861455
+          },
+          {
+            "index": 27,
+            "time": 1796703990.905,
+            "processes": 61,
+            "rss_bytes": 9426108416,
+            "pss_bytes": 2510670848,
+            "cpu_percent": 0.48169557415408326
+          },
+          {
+            "index": 28,
+            "time": 1796703992.981,
+            "processes": 61,
+            "rss_bytes": 9425870848,
+            "pss_bytes": 2510433280,
+            "cpu_percent": 1.4450867224622497
+          },
+          {
+            "index": 29,
+            "time": 1796703995.057,
+            "processes": 61,
+            "rss_bytes": 9425944576,
+            "pss_bytes": 2510507008,
+            "cpu_percent": 1.4450867224623354
+          }
+        ],
+        "name": "trial-2-baseline",
+        "extension": null,
+        "timestamp": "2026-12-08T04:26:35.057Z"
+      },
+      "extension": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9728088337
+          },
+          "pss_bytes": {
+            "mean": 2638811443
+          },
+          "cpu_percent": {
+            "mean": 3.9007386078556356
+          },
+          "processes": {
+            "mean": 62.46666666666667
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796704020.992,
+            "processes": 67,
+            "rss_bytes": 10211680256,
+            "pss_bytes": 2902342656,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796704023.072,
+            "processes": 67,
+            "rss_bytes": 10207436800,
+            "pss_bytes": 2900196352,
+            "cpu_percent": 10.576923464882348
+          },
+          {
+            "index": 2,
+            "time": 1796704025.151,
+            "processes": 66,
+            "rss_bytes": 10078068736,
+            "pss_bytes": 2886857728,
+            "cpu_percent": -2.405002409415309
+          },
+          {
+            "index": 3,
+            "time": 1796704027.24,
+            "processes": 66,
+            "rss_bytes": 10077503488,
+            "pss_bytes": 2886259712,
+            "cpu_percent": 4.308281501925288
+          },
+          {
+            "index": 4,
+            "time": 1796704029.319,
+            "processes": 66,
+            "rss_bytes": 10077880320,
+            "pss_bytes": 2886669312,
+            "cpu_percent": 2.4050024094152236
+          },
+          {
+            "index": 5,
+            "time": 1796704031.398,
+            "processes": 66,
+            "rss_bytes": 10077896704,
+            "pss_bytes": 2886685696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796704033.477,
+            "processes": 66,
+            "rss_bytes": 10077896704,
+            "pss_bytes": 2886685696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796704035.556,
+            "processes": 66,
+            "rss_bytes": 10078015488,
+            "pss_bytes": 2886739968,
+            "cpu_percent": 0
+          },
+          {
+            "index": 8,
+            "time": 1796704037.633,
+            "processes": 63,
+            "rss_bytes": 9795760128,
+            "pss_bytes": 2571522048,
+            "cpu_percent": 70.29369611834566
+          },
+          {
+            "index": 9,
+            "time": 1796704039.711,
+            "processes": 61,
+            "rss_bytes": 9571639296,
+            "pss_bytes": 2549793792,
+            "cpu_percent": -2.887391627400674
+          },
+          {
+            "index": 10,
+            "time": 1796704041.788,
+            "processes": 61,
+            "rss_bytes": 9571639296,
+            "pss_bytes": 2549793792,
+            "cpu_percent": 0
+          },
+          {
+            "index": 11,
+            "time": 1796704043.863,
+            "processes": 61,
+            "rss_bytes": 9571639296,
+            "pss_bytes": 2549793792,
+            "cpu_percent": 0
+          },
+          {
+            "index": 12,
+            "time": 1796704045.938,
+            "processes": 61,
+            "rss_bytes": 9569136640,
+            "pss_bytes": 2545924096,
+            "cpu_percent": 3.3734938983803877
+          },
+          {
+            "index": 13,
+            "time": 1796704048.015,
+            "processes": 61,
+            "rss_bytes": 9569136640,
+            "pss_bytes": 2545924096,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796704050.09,
+            "processes": 61,
+            "rss_bytes": 9569136640,
+            "pss_bytes": 2545924096,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796704052.167,
+            "processes": 61,
+            "rss_bytes": 9569157120,
+            "pss_bytes": 2545944576,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796704054.242,
+            "processes": 61,
+            "rss_bytes": 9569157120,
+            "pss_bytes": 2545944576,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796704056.318,
+            "processes": 61,
+            "rss_bytes": 9569157120,
+            "pss_bytes": 2545943552,
+            "cpu_percent": 0
+          },
+          {
+            "index": 18,
+            "time": 1796704058.393,
+            "processes": 61,
+            "rss_bytes": 9569157120,
+            "pss_bytes": 2545944576,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796704060.468,
+            "processes": 61,
+            "rss_bytes": 9569157120,
+            "pss_bytes": 2545944576,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796704062.544,
+            "processes": 61,
+            "rss_bytes": 9569157120,
+            "pss_bytes": 2545944576,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796704064.62,
+            "processes": 61,
+            "rss_bytes": 9569157120,
+            "pss_bytes": 2545944576,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796704066.695,
+            "processes": 61,
+            "rss_bytes": 9562210304,
+            "pss_bytes": 2538512384,
+            "cpu_percent": 0.9638553995372291
+          },
+          {
+            "index": 23,
+            "time": 1796704068.771,
+            "processes": 61,
+            "rss_bytes": 9561866240,
+            "pss_bytes": 2537977856,
+            "cpu_percent": 0.48169557415408326
+          },
+          {
+            "index": 24,
+            "time": 1796704070.847,
+            "processes": 61,
+            "rss_bytes": 9605160960,
+            "pss_bytes": 2547681280,
+            "cpu_percent": 22.63969198524243
+          },
+          {
+            "index": 25,
+            "time": 1796704072.923,
+            "processes": 61,
+            "rss_bytes": 9605160960,
+            "pss_bytes": 2547681280,
+            "cpu_percent": 0
+          },
+          {
+            "index": 26,
+            "time": 1796704074.999,
+            "processes": 61,
+            "rss_bytes": 9604964352,
+            "pss_bytes": 2547484672,
+            "cpu_percent": 0.9633911483081665
+          },
+          {
+            "index": 27,
+            "time": 1796704077.076,
+            "processes": 61,
+            "rss_bytes": 9605062656,
+            "pss_bytes": 2547582976,
+            "cpu_percent": 1.4443910161303586
+          },
+          {
+            "index": 28,
+            "time": 1796704079.152,
+            "processes": 61,
+            "rss_bytes": 9604829184,
+            "pss_bytes": 2547349504,
+            "cpu_percent": 0.963391148308252
+          },
+          {
+            "index": 29,
+            "time": 1796704081.228,
+            "processes": 61,
+            "rss_bytes": 9604829184,
+            "pss_bytes": 2547349504,
+            "cpu_percent": 0
+          }
+        ],
+        "name": "trial-2-extension-idle",
+        "extension": "/home/kuuki/Project/lossless-tab-optimization-thesis/dist",
+        "timestamp": "2026-12-08T04:28:01.228Z"
+      },
+      "ratio": 1.0160836933896809
+    },
+    {
+      "trial": 3,
+      "baseline": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9389650739
+          },
+          "pss_bytes": {
+            "mean": 2596951995
+          },
+          "cpu_percent": {
+            "mean": 3.465415025832462
+          },
+          "processes": {
+            "mean": 62.266666666666666
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796704184.689,
+            "processes": 66,
+            "rss_bytes": 9764020224,
+            "pss_bytes": 2855203840,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796704186.74,
+            "processes": 66,
+            "rss_bytes": 9760133120,
+            "pss_bytes": 2853271552,
+            "cpu_percent": 9.751340247123046
+          },
+          {
+            "index": 2,
+            "time": 1796704188.791,
+            "processes": 66,
+            "rss_bytes": 9760133120,
+            "pss_bytes": 2853271552,
+            "cpu_percent": 0
+          },
+          {
+            "index": 3,
+            "time": 1796704190.879,
+            "processes": 65,
+            "rss_bytes": 9631887360,
+            "pss_bytes": 2839753728,
+            "cpu_percent": 1.4367815685087126
+          },
+          {
+            "index": 4,
+            "time": 1796704192.946,
+            "processes": 65,
+            "rss_bytes": 9632038912,
+            "pss_bytes": 2839938048,
+            "cpu_percent": 3.3865503094885305
+          },
+          {
+            "index": 5,
+            "time": 1796704194.998,
+            "processes": 65,
+            "rss_bytes": 9632088064,
+            "pss_bytes": 2839987200,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796704197.078,
+            "processes": 65,
+            "rss_bytes": 9632088064,
+            "pss_bytes": 2839987200,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796704199.156,
+            "processes": 65,
+            "rss_bytes": 9632219136,
+            "pss_bytes": 2840052736,
+            "cpu_percent": 0
+          },
+          {
+            "index": 8,
+            "time": 1796704201.207,
+            "processes": 62,
+            "rss_bytes": 9377705984,
+            "pss_bytes": 2524081152,
+            "cpu_percent": 54.60750538388881
+          },
+          {
+            "index": 9,
+            "time": 1796704203.257,
+            "processes": 62,
+            "rss_bytes": 9377705984,
+            "pss_bytes": 2524081152,
+            "cpu_percent": 0
+          },
+          {
+            "index": 10,
+            "time": 1796704205.333,
+            "processes": 62,
+            "rss_bytes": 9377705984,
+            "pss_bytes": 2524081152,
+            "cpu_percent": 0
+          },
+          {
+            "index": 11,
+            "time": 1796704207.41,
+            "processes": 61,
+            "rss_bytes": 9263394816,
+            "pss_bytes": 2509534208,
+            "cpu_percent": -1.925854467105285
+          },
+          {
+            "index": 12,
+            "time": 1796704209.486,
+            "processes": 61,
+            "rss_bytes": 9257865216,
+            "pss_bytes": 2502491136,
+            "cpu_percent": 5.780346889849085
+          },
+          {
+            "index": 13,
+            "time": 1796704211.562,
+            "processes": 61,
+            "rss_bytes": 9257865216,
+            "pss_bytes": 2502491136,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796704213.639,
+            "processes": 61,
+            "rss_bytes": 9257865216,
+            "pss_bytes": 2502491136,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796704215.715,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796704217.791,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796704219.868,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0.4814636167763854
+          },
+          {
+            "index": 18,
+            "time": 1796704221.944,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796704224.024,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502426624,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796704226.099,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796704228.176,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796704230.252,
+            "processes": 61,
+            "rss_bytes": 9251196928,
+            "pss_bytes": 2495428608,
+            "cpu_percent": 1.4450867224622497
+          },
+          {
+            "index": 23,
+            "time": 1796704232.329,
+            "processes": 61,
+            "rss_bytes": 9251274752,
+            "pss_bytes": 2495379456,
+            "cpu_percent": 1.4443910161303586
+          },
+          {
+            "index": 24,
+            "time": 1796704234.404,
+            "processes": 61,
+            "rss_bytes": 9288441856,
+            "pss_bytes": 2506856448,
+            "cpu_percent": 16.867469491901936
+          },
+          {
+            "index": 25,
+            "time": 1796704236.481,
+            "processes": 61,
+            "rss_bytes": 9296089088,
+            "pss_bytes": 2508870656,
+            "cpu_percent": 4.814636720434614
+          },
+          {
+            "index": 26,
+            "time": 1796704238.558,
+            "processes": 61,
+            "rss_bytes": 9295851520,
+            "pss_bytes": 2508633088,
+            "cpu_percent": 0.9629272335525997
+          },
+          {
+            "index": 27,
+            "time": 1796704240.635,
+            "processes": 61,
+            "rss_bytes": 9295908864,
+            "pss_bytes": 2508690432,
+            "cpu_percent": 0.48146367204345286
+          },
+          {
+            "index": 28,
+            "time": 1796704242.712,
+            "processes": 61,
+            "rss_bytes": 9295671296,
+            "pss_bytes": 2508452864,
+            "cpu_percent": 0.9629273440869057
+          },
+          {
+            "index": 29,
+            "time": 1796704244.789,
+            "processes": 61,
+            "rss_bytes": 9295745024,
+            "pss_bytes": 2508526592,
+            "cpu_percent": 0
+          }
+        ],
+        "name": "trial-3-baseline",
+        "extension": null,
+        "timestamp": "2026-12-08T04:30:44.789Z"
+      },
+      "extension": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9863312998
+          },
+          "pss_bytes": {
+            "mean": 2746341649
+          },
+          "cpu_percent": {
+            "mean": 3.1263843851868147
+          },
+          "processes": {
+            "mean": 62.56666666666667
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796704270.763,
+            "processes": 67,
+            "rss_bytes": 10355322880,
+            "pss_bytes": 3026792448,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796704272.845,
+            "processes": 67,
+            "rss_bytes": 10351575040,
+            "pss_bytes": 3025040384,
+            "cpu_percent": 9.125840462701582
+          },
+          {
+            "index": 2,
+            "time": 1796704274.927,
+            "processes": 67,
+            "rss_bytes": 10351575040,
+            "pss_bytes": 3025040384,
+            "cpu_percent": 0
+          },
+          {
+            "index": 3,
+            "time": 1796704277.016,
+            "processes": 66,
+            "rss_bytes": 10219606016,
+            "pss_bytes": 3009036288,
+            "cpu_percent": 0.4786979446583465
+          },
+          {
+            "index": 4,
+            "time": 1796704279.098,
+            "processes": 66,
+            "rss_bytes": 10219364352,
+            "pss_bytes": 3008897024,
+            "cpu_percent": 4.322766534963871
+          },
+          {
+            "index": 5,
+            "time": 1796704281.177,
+            "processes": 66,
+            "rss_bytes": 10219364352,
+            "pss_bytes": 3008897024,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796704283.258,
+            "processes": 66,
+            "rss_bytes": 10219339776,
+            "pss_bytes": 3008872448,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796704285.34,
+            "processes": 66,
+            "rss_bytes": 10219466752,
+            "pss_bytes": 3008970752,
+            "cpu_percent": 0.480307392773754
+          },
+          {
+            "index": 8,
+            "time": 1796704287.391,
+            "processes": 63,
+            "rss_bytes": 9925570560,
+            "pss_bytes": 2674442240,
+            "cpu_percent": 54.119938371532584
+          },
+          {
+            "index": 9,
+            "time": 1796704289.472,
+            "processes": 62,
+            "rss_bytes": 9813999616,
+            "pss_bytes": 2664613888,
+            "cpu_percent": -1.441614711424104
+          },
+          {
+            "index": 10,
+            "time": 1796704291.55,
+            "processes": 62,
+            "rss_bytes": 9813999616,
+            "pss_bytes": 2664613888,
+            "cpu_percent": 0
+          },
+          {
+            "index": 11,
+            "time": 1796704293.629,
+            "processes": 61,
+            "rss_bytes": 9698508800,
+            "pss_bytes": 2650722304,
+            "cpu_percent": -2.8860028912983537
+          },
+          {
+            "index": 12,
+            "time": 1796704295.706,
+            "processes": 61,
+            "rss_bytes": 9697038336,
+            "pss_bytes": 2648595456,
+            "cpu_percent": 1.925854467105285
+          },
+          {
+            "index": 13,
+            "time": 1796704297.784,
+            "processes": 61,
+            "rss_bytes": 9697038336,
+            "pss_bytes": 2648595456,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796704299.862,
+            "processes": 61,
+            "rss_bytes": 9697038336,
+            "pss_bytes": 2648595456,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796704301.94,
+            "processes": 61,
+            "rss_bytes": 9697021952,
+            "pss_bytes": 2648579072,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796704304.018,
+            "processes": 61,
+            "rss_bytes": 9697021952,
+            "pss_bytes": 2648579072,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796704306.097,
+            "processes": 61,
+            "rss_bytes": 9697021952,
+            "pss_bytes": 2648576000,
+            "cpu_percent": 0
+          },
+          {
+            "index": 18,
+            "time": 1796704308.174,
+            "processes": 61,
+            "rss_bytes": 9697021952,
+            "pss_bytes": 2648579072,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796704310.253,
+            "processes": 61,
+            "rss_bytes": 9697021952,
+            "pss_bytes": 2648579072,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796704312.331,
+            "processes": 61,
+            "rss_bytes": 9697021952,
+            "pss_bytes": 2648579072,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796704314.409,
+            "processes": 61,
+            "rss_bytes": 9697021952,
+            "pss_bytes": 2648579072,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796704316.486,
+            "processes": 61,
+            "rss_bytes": 9690480640,
+            "pss_bytes": 2641581056,
+            "cpu_percent": 2.407318083881499
+          },
+          {
+            "index": 23,
+            "time": 1796704318.565,
+            "processes": 61,
+            "rss_bytes": 9690521600,
+            "pss_bytes": 2641496064,
+            "cpu_percent": 0.9620009637661748
+          },
+          {
+            "index": 24,
+            "time": 1796704320.643,
+            "processes": 61,
+            "rss_bytes": 9689960448,
+            "pss_bytes": 2640898048,
+            "cpu_percent": 11.068335841623899
+          },
+          {
+            "index": 25,
+            "time": 1796704322.722,
+            "processes": 61,
+            "rss_bytes": 9690284032,
+            "pss_bytes": 2641092608,
+            "cpu_percent": 7.696007710128885
+          },
+          {
+            "index": 26,
+            "time": 1796704324.8,
+            "processes": 61,
+            "rss_bytes": 9690050560,
+            "pss_bytes": 2640859136,
+            "cpu_percent": 1.924927751600478
+          },
+          {
+            "index": 27,
+            "time": 1796704326.879,
+            "processes": 61,
+            "rss_bytes": 9690152960,
+            "pss_bytes": 2640961536,
+            "cpu_percent": 0
+          },
+          {
+            "index": 28,
+            "time": 1796704328.956,
+            "processes": 61,
+            "rss_bytes": 9690079232,
+            "pss_bytes": 2640883712,
+            "cpu_percent": 0
+          },
+          {
+            "index": 29,
+            "time": 1796704331.036,
+            "processes": 61,
+            "rss_bytes": 9689899008,
+            "pss_bytes": 2640701440,
+            "cpu_percent": 0.4807692484037314
+          }
+        ],
+        "name": "trial-3-extension-idle",
+        "extension": "/home/kuuki/Project/lossless-tab-optimization-thesis/dist",
+        "timestamp": "2026-12-08T04:32:11.036Z"
+      },
+      "ratio": 1.0575249963371003
+    }
+  ],
+  "freeze": [
+    {
+      "trial": 1,
+      "baseline": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9410912529
+          },
+          "pss_bytes": {
+            "mean": 2602800332
+          },
+          "cpu_percent": {
+            "mean": 3.9785958105183643
+          },
+          "processes": {
+            "mean": 62.166666666666664
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796703683.989,
+            "processes": 66,
+            "rss_bytes": 9816535040,
+            "pss_bytes": 2865152000,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796703686.066,
+            "processes": 66,
+            "rss_bytes": 9812668416,
+            "pss_bytes": 2863318016,
+            "cpu_percent": 12.036591801086578
+          },
+          {
+            "index": 2,
+            "time": 1796703688.14,
+            "processes": 65,
+            "rss_bytes": 9683554304,
+            "pss_bytes": 2849956864,
+            "cpu_percent": -0.4821600492103173
+          },
+          {
+            "index": 3,
+            "time": 1796703690.214,
+            "processes": 65,
+            "rss_bytes": 9682665472,
+            "pss_bytes": 2848905216,
+            "cpu_percent": 6.75024146492479
+          },
+          {
+            "index": 4,
+            "time": 1796703692.287,
+            "processes": 65,
+            "rss_bytes": 9682599936,
+            "pss_bytes": 2848872448,
+            "cpu_percent": 0
+          },
+          {
+            "index": 5,
+            "time": 1796703694.361,
+            "processes": 65,
+            "rss_bytes": 9682620416,
+            "pss_bytes": 2848893952,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796703696.435,
+            "processes": 65,
+            "rss_bytes": 9682595840,
+            "pss_bytes": 2848869376,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796703698.511,
+            "processes": 65,
+            "rss_bytes": 9682677760,
+            "pss_bytes": 2848951296,
+            "cpu_percent": 0.48169557415408326
+          },
+          {
+            "index": 8,
+            "time": 1796703700.58,
+            "processes": 62,
+            "rss_bytes": 9407725568,
+            "pss_bytes": 2526749696,
+            "cpu_percent": 71.04881565657587
+          },
+          {
+            "index": 9,
+            "time": 1796703702.627,
+            "processes": 61,
+            "rss_bytes": 9294639104,
+            "pss_bytes": 2514610176,
+            "cpu_percent": -2.4425987226961885
+          },
+          {
+            "index": 10,
+            "time": 1796703704.698,
+            "processes": 61,
+            "rss_bytes": 9294639104,
+            "pss_bytes": 2514610176,
+            "cpu_percent": 0.4828585549162191
+          },
+          {
+            "index": 11,
+            "time": 1796703706.771,
+            "processes": 61,
+            "rss_bytes": 9294639104,
+            "pss_bytes": 2514610176,
+            "cpu_percent": 0
+          },
+          {
+            "index": 12,
+            "time": 1796703708.842,
+            "processes": 61,
+            "rss_bytes": 9296539648,
+            "pss_bytes": 2512499712,
+            "cpu_percent": 3.3800094952986437
+          },
+          {
+            "index": 13,
+            "time": 1796703710.914,
+            "processes": 61,
+            "rss_bytes": 9296539648,
+            "pss_bytes": 2512499712,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796703712.987,
+            "processes": 61,
+            "rss_bytes": 9296539648,
+            "pss_bytes": 2512499712,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796703715.059,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796703717.132,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796703719.204,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0.48262547640564096
+          },
+          {
+            "index": 18,
+            "time": 1796703721.274,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796703723.347,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796703725.419,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796703727.491,
+            "processes": 61,
+            "rss_bytes": 9296478208,
+            "pss_bytes": 2512438272,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796703729.562,
+            "processes": 61,
+            "rss_bytes": 9292541952,
+            "pss_bytes": 2508042240,
+            "cpu_percent": 0.9657169986568166
+          },
+          {
+            "index": 23,
+            "time": 1796703731.634,
+            "processes": 61,
+            "rss_bytes": 9292898304,
+            "pss_bytes": 2508211200,
+            "cpu_percent": 2.413127382028205
+          },
+          {
+            "index": 24,
+            "time": 1796703733.707,
+            "processes": 61,
+            "rss_bytes": 9293029376,
+            "pss_bytes": 2508292096,
+            "cpu_percent": 14.954173026795834
+          },
+          {
+            "index": 25,
+            "time": 1796703735.78,
+            "processes": 61,
+            "rss_bytes": 9293299712,
+            "pss_bytes": 2508303360,
+            "cpu_percent": 0.964785356567451
+          },
+          {
+            "index": 26,
+            "time": 1796703737.852,
+            "processes": 61,
+            "rss_bytes": 9293099008,
+            "pss_bytes": 2508102656,
+            "cpu_percent": 0.48262547640564096
+          },
+          {
+            "index": 27,
+            "time": 1796703739.924,
+            "processes": 61,
+            "rss_bytes": 9293156352,
+            "pss_bytes": 2508160000,
+            "cpu_percent": 1.4478764292170088
+          },
+          {
+            "index": 28,
+            "time": 1796703741.996,
+            "processes": 61,
+            "rss_bytes": 9293373440,
+            "pss_bytes": 2508377088,
+            "cpu_percent": 1.9305019056225639
+          },
+          {
+            "index": 29,
+            "time": 1796703744.069,
+            "processes": 61,
+            "rss_bytes": 9293451264,
+            "pss_bytes": 2508454912,
+            "cpu_percent": 0.4823926782837255
+          }
+        ],
+        "name": "trial-1-baseline",
+        "extension": null,
+        "timestamp": "2026-12-08T04:22:24.069Z"
+      },
+      "extension": {
+        "name": "trial-1-extension-frozen",
+        "timestamp": "2026-12-08T04:25:09.066Z",
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "trial": true
+        },
+        "stats": {
+          "pss_bytes": {
+            "mean": 526753792
+          },
+          "rss_bytes": {
+            "mean": 1321058304
+          },
+          "cpu_percent": {
+            "mean": 0
+          }
+        },
+        "freeze": {
+          "before_pss": 2875357184,
+          "after_pss": 526753792,
+          "saved_bytes": 2348603392,
+          "saved_pct": 81.68,
+          "freeze_p95_ms": 166.5,
+          "restore_p95_ms": 243.5,
+          "processes_before": 67,
+          "processes_after": 12
+        },
+        "samples": []
+      },
+      "saved_vs_plain_pct": 79.76
+    },
+    {
+      "trial": 2,
+      "baseline": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9509606877
+          },
+          "pss_bytes": {
+            "mean": 2597041425
+          },
+          "cpu_percent": {
+            "mean": 3.484705831505672
+          },
+          "processes": {
+            "mean": 62.266666666666666
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796703935,
+            "processes": 66,
+            "rss_bytes": 9890693120,
+            "pss_bytes": 2853455872,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796703937.051,
+            "processes": 66,
+            "rss_bytes": 9886720000,
+            "pss_bytes": 2851372032,
+            "cpu_percent": 10.238907259479097
+          },
+          {
+            "index": 2,
+            "time": 1796703939.102,
+            "processes": 66,
+            "rss_bytes": 9886720000,
+            "pss_bytes": 2851372032,
+            "cpu_percent": 0.48756706903339
+          },
+          {
+            "index": 3,
+            "time": 1796703941.187,
+            "processes": 65,
+            "rss_bytes": 9755959296,
+            "pss_bytes": 2837818368,
+            "cpu_percent": 0.9592325963589042
+          },
+          {
+            "index": 4,
+            "time": 1796703943.265,
+            "processes": 65,
+            "rss_bytes": 9755811840,
+            "pss_bytes": 2837701632,
+            "cpu_percent": 4.331087441100968
+          },
+          {
+            "index": 5,
+            "time": 1796703945.342,
+            "processes": 65,
+            "rss_bytes": 9755852800,
+            "pss_bytes": 2837742592,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796703947.419,
+            "processes": 65,
+            "rss_bytes": 9755852800,
+            "pss_bytes": 2837742592,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796703949.496,
+            "processes": 65,
+            "rss_bytes": 9755934720,
+            "pss_bytes": 2837758976,
+            "cpu_percent": 0.48146361677629984
+          },
+          {
+            "index": 8,
+            "time": 1796703951.545,
+            "processes": 62,
+            "rss_bytes": 9487065088,
+            "pss_bytes": 2519526400,
+            "cpu_percent": 55.63689537357425
+          },
+          {
+            "index": 9,
+            "time": 1796703953.594,
+            "processes": 62,
+            "rss_bytes": 9487065088,
+            "pss_bytes": 2519526400,
+            "cpu_percent": 0
+          },
+          {
+            "index": 10,
+            "time": 1796703955.67,
+            "processes": 62,
+            "rss_bytes": 9487065088,
+            "pss_bytes": 2519526400,
+            "cpu_percent": 0
+          },
+          {
+            "index": 11,
+            "time": 1796703957.745,
+            "processes": 61,
+            "rss_bytes": 9372233728,
+            "pss_bytes": 2507357184,
+            "cpu_percent": -2.4096387757119
+          },
+          {
+            "index": 12,
+            "time": 1796703959.82,
+            "processes": 61,
+            "rss_bytes": 9373081600,
+            "pss_bytes": 2504289280,
+            "cpu_percent": 1.9277107990744582
+          },
+          {
+            "index": 13,
+            "time": 1796703961.897,
+            "processes": 61,
+            "rss_bytes": 9373081600,
+            "pss_bytes": 2504289280,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796703963.971,
+            "processes": 61,
+            "rss_bytes": 9373081600,
+            "pss_bytes": 2504289280,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796703966.047,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796703968.108,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796703970.157,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0.48804294187353436
+          },
+          {
+            "index": 18,
+            "time": 1796703972.23,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796703974.305,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796703976.379,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796703978.455,
+            "processes": 61,
+            "rss_bytes": 9373020160,
+            "pss_bytes": 2504227840,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796703980.53,
+            "processes": 61,
+            "rss_bytes": 9367216128,
+            "pss_bytes": 2498027520,
+            "cpu_percent": 0.9638553995372291
+          },
+          {
+            "index": 23,
+            "time": 1796703982.604,
+            "processes": 61,
+            "rss_bytes": 9368600576,
+            "pss_bytes": 2498297856,
+            "cpu_percent": 2.4108002460515863
+          },
+          {
+            "index": 24,
+            "time": 1796703984.679,
+            "processes": 61,
+            "rss_bytes": 9414701056,
+            "pss_bytes": 2508412928,
+            "cpu_percent": 16.867471429983134
+          },
+          {
+            "index": 25,
+            "time": 1796703986.754,
+            "processes": 61,
+            "rss_bytes": 9426354176,
+            "pss_bytes": 2510916608,
+            "cpu_percent": 4.819276997686231
+          },
+          {
+            "index": 26,
+            "time": 1796703988.829,
+            "processes": 61,
+            "rss_bytes": 9426051072,
+            "pss_bytes": 2510613504,
+            "cpu_percent": 0.48192769976861455
+          },
+          {
+            "index": 27,
+            "time": 1796703990.905,
+            "processes": 61,
+            "rss_bytes": 9426108416,
+            "pss_bytes": 2510670848,
+            "cpu_percent": 0.48169557415408326
+          },
+          {
+            "index": 28,
+            "time": 1796703992.981,
+            "processes": 61,
+            "rss_bytes": 9425870848,
+            "pss_bytes": 2510433280,
+            "cpu_percent": 1.4450867224622497
+          },
+          {
+            "index": 29,
+            "time": 1796703995.057,
+            "processes": 61,
+            "rss_bytes": 9425944576,
+            "pss_bytes": 2510507008,
+            "cpu_percent": 1.4450867224623354
+          }
+        ],
+        "name": "trial-2-baseline",
+        "extension": null,
+        "timestamp": "2026-12-08T04:26:35.057Z"
+      },
+      "extension": {
+        "name": "trial-2-extension-frozen",
+        "timestamp": "2026-12-08T04:29:18.760Z",
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "trial": true
+        },
+        "stats": {
+          "pss_bytes": {
+            "mean": 525923328
+          },
+          "rss_bytes": {
+            "mean": 1302368256
+          },
+          "cpu_percent": {
+            "mean": 0
+          }
+        },
+        "freeze": {
+          "before_pss": 2991906816,
+          "after_pss": 525923328,
+          "saved_bytes": 2465983488,
+          "saved_pct": 82.42,
+          "freeze_p95_ms": 161.80000000074506,
+          "restore_p95_ms": 241.39999999850988,
+          "processes_before": 67,
+          "processes_after": 12
+        },
+        "samples": []
+      },
+      "saved_vs_plain_pct": 79.75
+    },
+    {
+      "trial": 3,
+      "baseline": {
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "warmup_seconds": 15,
+          "sample_interval_seconds": 2,
+          "sample_count": 30
+        },
+        "stats": {
+          "rss_bytes": {
+            "mean": 9389650739
+          },
+          "pss_bytes": {
+            "mean": 2596951995
+          },
+          "cpu_percent": {
+            "mean": 3.465415025832462
+          },
+          "processes": {
+            "mean": 62.266666666666666
+          }
+        },
+        "samples": [
+          {
+            "index": 0,
+            "time": 1796704184.689,
+            "processes": 66,
+            "rss_bytes": 9764020224,
+            "pss_bytes": 2855203840,
+            "cpu_percent": null
+          },
+          {
+            "index": 1,
+            "time": 1796704186.74,
+            "processes": 66,
+            "rss_bytes": 9760133120,
+            "pss_bytes": 2853271552,
+            "cpu_percent": 9.751340247123046
+          },
+          {
+            "index": 2,
+            "time": 1796704188.791,
+            "processes": 66,
+            "rss_bytes": 9760133120,
+            "pss_bytes": 2853271552,
+            "cpu_percent": 0
+          },
+          {
+            "index": 3,
+            "time": 1796704190.879,
+            "processes": 65,
+            "rss_bytes": 9631887360,
+            "pss_bytes": 2839753728,
+            "cpu_percent": 1.4367815685087126
+          },
+          {
+            "index": 4,
+            "time": 1796704192.946,
+            "processes": 65,
+            "rss_bytes": 9632038912,
+            "pss_bytes": 2839938048,
+            "cpu_percent": 3.3865503094885305
+          },
+          {
+            "index": 5,
+            "time": 1796704194.998,
+            "processes": 65,
+            "rss_bytes": 9632088064,
+            "pss_bytes": 2839987200,
+            "cpu_percent": 0
+          },
+          {
+            "index": 6,
+            "time": 1796704197.078,
+            "processes": 65,
+            "rss_bytes": 9632088064,
+            "pss_bytes": 2839987200,
+            "cpu_percent": 0
+          },
+          {
+            "index": 7,
+            "time": 1796704199.156,
+            "processes": 65,
+            "rss_bytes": 9632219136,
+            "pss_bytes": 2840052736,
+            "cpu_percent": 0
+          },
+          {
+            "index": 8,
+            "time": 1796704201.207,
+            "processes": 62,
+            "rss_bytes": 9377705984,
+            "pss_bytes": 2524081152,
+            "cpu_percent": 54.60750538388881
+          },
+          {
+            "index": 9,
+            "time": 1796704203.257,
+            "processes": 62,
+            "rss_bytes": 9377705984,
+            "pss_bytes": 2524081152,
+            "cpu_percent": 0
+          },
+          {
+            "index": 10,
+            "time": 1796704205.333,
+            "processes": 62,
+            "rss_bytes": 9377705984,
+            "pss_bytes": 2524081152,
+            "cpu_percent": 0
+          },
+          {
+            "index": 11,
+            "time": 1796704207.41,
+            "processes": 61,
+            "rss_bytes": 9263394816,
+            "pss_bytes": 2509534208,
+            "cpu_percent": -1.925854467105285
+          },
+          {
+            "index": 12,
+            "time": 1796704209.486,
+            "processes": 61,
+            "rss_bytes": 9257865216,
+            "pss_bytes": 2502491136,
+            "cpu_percent": 5.780346889849085
+          },
+          {
+            "index": 13,
+            "time": 1796704211.562,
+            "processes": 61,
+            "rss_bytes": 9257865216,
+            "pss_bytes": 2502491136,
+            "cpu_percent": 0
+          },
+          {
+            "index": 14,
+            "time": 1796704213.639,
+            "processes": 61,
+            "rss_bytes": 9257865216,
+            "pss_bytes": 2502491136,
+            "cpu_percent": 0
+          },
+          {
+            "index": 15,
+            "time": 1796704215.715,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 16,
+            "time": 1796704217.791,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 17,
+            "time": 1796704219.868,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0.4814636167763854
+          },
+          {
+            "index": 18,
+            "time": 1796704221.944,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 19,
+            "time": 1796704224.024,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502426624,
+            "cpu_percent": 0
+          },
+          {
+            "index": 20,
+            "time": 1796704226.099,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 21,
+            "time": 1796704228.176,
+            "processes": 61,
+            "rss_bytes": 9257803776,
+            "pss_bytes": 2502429696,
+            "cpu_percent": 0
+          },
+          {
+            "index": 22,
+            "time": 1796704230.252,
+            "processes": 61,
+            "rss_bytes": 9251196928,
+            "pss_bytes": 2495428608,
+            "cpu_percent": 1.4450867224622497
+          },
+          {
+            "index": 23,
+            "time": 1796704232.329,
+            "processes": 61,
+            "rss_bytes": 9251274752,
+            "pss_bytes": 2495379456,
+            "cpu_percent": 1.4443910161303586
+          },
+          {
+            "index": 24,
+            "time": 1796704234.404,
+            "processes": 61,
+            "rss_bytes": 9288441856,
+            "pss_bytes": 2506856448,
+            "cpu_percent": 16.867469491901936
+          },
+          {
+            "index": 25,
+            "time": 1796704236.481,
+            "processes": 61,
+            "rss_bytes": 9296089088,
+            "pss_bytes": 2508870656,
+            "cpu_percent": 4.814636720434614
+          },
+          {
+            "index": 26,
+            "time": 1796704238.558,
+            "processes": 61,
+            "rss_bytes": 9295851520,
+            "pss_bytes": 2508633088,
+            "cpu_percent": 0.9629272335525997
+          },
+          {
+            "index": 27,
+            "time": 1796704240.635,
+            "processes": 61,
+            "rss_bytes": 9295908864,
+            "pss_bytes": 2508690432,
+            "cpu_percent": 0.48146367204345286
+          },
+          {
+            "index": 28,
+            "time": 1796704242.712,
+            "processes": 61,
+            "rss_bytes": 9295671296,
+            "pss_bytes": 2508452864,
+            "cpu_percent": 0.9629273440869057
+          },
+          {
+            "index": 29,
+            "time": 1796704244.789,
+            "processes": 61,
+            "rss_bytes": 9295745024,
+            "pss_bytes": 2508526592,
+            "cpu_percent": 0
+          }
+        ],
+        "name": "trial-3-baseline",
+        "extension": null,
+        "timestamp": "2026-12-08T04:30:44.789Z"
+      },
+      "extension": {
+        "name": "trial-3-extension-frozen",
+        "timestamp": "2026-12-08T04:33:30.337Z",
+        "config": {
+          "memory_source": "proc",
+          "memory_metric": "PSS",
+          "tabs": 50,
+          "trial": true
+        },
+        "stats": {
+          "pss_bytes": {
+            "mean": 522817536
+          },
+          "rss_bytes": {
+            "mean": 1308102656
+          },
+          "cpu_percent": {
+            "mean": 0
+          }
+        },
+        "freeze": {
+          "before_pss": 2980552448,
+          "after_pss": 522817536,
+          "saved_bytes": 2457734912,
+          "saved_pct": 82.46,
+          "freeze_p95_ms": 162.39999999850988,
+          "restore_p95_ms": 243.59999999962747,
+          "processes_before": 67,
+          "processes_after": 12
+        },
+        "samples": []
+      },
+      "saved_vs_plain_pct": 79.87
+    }
+  ],
+  "idle_ratio": 1.029773714000862,
+  "freeze_saving_pct": 79.79333333333334
+}

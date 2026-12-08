@@ -1,0 +1,32 @@
+{
+  "name": "trial-2-extension-frozen",
+  "timestamp": "2026-12-08T04:29:18.760Z",
+  "config": {
+    "memory_source": "proc",
+    "memory_metric": "PSS",
+    "tabs": 50,
+    "trial": true
+  },
+  "stats": {
+    "pss_bytes": {
+      "mean": 525923328
+    },
+    "rss_bytes": {
+      "mean": 1302368256
+    },
+    "cpu_percent": {
+      "mean": 0
+    }
+  },
+  "freeze": {
+    "before_pss": 2991906816,
+    "after_pss": 525923328,
+    "saved_bytes": 2465983488,
+    "saved_pct": 82.42,
+    "freeze_p95_ms": 161.80000000074506,
+    "restore_p95_ms": 241.39999999850988,
+    "processes_before": 67,
+    "processes_after": 12
+  },
+  "samples": []
+}
