@@ -6,7 +6,7 @@
 > - **Problem:** An idle browser tab can hold tens of megabytes of memory even when nobody is using it.
 > - **Goal:** Give that memory back **without** losing the page, typed form values, or scroll position.
 > - **Method:** Save a small blueprint of the page (freeze), compress it, let the browser close the tab's process, and rebuild the visible state only when the tab is opened again.
-> - **Headline result:** On Linux, 50 heavy tabs went from 2797.4 MiB to 570.3 MiB after freezing — **79.61 %** of whole-browser memory reclaimed (run `20261207-linux-thesis-1`, 2026-12-07).
+> - **Headline result:** On Linux, 50 heavy tabs went from 2779.9 MiB to 553.9 MiB after freezing — **80.07 %** of whole-browser memory reclaimed (run `20261208-linux-baseline-1`, 2026-12-08).
 > - **Biggest limit:** The saved blueprint does not include the page's JavaScript heap, media position, or cross-origin frames.
 
 ## Key terms (read these before the chapters)
@@ -646,7 +646,7 @@ $$
 \max \text{saved}_{\text{tree}} \;=\; \frac{n \bar{M}}{B_{\text{fixed}} + n \bar{M}} \times 100
 $$
 
-For light pages ($\bar{M}$ small) the denominator is dominated by $B_{\text{fixed}}$, so the tree percentage cannot approach 80%. This boundary is recorded honestly in the verification record for light fixtures (47.01%) and is why heavy fixtures (realistic multi-megabyte JS heaps per tab) are required to test the 80% claim fairly.
+For light pages ($\bar{M}$ small) the denominator is dominated by $B_{\text{fixed}}$, so the tree percentage cannot approach 80%. This boundary is recorded honestly for light fixtures (47.01 %, pre-reset run `20261125-072419`; that record was removed in the 2026-12-08 results reset and is recoverable from git history) and is why heavy fixtures (realistic multi-megabyte JS heaps per tab) are required to test the 80% claim fairly.
 
 ### 3.7.3 Aggregate saving across 50 tabs (claim: 80%)
 
@@ -654,7 +654,7 @@ $$
 \text{saved}_{\text{agg}}(\%) \;=\; \frac{\sum_{i} M_i^{\text{pre}} - \sum_{i} M_i^{\text{post}}}{\sum_{i} M_i^{\text{pre}}} \times 100
 $$
 
-**Steady-state condition.** Immediately after the last freeze, the extension’s service worker and offscreen document may hold transient memory ($\approx +50\,\text{MiB}$ for tens of seconds). The harness therefore waits until sampling is stable (5 samples within 1%, minimum wait 40 s) before recording the pass/fail number; the transient figure is stored separately.
+**Steady-state condition.** Immediately after the last freeze, the extension’s service worker and offscreen document may hold transient memory ($\approx +68\,\text{MiB}$ for tens of seconds in run `20261208-linux-baseline-1`). The harness therefore waits until sampling is stable (5 samples within 1%, minimum wait 40 s) before recording the pass/fail number; the transient figure is stored separately.
 
 ### 3.7.4 Idle overhead ratio
 
@@ -720,7 +720,7 @@ Any varying field outside the exclusion set fails the test.
 | $C$ | Compressed byte length; chunk count is $\lceil C/65536\rceil$. |
 | $N$ | Number of DOM nodes to rebuild; batch count is $\lceil N/100\rceil$. |
 
-**Worked example (aggregate saving, run `20261207-linux-thesis-1`).** Before freezing, $M_{\text{tree}}^{\text{pre}} = 2933257216$ bytes = $2797.4\,\text{MiB}$. After steady state, $M_{\text{tree}}^{\text{post}} = 597991424$ bytes = $570.3\,\text{MiB}$. Using the saved-aggregate formula above: $(2933257216 - 597991424)/2933257216 \times 100 = 79.61\%$. That is the recorded T06 value.
+**Worked example (aggregate saving, run `20261208-linux-baseline-1`).** Before freezing, $M_{\text{tree}}^{\text{pre}} = 2914935040$ bytes = $2779.9\,\text{MiB}$. After steady state, $M_{\text{tree}}^{\text{post}} = 580834304$ bytes = $553.9\,\text{MiB}$. Using the saved-aggregate formula above: $(2914935040 - 580834304)/2914935040 \times 100 = 80.07\%$. That is the recorded T06 value.
 
 ---
 
@@ -777,7 +777,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** Freezing works on nearly every eligible tab. It does **not** prove that restore works or that memory was saved.
 
-**Real result (latest run):** 50/50 eligible tabs, success rate 100 %, run `20261207-linux-thesis-1`, 2026-12-07.
+**Real result (latest run):** 50/50 eligible tabs, success rate 100 %, run `20261208-linux-baseline-1`, 2026-12-08.
 
 **Common confusion to avoid:** A tab Chrome discarded on its own before our turn is excluded; it is not a failed freeze.
 
@@ -797,7 +797,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** The visible page state survived the round trip. It does **not** prove that JavaScript heap state or media position survived.
 
-**Real result (latest run):** All comparisons equal, run `20261207-linux-thesis-1`, 2026-12-07.
+**Real result (latest run):** All comparisons equal, run `20261208-linux-baseline-1`, 2026-12-08.
 
 **Common confusion to avoid:** Restore-side identity attributes are removed before comparison; that is normalization, not lost content.
 
@@ -817,7 +817,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** Restore chooses the right path for each page type. It does **not** prove every DOM node was rebuilt in overlay mode.
 
-**Real result (latest run):** Overlay, full, and auto-restore all correct, run `20261207-linux-thesis-1`, 2026-12-07.
+**Real result (latest run):** Overlay, full, and auto-restore all correct, run `20261208-linux-baseline-1`, 2026-12-08.
 
 **Common confusion to avoid:** "Overlay" means the reloaded page stays; it does not mean the snapshot was skipped.
 
@@ -837,7 +837,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** No visible duplication. It does **not** prove pixel-perfect rendering.
 
-**Real result (latest run):** Maximum ratio 1, run `20261207-linux-thesis-1`, 2026-12-07.
+**Real result (latest run):** Maximum ratio 1, run `20261208-linux-baseline-1`, 2026-12-08.
 
 **Common confusion to avoid:** A ratio of 1 is the target; lower is not "better" if content was lost.
 
@@ -857,9 +857,9 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** The renderer's memory was reclaimed. It does **not** say the whole browser fell by 100 %, because the fixed baseline remains.
 
-**Real result (latest run):** Mean 100 %, p10 100 %, tree-level 66.43 %, run `20261207-linux-thesis-1`, 2026-12-07.
+**Real result (latest run):** Mean 100 %, p10 100 %, tree-level 66.81 %, run `20261208-linux-baseline-1`, 2026-12-08.
 
-**Common confusion to avoid:** Per-tab 100 % and tree-level 66.43 % are different metrics, not a contradiction.
+**Common confusion to avoid:** Per-tab 100 % and tree-level 66.81 % are different metrics, not a contradiction.
 
 #### T06 — How much RAM do 50 frozen tabs free?
 
@@ -877,7 +877,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** A real reduction in whole-browser memory. It does **not** apply to light pages, where the fixed baseline dominates.
 
-**Real result (latest run):** 79.61 % of 2797.4 MiB (45.8 MiB/tab), run `20261207-linux-thesis-1`, 2026-12-07. Windows Working Set: 86.07 % of 5650 MiB, run `20261202061405`, 2026-12-02.
+**Real result (latest run):** 80.07 % of 2779.9 MiB (45.9 MiB/tab), run `20261208-linux-baseline-1`, 2026-12-08. Windows Working Set: 86.07 % of 5650 MiB (pre-reset run `20261202061405`, 2026-12-02 — raw data removed in the 2026-12-08 results reset, recoverable from git history; a fresh Windows run is pending).
 
 **Common confusion to avoid:** PSS and Working Set are different rulers; do not compare the two percentages directly.
 
@@ -897,7 +897,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** Idle cost is small. It does **not** measure the benefit of freezing.
 
-**Real result (latest run):** ρ = 1.0001, run `20261207-linux-thesis-1`, 2026-12-07. Windows Working Set: 1.0799, run `20261202061405`.
+**Real result (latest run):** ρ = 1.0238, run `20261208-linux-baseline-1`, 2026-12-08. Windows Working Set: 1.0799 (pre-reset run `20261202061405` — removed in the 2026-12-08 results reset, recoverable from git history).
 
 **Common confusion to avoid:** T07 is about idle cost, not about savings.
 
@@ -917,7 +917,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** The near-worst case is acceptable and the main thread is not blocked. It does **not** mean every single run was this fast.
 
-**Real result (latest run):** Freeze p95 19.6 ms, restore p95 147.7 ms, max batch 0 ms, run `20261207-linux-thesis-1`, 2026-12-07. Windows: 13.3 ms / 175.8 ms, run `20261202061405`.
+**Real result (latest run):** Freeze p95 19.2 ms, restore p95 149.7 ms, max batch 0 ms, run `20261208-linux-baseline-1`, 2026-12-08. Windows: 13.3 ms / 175.8 ms (pre-reset run `20261202061405` — removed in the 2026-12-08 results reset, recoverable from git history).
 
 **Common confusion to avoid:** p95 does **not** mean "95 % of the time it is faster than this"; it is the nearest-rank percentile defined in Section 3.7.5.
 
@@ -937,7 +937,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** Page content is byte-identical across freezes. It does **not** claim the three raw payloads were identical; the three runtime fields differ by design.
 
-**Real result (latest run):** 1 distinct hash, run `20261207-linux-thesis-1`, 2026-12-07.
+**Real result (latest run):** 1 distinct hash, run `20261208-linux-baseline-1`, 2026-12-08.
 
 **Common confusion to avoid:** Excluding `timestamp`, `tabId`, and `heapSnapshotRef` is deliberate and recorded in `varying_fields`.
 
@@ -957,7 +957,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** No upward memory drift was detected over 20 cycles. It does **not** prove behavior over thousands of cycles.
 
-**Real result (latest run):** Slope −0.0816 %/cycle, 0 errors, 20/20 cycles, run `20261207-linux-thesis-1`, 2026-12-07.
+**Real result (latest run):** Slope −0.082 %/cycle, 0 errors, 20/20 cycles, run `20261208-linux-baseline-1`, 2026-12-08.
 
 **Common confusion to avoid:** A negative slope means memory went slightly down; it is not an error.
 
@@ -972,16 +972,16 @@ Complementing the CDP suite, Bun unit tests assert:
 
 ### 3.8.5 Results at a glance
 
-The table states the bar first, then the measured value. All values below are from run `20261207-linux-thesis-1` (Linux, PSS, 2026-12-07) unless another run is named.
+The table states the bar first, then the measured value. All values below are from run `20261208-linux-baseline-1` (Linux, PSS, 2026-12-08) unless another run is named.
 
 | Claim | Threshold | Measured | Pass/Fail | How to read this row |
 |---|---|---|---|---|
-| 90 % per-tab reduction | Mean ≥ 70 %, p10 ≥ 60 % | Mean 100 %, p10 100 % (run `20261207-linux-thesis-1`) | PASS | One renderer's memory was fully reclaimed; tree-level delta was 66.43 %. |
-| 80 % across 50 tabs | ≥ 50 % | 79.61 % of 2797.4 MiB (run `20261207-linux-thesis-1`) | PASS | Heavy fixtures were needed; light pages gave 47.01 % in run `20261125-072419`. |
-| Lossless restore | HTML/forms equal; scroll ±2 px; mode correct | All equal, max UI ratio 1 (run `20261207-linux-thesis-1`) | PASS | Visible state survived; JavaScript heap state did not. |
-| Deterministic, no AI | 1 SHA-256; slope ≤ 1 %/cycle | 1 hash; −0.0816 %/cycle (run `20261207-linux-thesis-1`) | PASS | Same content in, same bytes out; no upward drift over 20 cycles. |
-| Usable latency / idle cost | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; ρ ≤ 1.10 | 19.6 ms / 147.7 ms; ρ = 1.0001 (run `20261207-linux-thesis-1`) | PASS | Near-worst case is small; idle cost is about zero. |
-| Freeze reliability | ≥ 95 % of eligible tabs | 100 % (50/50) (run `20261207-linux-thesis-1`) | PASS | Freeze worked on every eligible tab in this run. |
+| 90 % per-tab reduction | Mean ≥ 70 %, p10 ≥ 60 % | Mean 100 %, p10 100 % (run `20261208-linux-baseline-1`) | PASS | One renderer's memory was fully reclaimed; tree-level delta was 66.81 %. |
+| 80 % across 50 tabs | ≥ 50 % | 80.07 % of 2779.9 MiB (run `20261208-linux-baseline-1`) | PASS | Heavy fixtures were needed; light pages gave 47.01 % in pre-reset run `20261125-072419` (removed in the 2026-12-08 reset). |
+| Lossless restore | HTML/forms equal; scroll ±2 px; mode correct | All equal, max UI ratio 1 (run `20261208-linux-baseline-1`) | PASS | Visible state survived; JavaScript heap state did not. |
+| Deterministic, no AI | 1 SHA-256; slope ≤ 1 %/cycle | 1 hash; −0.082 %/cycle (run `20261208-linux-baseline-1`) | PASS | Same content in, same bytes out; no upward drift over 20 cycles. |
+| Usable latency / idle cost | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; ρ ≤ 1.10 | 19.2 ms / 149.7 ms; ρ = 1.0238 (run `20261208-linux-baseline-1`) | PASS | Near-worst case is small; idle cost is about zero. |
+| Freeze reliability | ≥ 95 % of eligible tabs | 100 % (50/50) (run `20261208-linux-baseline-1`) | PASS | Freeze worked on every eligible tab in this run. |
 
 **Limits that belong next to these claims:**
 
@@ -993,11 +993,11 @@ The table states the bar first, then the measured value. All values below are fr
 
 ### 3.8.6 Recorded results and infographics
 
-The figures below convert the recorded JSON evidence into thesis visuals. Values come from the merged Linux run `20261207-linux-thesis-1` (T01–T10), the Windows run `20261202061405`, and the standalone benchmark `20261206233121`. Means are plain arithmetic means over the three benchmark trials; no weighting or interpolation is applied.
+The figures below convert the recorded JSON evidence into thesis visuals. Values come from the merged Linux run `20261208-linux-baseline-1` (T01–T10) and the standalone benchmark `20261208-linux-bench-1`. Means are plain arithmetic means over the three benchmark trials; no weighting or interpolation is applied. After the 2026-12-08 results reset no Windows run is recorded yet, so the Windows panel of Figure 3.7 reads "no run recorded" until a fresh Windows run is captured (the pre-reset Windows record `20261202061405` was removed in the reset and is recoverable from git history).
 
 **Figure 3.5** summarizes the ten-test matrix. Every tile carries the measured key value that was compared with its threshold.
 
-![Figure 3.5 — Verification matrix at a glance (run 20261207-linux-thesis-1, Linux PSS)](figures/figure3-5.svg)
+![Figure 3.5 — Verification matrix at a glance (run 20261208-linux-baseline-1, Linux PSS)](figures/figure3-5.svg)
 
 **Figure 3.6** turns the standalone benchmark into a plain-browser vs. extension-browser comparison. The idle panel shows the cost of merely loading the extension; the freeze panel shows the memory actually reclaimed.
 
@@ -1007,20 +1007,20 @@ The figures below convert the recorded JSON evidence into thesis visuals. Values
 
 | Quantity | Trial 1 | Trial 2 | Trial 3 | Mean calculation | Mean |
 |---|---:|---:|---:|---|---:|
-| Plain live memory (MiB) | 2487.2 | 2487.5 | 2579.1 | (2487.2 + 2487.5 + 2579.1) / 3 | **2517.9** |
-| Extension idle memory (MiB) | 2529.9 | 2596.1 | 2583.1 | (2529.9 + 2596.1 + 2583.1) / 3 | **2569.7** |
-| Idle overhead ratio | 1.0172 | 1.0437 | 1.0016 | (1.0172 + 1.0437 + 1.0016) / 3 | **1.0208** |
-| Extension frozen memory (MiB) | 518.0 | 515.5 | 507.9 | (518.0 + 515.5 + 507.9) / 3 | **513.8** |
-| Saving vs plain (%) | 79.2 | 79.3 | 80.3 | (79.2 + 79.3 + 80.3) / 3 | **79.6** |
-| Derived from means (%) | — | — | — | (2517.9 − 513.8) / 2517.9 | **79.6** |
-| Freeze p95 (ms) | 143.0 | 160.3 | 59.8 | (143.0 + 160.3 + 59.8) / 3 | **121.0** |
-| Restore p95 (ms) | 236.4 | 239.5 | 237.6 | (236.4 + 239.5 + 237.6) / 3 | **237.8** |
+| Plain live memory (MiB) | 2482.2 | 2476.7 | 2476.6 | (2482.2 + 2476.7 + 2476.6) / 3 | **2478.5** |
+| Extension idle memory (MiB) | 2521.2 | 2516.6 | 2619.1 | (2521.2 + 2516.6 + 2619.1) / 3 | **2552.3** |
+| Idle overhead ratio | 1.0157 | 1.0161 | 1.0575 | (1.0157 + 1.0161 + 1.0575) / 3 | **1.0298** |
+| Extension frozen memory (MiB) | 502.4 | 501.6 | 498.6 | (502.4 + 501.6 + 498.6) / 3 | **500.9** |
+| Saving vs plain (%) | 79.76 | 79.75 | 79.87 | (79.76 + 79.75 + 79.87) / 3 | **79.8** |
+| Derived from means (%) | — | — | — | (2478.5 − 500.9) / 2478.5 | **79.8** |
+| Freeze p95 (ms) | 166.5 | 161.8 | 162.4 | (166.5 + 161.8 + 162.4) / 3 | **163.6** |
+| Restore p95 (ms) | 243.5 | 241.4 | 243.6 | (243.5 + 241.4 + 243.6) / 3 | **242.8** |
 
 **Figure 3.7** keeps the two operating systems visually separate. Working Set counts shared pages in every process, so Windows percentages are systematically larger than Linux PSS percentages; the numbers are evidence for each platform independently, not for a cross-platform comparison.
 
 ![Figure 3.7 — Same claim, two memory metrics: do not compare across OS](figures/figure3-7.svg)
 
-**Figure 3.8** shows the latency results as smooth percentile curves, rendered with Vega-Lite monotone cubic interpolation so the axes and scales are accurate. The horizontal axis is the percentile, from fastest (0) to slowest (100). The vertical axis is time in milliseconds. The dashed line marks percentile 95 (p95), the near-worst case used by T08. Freeze ends at p95 = 19.6 ms and restore at p95 = 147.7 ms in run `20261207-linux-thesis-1` (2026-12-07); both are far below the 2000 ms and 5000 ms thresholds.
+**Figure 3.8** shows the latency results as smooth percentile curves, rendered with Vega-Lite monotone cubic interpolation so the axes and scales are accurate. The horizontal axis is the percentile, from fastest (0) to slowest (100). The vertical axis is time in milliseconds. The dashed line marks percentile 95 (p95), the near-worst case used by T08. Freeze ends at p95 = 19.2 ms and restore at p95 = 149.7 ms in run `20261208-linux-baseline-1` (2026-12-08); both are far below the 2000 ms and 5000 ms thresholds.
 
 ![Figure 3.8 — Curved percentile diagram of latency](figures/figure3-8.svg)
 
@@ -1030,26 +1030,26 @@ The same curves as plain text (generated with `asciichart`), so they remain read
 
 Freeze latency (ms) by percentile
 ```
-      19.60 ┤        ╭─
-      19.13 ┤        │
-      18.66 ┤       ╭╯
-      18.19 ┤       │
-      17.71 ┤     ╭─╯
-      17.24 ┤  ╭──╯
-      16.77 ┤ ╭╯
-      16.30 ┼─╯
+      19.20 ┤        ╭─
+      19.03 ┤       ╭╯
+      18.86 ┤      ╭╯
+      18.69 ┤      │
+      18.51 ┤   ╭──╯
+      18.34 ┤  ╭╯
+      18.17 ┤  │
+      18.00 ┼──╯
 ```
 
 Restore latency (ms) by percentile
 ```
-     147.70 ┤        ╭─
-     147.21 ┤       ╭╯
-     146.73 ┤     ╭─╯
-     146.24 ┤   ╭─╯
-     145.76 ┤  ╭╯
-     145.27 ┤  │
-     144.79 ┤ ╭╯
-     144.30 ┼─╯
+     149.70 ┤        ╭─
+     148.90 ┤        │
+     148.10 ┤       ╭╯
+     147.30 ┤     ╭─╯
+     146.50 ┤  ╭──╯
+     145.70 ┤  │
+     144.90 ┤ ╭╯
+     144.10 ┼─╯
 ```
 
 
