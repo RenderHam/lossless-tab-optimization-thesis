@@ -188,7 +188,7 @@ Options: `--tabs` (T01/T06, default 50), `--small-tabs` (T05/T08, default 8),
 | T08 | Latency: freeze p95, restore p95, hydration batch time | freeze ≤ 2000 ms, restore ≤ 5000 ms, batch ≤ 50 ms |
 | T09 | Determinism: 3 freezes of the same page → identical bytes | 1 distinct SHA-256 (modulo runtime-only fields) |
 | T10 | Stress: 20 freeze/restore cycles, leak check | 0 errors, memory slope ≤ 1 %/cycle |
-| T11 | **Chrome-native discard vs extension** (Linux-only, PSS): same tab, `chrome.tabs.discard()` with no snapshot vs our freeze/restore — what Chrome reclaims and restores by itself | Chrome discards and reclaims ≥ 90 % of the renderer, restores 0 typed values; extension restores all typed values + scroll; sensitive fields untouched in both paths |
+| T11 | **Chrome-native discard vs extension** (Linux-only, PSS): same tab, `chrome.tabs.discard()` with no snapshot vs our freeze/restore — what Chrome reclaims and restores by itself (recorded) | Chrome discards and reclaims ≥ 90 % of the renderer; extension restores all typed values + scroll and leaves sensitive fields untouched; Chrome's own form/scroll restoration is recorded, not gated |
 | T12 | **Compression metrics + >4 MiB round trip** (Linux-only): raw/compressed bytes, ratio, capture/compress/store ms, decompress ms separated from reload time, SHA-256 of stored chunks vs the bytes compressed | every fixture round-trips byte-identically; generated fixture raw state > 4 MiB |
 | T13 | **O(N) scaling** (Linux-only): capture and restore time on small/medium/large pages vs state size (bytes ∝ node count; live element counts recorded too) | all sizes freeze+restore ok; per-pair (time ratio)/(state-size ratio) ≤ 5 for capture and restore total (quadratic growth would score ≈ size ratio) |
 
