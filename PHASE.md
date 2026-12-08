@@ -87,9 +87,23 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   green); smoke: `verify -- --windows T09` on Linux aborted with zero dirs
   created, `verify -- --linux T09` recorded `20261208060906-linux`
   (T09 PASS, 1 hash).
+- **Windows runs recorded and the thesis is now dual-platform (2026-12-08).**
+  Suite run `20261208072554-windows` (Chrome 161.0.8198.0 dev, Working Set
+  (RSS), T01–T10 all PASS): T05 tree 87.34 %, T06 **85.56 %** of 5342 MiB
+  (91.7 MiB/tab), T07 ρ 1.063, T08 p95 23.7 ms freeze / 167.6 ms restore,
+  T09 one distinct hash, T10 slope −0.0693 %/cycle. Benchmark run
+  `20261208083107-windows` (50 tabs, 3 trials): mean idle ratio 1.0436,
+  mean saving vs plain **85.8 %** (frozen ≈ 660 MiB vs ≈ 4664 MiB plain),
+  freeze p95 44.9 ms, restore p95 220.1 ms. Published as PR #8 (suite) and
+  PR #9 (benchmark). Chapter 3 updated to cite both platforms: new Windows
+  headline bullet, T05–T08 real-result lines, dual-platform
+  results-at-a-glance table, new Table 3.2 (Windows benchmark means), and
+  Figure 3.7 regenerated with both panels — Linux `20261208-linux-baseline-1`
+  80.07 % (PSS) vs Windows `20261208072554-windows` 85.56 % (Working Set),
+  with the standing warning that the two metrics are not comparable.
 - `bun run typecheck` → clean (extension and tooling)
 - `bun run build` → succeeds, output in `dist/`
-- `bun test` → 37/37 pass (extension contracts + platform-layer tests)
+- `bun test` → 41/41 pass (extension contracts + platform-layer tests)
   covering both Linux and Windows code paths with fakes, no browser
 - Vendored zstd wasm round-trip verified in a Node VM harness:
   14,500 B → 47 B compressed → byte-exact restoration
@@ -248,17 +262,19 @@ CI reviews every result PR.
 
 1. Record the owner's manual-intervention test results into
    `results/verification/` (same JSON + report layout as the automated runs).
-2. Run the full T01–T10 suite on a Windows machine and record it — the Windows
-   paths are unit-tested but have not executed against a real browser yet.
-   Expect `env.json` to say `"os": "Windows"` and
-   `"memory_metric": "Working Set (RSS)"`; do not compare those numbers with
+2. ~~Run the full T01–T10 suite on a Windows machine and record it~~ —
+   **done 2026-12-08**: run `20261208072554-windows` (`"os": "Windows"`,
+   `"memory_metric": "Working Set (RSS)"`, Chrome 161 dev), T01–T10 all
+   PASS, plus benchmark `20261208083107-windows`. Published as PR #8 /
+   PR #9. The numbers are Windows Working Set — never compare them with
    the Linux PSS runs.
 3. Replace the placeholder extension icons (`src/ui/icons/`) before defense.
 4. ~~Update the thesis numbers from the fresh baseline runs~~ — **done
    2026-12-08** (commit `41e6b50`: Chapter 3 citations, results table and
    Figures 3.5–3.8 now come from `20261208-linux-baseline-1` /
    `20261208-linux-bench-1`; PR #6 fixes the run-dir Figure 3.7 copy).
-   Windows citations remain marked as pre-reset history until step 2 runs.
-5. On the next Windows session, use the new flag: `bun run verify -- --windows`
-   (or `bun run bench -- --windows`) — it refuses to run on the wrong OS and
-   tags the run `<timestamp>-windows` automatically.
+   Windows citations were then re-pointed to `20261208072554-windows` /
+   `20261208083107-windows` once those runs merged (PR #8 / #9).
+5. ~~On the next Windows session, use the new flag~~ — **done 2026-12-08**:
+   both Windows runs were recorded through `--windows` and carry the
+   `<timestamp>-windows` run-id tag.
