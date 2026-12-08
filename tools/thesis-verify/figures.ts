@@ -294,8 +294,10 @@ function findYouplot(): string | null {
 function runYouplot(cmd: string, args: string[], input: string): string | null {
   try {
     const res = spawnSync(cmd, args, { input, encoding: "utf8", timeout: 15_000 });
-    if (res.status !== 0 || !res.stdout) return null;
-    return res.stdout.split("\n").map((line) => line.replace(/\s+$/, ""))
+    // UnicodePlot writes the chart to stderr; stdout stays empty.
+    const output = res.stdout?.trim() ? res.stdout : res.stderr;
+    if (res.status !== 0 || !output) return null;
+    return output.split("\n").map((line) => line.replace(/\s+$/, ""))
       .join("\n").replace(/^\n+|\n+$/g, "");
   } catch { return null; }
 }
