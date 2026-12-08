@@ -1,0 +1,729 @@
+{
+  "test": "T01",
+  "name": "freeze success rate",
+  "run": "20261202061405",
+  "started": "2026-12-02T06:14:06.681Z",
+  "finished": "2026-12-02T06:14:45.184Z",
+  "threshold": "success rate >= 95% of eligible tabs",
+  "result": "pass",
+  "metrics": {
+    "attempted": 50,
+    "eligible": 50,
+    "succeeded": 50,
+    "excluded_auto_discarded": 0,
+    "failed": 0,
+    "success_rate": 1,
+    "freeze_total_ms": [
+      133.89999999990687,
+      20.699999999720603,
+      20.899999999906868,
+      16.300000000279397,
+      22,
+      150,
+      34.5,
+      14.699999999720603,
+      14.200000000186265,
+      12.399999999906868,
+      10.799999999813735,
+      11.200000000186265,
+      11.699999999720603,
+      11,
+      11.200000000186265,
+      11.800000000279397,
+      11.899999999906868,
+      10.399999999906868,
+      10.5,
+      11.699999999720603,
+      11.399999999906868,
+      12.299999999813735,
+      11.799999999813735,
+      11.5,
+      11.100000000093132,
+      11.799999999813735,
+      12,
+      13,
+      11.799999999813735,
+      11.899999999906868,
+      12.100000000093132,
+      12.100000000093132,
+      10.900000000372529,
+      11.800000000279397,
+      11.100000000093132,
+      12.099999999627471,
+      11.300000000279397,
+      11.399999999906868,
+      10.699999999720603,
+      11.5,
+      11.199999999720603,
+      12.200000000186265,
+      11.699999999720603,
+      11,
+      11.399999999906868,
+      11.299999999813735,
+      11.100000000093132,
+      12.299999999813735,
+      11.199999999720603,
+      10.799999999813735
+    ],
+    "rows": [
+      {
+        "url": "http://x001.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 12.599999999627471,
+          "compressMs": 48.5,
+          "storeMs": 34.5,
+          "totalMs": 133.89999999990687
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x002.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 4.5,
+          "compressMs": 2.2000000001862645,
+          "storeMs": 1,
+          "totalMs": 20.699999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x003.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 4.2999999998137355,
+          "compressMs": 1.7000000001862645,
+          "storeMs": 1.1999999997206032,
+          "totalMs": 20.899999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x004.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 4.7000000001862645,
+          "compressMs": 2.3999999999068677,
+          "storeMs": 1.2000000001862645,
+          "totalMs": 16.300000000279397
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x005.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 915,
+        "timings": {
+          "captureMs": 7.899999999906868,
+          "compressMs": 1.7000000001862645,
+          "storeMs": 0.8999999999068677,
+          "totalMs": 22
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x006.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 910,
+        "timings": {
+          "captureMs": 3.6000000000931323,
+          "compressMs": 1.5,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 150
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x007.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.8999999999068677,
+          "compressMs": 1.3000000002793968,
+          "storeMs": 0.599999999627471,
+          "totalMs": 34.5
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x008.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 3.2000000001862645,
+          "compressMs": 1.2999999998137355,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 14.699999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x009.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 3.2999999998137355,
+          "compressMs": 1,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 14.200000000186265
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x010.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.8000000002793968,
+          "compressMs": 0.8999999999068677,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 12.399999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x011.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.6999999997206032,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 10.799999999813735
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x012.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.7000000001862645,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 11.200000000186265
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x013.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.6999999997206032,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 11.699999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x014.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 910,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 0.8000000002793968,
+          "totalMs": 11
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x015.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 1,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.200000000186265
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x016.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.8999999999068677,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 11.800000000279397
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x017.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 3,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 11.899999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x018.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.6999999997206032,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 10.399999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x019.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.7000000001862645,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 0.5,
+          "totalMs": 10.5
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x020.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.6999999997206032,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 11.699999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x021.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.599999999627471,
+          "compressMs": 1,
+          "storeMs": 0.5,
+          "totalMs": 11.399999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x022.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 914,
+        "timings": {
+          "captureMs": 2.599999999627471,
+          "compressMs": 0.7000000001862645,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 12.299999999813735
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x023.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 0.8000000002793968,
+          "totalMs": 11.799999999813735
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x024.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 910,
+        "timings": {
+          "captureMs": 2.8999999999068677,
+          "compressMs": 0.7000000001862645,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 11.5
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x025.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.599999999627471,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 11.100000000093132
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x026.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 910,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.7000000001862645,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.799999999813735
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x027.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.8999999999068677,
+          "compressMs": 1,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 12
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x028.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.5,
+          "totalMs": 13
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x029.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 910,
+        "timings": {
+          "captureMs": 2.599999999627471,
+          "compressMs": 0.900000000372529,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.799999999813735
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x030.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 910,
+        "timings": {
+          "captureMs": 2.599999999627471,
+          "compressMs": 1.3000000002793968,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.899999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x031.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 3.400000000372529,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 0.7999999998137355,
+          "totalMs": 12.100000000093132
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x032.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 12.100000000093132
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x033.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.900000000372529,
+          "storeMs": 0.599999999627471,
+          "totalMs": 10.900000000372529
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x034.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 1.1000000000931323,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.800000000279397
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x035.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 914,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.599999999627471,
+          "totalMs": 11.100000000093132
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x036.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 1,
+          "totalMs": 12.099999999627471
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x037.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.8000000002793968,
+          "compressMs": 0.6999999997206032,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 11.300000000279397
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x038.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.599999999627471,
+          "totalMs": 11.399999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x039.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 910,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.7999999998137355,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 10.699999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x040.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.7000000001862645,
+          "storeMs": 0.7000000001862645,
+          "totalMs": 11.5
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x041.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.599999999627471,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 11.199999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x042.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.6999999997206032,
+          "storeMs": 1.1000000000931323,
+          "totalMs": 12.200000000186265
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x043.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 3,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.6000000000931323,
+          "totalMs": 11.699999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x044.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x045.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.7000000001862645,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.399999999906868
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x046.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.6000000000931323,
+          "compressMs": 0.6999999997206032,
+          "storeMs": 0.8000000002793968,
+          "totalMs": 11.299999999813735
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x047.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 911,
+        "timings": {
+          "captureMs": 2.599999999627471,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.8999999999068677,
+          "totalMs": 11.100000000093132
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x048.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.7999999998137355,
+          "compressMs": 0.8999999999068677,
+          "storeMs": 0.8000000002793968,
+          "totalMs": 12.299999999813735
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x049.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 912,
+        "timings": {
+          "captureMs": 2.5,
+          "compressMs": 0.8000000002793968,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.199999999720603
+        },
+        "meta_present": true
+      },
+      {
+        "url": "http://x050.lto.test:8123/light.html",
+        "ok": true,
+        "rawBytes": 5517,
+        "compressedBytes": 913,
+        "timings": {
+          "captureMs": 2.7999999998137355,
+          "compressMs": 0.7000000001862645,
+          "storeMs": 0.7999999998137355,
+          "totalMs": 10.799999999813735
+        },
+        "meta_present": true
+      }
+    ]
+  },
+  "notes": [
+    "all eligible tabs froze"
+  ],
+  "artifacts": [],
+  "config": {
+    "tabs": 50,
+    "fixture": "light.html"
+  }
+}

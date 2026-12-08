@@ -1,0 +1,269 @@
+{
+  "config": {
+    "memory_source": "proc",
+    "memory_metric": "PSS",
+    "tabs": 50,
+    "warmup_seconds": 15,
+    "sample_interval_seconds": 2,
+    "sample_count": 30
+  },
+  "stats": {
+    "rss_bytes": {
+      "mean": 9817312187
+    },
+    "pss_bytes": {
+      "mean": 2734386449
+    },
+    "cpu_percent": {
+      "mean": 3.719716483415619
+    },
+    "processes": {
+      "mean": 62.7
+    }
+  },
+  "samples": [
+    {
+      "index": 0,
+      "time": 1796612786.129,
+      "processes": 67,
+      "rss_bytes": 10295107584,
+      "pss_bytes": 3010012160,
+      "cpu_percent": null
+    },
+    {
+      "index": 1,
+      "time": 1796612788.214,
+      "processes": 67,
+      "rss_bytes": 10291470336,
+      "pss_bytes": 3008431104,
+      "cpu_percent": 11.990407454485494
+    },
+    {
+      "index": 2,
+      "time": 1796612790.295,
+      "processes": 67,
+      "rss_bytes": 10291470336,
+      "pss_bytes": 3008431104,
+      "cpu_percent": 0
+    },
+    {
+      "index": 3,
+      "time": 1796612792.377,
+      "processes": 66,
+      "rss_bytes": 10161901568,
+      "pss_bytes": 2993303552,
+      "cpu_percent": 4.803073927737626
+    },
+    {
+      "index": 4,
+      "time": 1796612794.458,
+      "processes": 66,
+      "rss_bytes": 10161836032,
+      "pss_bytes": 2993270784,
+      "cpu_percent": 0
+    },
+    {
+      "index": 5,
+      "time": 1796612796.54,
+      "processes": 66,
+      "rss_bytes": 10161881088,
+      "pss_bytes": 2993315840,
+      "cpu_percent": 0
+    },
+    {
+      "index": 6,
+      "time": 1796612798.619,
+      "processes": 66,
+      "rss_bytes": 10162384896,
+      "pss_bytes": 2993819648,
+      "cpu_percent": 0
+    },
+    {
+      "index": 7,
+      "time": 1796612800.685,
+      "processes": 66,
+      "rss_bytes": 10162073600,
+      "pss_bytes": 2993438720,
+      "cpu_percent": 0
+    },
+    {
+      "index": 8,
+      "time": 1796612802.737,
+      "processes": 63,
+      "rss_bytes": 9852379136,
+      "pss_bytes": 2662926336,
+      "cpu_percent": 54.093566044733436
+    },
+    {
+      "index": 9,
+      "time": 1796612804.814,
+      "processes": 62,
+      "rss_bytes": 9742512128,
+      "pss_bytes": 2653453312,
+      "cpu_percent": 0
+    },
+    {
+      "index": 10,
+      "time": 1796612806.893,
+      "processes": 61,
+      "rss_bytes": 9627897856,
+      "pss_bytes": 2639350784,
+      "cpu_percent": -1.443001445649134
+    },
+    {
+      "index": 11,
+      "time": 1796612808.972,
+      "processes": 61,
+      "rss_bytes": 9627897856,
+      "pss_bytes": 2639350784,
+      "cpu_percent": 0
+    },
+    {
+      "index": 12,
+      "time": 1796612811.048,
+      "processes": 61,
+      "rss_bytes": 9626787840,
+      "pss_bytes": 2633323520,
+      "cpu_percent": 5.2986507071705375
+    },
+    {
+      "index": 13,
+      "time": 1796612813.125,
+      "processes": 61,
+      "rss_bytes": 9626787840,
+      "pss_bytes": 2633323520,
+      "cpu_percent": 0
+    },
+    {
+      "index": 14,
+      "time": 1796612815.201,
+      "processes": 61,
+      "rss_bytes": 9626787840,
+      "pss_bytes": 2633323520,
+      "cpu_percent": 0
+    },
+    {
+      "index": 15,
+      "time": 1796612817.302,
+      "processes": 61,
+      "rss_bytes": 9626726400,
+      "pss_bytes": 2633262080,
+      "cpu_percent": 0
+    },
+    {
+      "index": 16,
+      "time": 1796612819.38,
+      "processes": 61,
+      "rss_bytes": 9626726400,
+      "pss_bytes": 2633262080,
+      "cpu_percent": 0
+    },
+    {
+      "index": 17,
+      "time": 1796612821.456,
+      "processes": 61,
+      "rss_bytes": 9626726400,
+      "pss_bytes": 2633262080,
+      "cpu_percent": 0
+    },
+    {
+      "index": 18,
+      "time": 1796612823.533,
+      "processes": 61,
+      "rss_bytes": 9626726400,
+      "pss_bytes": 2633262080,
+      "cpu_percent": 0
+    },
+    {
+      "index": 19,
+      "time": 1796612825.61,
+      "processes": 61,
+      "rss_bytes": 9626726400,
+      "pss_bytes": 2633262080,
+      "cpu_percent": 0
+    },
+    {
+      "index": 20,
+      "time": 1796612827.686,
+      "processes": 61,
+      "rss_bytes": 9626726400,
+      "pss_bytes": 2633262080,
+      "cpu_percent": 0
+    },
+    {
+      "index": 21,
+      "time": 1796612829.763,
+      "processes": 61,
+      "rss_bytes": 9626726400,
+      "pss_bytes": 2633262080,
+      "cpu_percent": 0
+    },
+    {
+      "index": 22,
+      "time": 1796612831.841,
+      "processes": 61,
+      "rss_bytes": 9619501056,
+      "pss_bytes": 2625476608,
+      "cpu_percent": 1.924927751600478
+    },
+    {
+      "index": 23,
+      "time": 1796612833.931,
+      "processes": 61,
+      "rss_bytes": 9619349504,
+      "pss_bytes": 2625296384,
+      "cpu_percent": 0.47846891917095474
+    },
+    {
+      "index": 24,
+      "time": 1796612836.016,
+      "processes": 61,
+      "rss_bytes": 9657286656,
+      "pss_bytes": 2634864640,
+      "cpu_percent": 22.062349716253266
+    },
+    {
+      "index": 25,
+      "time": 1796612838.093,
+      "processes": 62,
+      "rss_bytes": 9764032512,
+      "pss_bytes": 2645549056,
+      "cpu_percent": 4.8146367204347
+    },
+    {
+      "index": 26,
+      "time": 1796612840.172,
+      "processes": 62,
+      "rss_bytes": 9763532800,
+      "pss_bytes": 2644924416,
+      "cpu_percent": 0.4810004818830447
+    },
+    {
+      "index": 27,
+      "time": 1796612842.25,
+      "processes": 62,
+      "rss_bytes": 9763606528,
+      "pss_bytes": 2644998144,
+      "cpu_percent": 1.4436958137002944
+    },
+    {
+      "index": 28,
+      "time": 1796612844.329,
+      "processes": 62,
+      "rss_bytes": 9762893824,
+      "pss_bytes": 2644285440,
+      "cpu_percent": 1.4430014456492195
+    },
+    {
+      "index": 29,
+      "time": 1796612846.408,
+      "processes": 62,
+      "rss_bytes": 9762902016,
+      "pss_bytes": 2644289536,
+      "cpu_percent": 0.4810004818830447
+    }
+  ],
+  "name": "trial-2-extension-idle",
+  "extension": "/home/kuuki/Project/lossless-tab-optimization-thesis/dist",
+  "timestamp": "2026-12-07T03:07:26.408Z"
+}

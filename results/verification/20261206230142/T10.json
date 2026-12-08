@@ -1,0 +1,45 @@
+{
+  "test": "T10",
+  "name": "stress: 20 freeze/restore cycles, leak check",
+  "run": "20261206230142",
+  "started": "2026-12-06T23:12:17.892Z",
+  "finished": "2026-12-06T23:12:54.301Z",
+  "threshold": "0 errors, all 20 cycles, slope <= 1%/cycle",
+  "result": "pass",
+  "metrics": {
+    "cycles_planned": 20,
+    "cycles_completed": 20,
+    "pss_series_bytes": [
+      610669909,
+      611150506,
+      611284309,
+      611874133,
+      612433920,
+      608973482,
+      609928192,
+      608662528,
+      606597120,
+      607291733,
+      605328384,
+      606671189,
+      607388330,
+      605556736,
+      606456832,
+      605683712,
+      607362048,
+      607163050,
+      599277568,
+      600393386
+    ],
+    "slope_pct_per_cycle": -0.0808,
+    "first5_mean": 611482555.4,
+    "last5_mean": 603975952.8,
+    "errors": []
+  },
+  "notes": [],
+  "artifacts": [],
+  "config": {
+    "cycles": 20,
+    "fixture": "medium.html"
+  }
+}

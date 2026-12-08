@@ -1,0 +1,269 @@
+{
+  "config": {
+    "memory_source": "proc",
+    "memory_metric": "PSS",
+    "tabs": 50,
+    "warmup_seconds": 15,
+    "sample_interval_seconds": 2,
+    "sample_count": 30
+  },
+  "stats": {
+    "rss_bytes": {
+      "mean": 9540849664
+    },
+    "pss_bytes": {
+      "mean": 2708607931
+    },
+    "cpu_percent": {
+      "mean": 3.883332090386405
+    },
+    "processes": {
+      "mean": 62.46666666666667
+    }
+  },
+  "samples": [
+    {
+      "index": 0,
+      "time": 1796600484.888,
+      "processes": 67,
+      "rss_bytes": 10020904960,
+      "pss_bytes": 2986438656,
+      "cpu_percent": null
+    },
+    {
+      "index": 1,
+      "time": 1796600486.94,
+      "processes": 67,
+      "rss_bytes": 10016907264,
+      "pss_bytes": 2984538112,
+      "cpu_percent": 7.309941357396431
+    },
+    {
+      "index": 2,
+      "time": 1796600489.019,
+      "processes": 66,
+      "rss_bytes": 9886437376,
+      "pss_bytes": 2969614336,
+      "cpu_percent": -1.924001927532264
+    },
+    {
+      "index": 3,
+      "time": 1796600491.093,
+      "processes": 66,
+      "rss_bytes": 9885990912,
+      "pss_bytes": 2969065472,
+      "cpu_percent": 6.268081360287317
+    },
+    {
+      "index": 4,
+      "time": 1796600493.145,
+      "processes": 66,
+      "rss_bytes": 9885786112,
+      "pss_bytes": 2968963072,
+      "cpu_percent": 0.48732942382641714
+    },
+    {
+      "index": 5,
+      "time": 1796600495.227,
+      "processes": 66,
+      "rss_bytes": 9885786112,
+      "pss_bytes": 2968963072,
+      "cpu_percent": 0
+    },
+    {
+      "index": 6,
+      "time": 1796600497.307,
+      "processes": 66,
+      "rss_bytes": 9886158848,
+      "pss_bytes": 2969335808,
+      "cpu_percent": 0
+    },
+    {
+      "index": 7,
+      "time": 1796600499.387,
+      "processes": 66,
+      "rss_bytes": 9886294016,
+      "pss_bytes": 2969408512,
+      "cpu_percent": 0
+    },
+    {
+      "index": 8,
+      "time": 1796600501.468,
+      "processes": 63,
+      "rss_bytes": 9606352896,
+      "pss_bytes": 2637116416,
+      "cpu_percent": 73.04181204548948
+    },
+    {
+      "index": 9,
+      "time": 1796600503.546,
+      "processes": 61,
+      "rss_bytes": 9381466112,
+      "pss_bytes": 2613022720,
+      "cpu_percent": -2.406159689500576
+    },
+    {
+      "index": 10,
+      "time": 1796600505.624,
+      "processes": 61,
+      "rss_bytes": 9381466112,
+      "pss_bytes": 2613022720,
+      "cpu_percent": 0
+    },
+    {
+      "index": 11,
+      "time": 1796600507.703,
+      "processes": 61,
+      "rss_bytes": 9381466112,
+      "pss_bytes": 2613022720,
+      "cpu_percent": 0
+    },
+    {
+      "index": 12,
+      "time": 1796600509.779,
+      "processes": 61,
+      "rss_bytes": 9383002112,
+      "pss_bytes": 2610953216,
+      "cpu_percent": 3.371869019078668
+    },
+    {
+      "index": 13,
+      "time": 1796600511.857,
+      "processes": 61,
+      "rss_bytes": 9383002112,
+      "pss_bytes": 2610953216,
+      "cpu_percent": 0
+    },
+    {
+      "index": 14,
+      "time": 1796600513.931,
+      "processes": 61,
+      "rss_bytes": 9383002112,
+      "pss_bytes": 2610953216,
+      "cpu_percent": 0
+    },
+    {
+      "index": 15,
+      "time": 1796600516.01,
+      "processes": 61,
+      "rss_bytes": 9382981632,
+      "pss_bytes": 2610932736,
+      "cpu_percent": 0
+    },
+    {
+      "index": 16,
+      "time": 1796600518.087,
+      "processes": 61,
+      "rss_bytes": 9382412288,
+      "pss_bytes": 2610169856,
+      "cpu_percent": 0.48146367204345286
+    },
+    {
+      "index": 17,
+      "time": 1796600520.165,
+      "processes": 61,
+      "rss_bytes": 9382412288,
+      "pss_bytes": 2610169856,
+      "cpu_percent": 0
+    },
+    {
+      "index": 18,
+      "time": 1796600522.244,
+      "processes": 61,
+      "rss_bytes": 9382412288,
+      "pss_bytes": 2610169856,
+      "cpu_percent": 0
+    },
+    {
+      "index": 19,
+      "time": 1796600524.323,
+      "processes": 61,
+      "rss_bytes": 9382412288,
+      "pss_bytes": 2610169856,
+      "cpu_percent": 0
+    },
+    {
+      "index": 20,
+      "time": 1796600526.401,
+      "processes": 61,
+      "rss_bytes": 9382412288,
+      "pss_bytes": 2610169856,
+      "cpu_percent": 0
+    },
+    {
+      "index": 21,
+      "time": 1796600528.479,
+      "processes": 61,
+      "rss_bytes": 9382412288,
+      "pss_bytes": 2610169856,
+      "cpu_percent": 0
+    },
+    {
+      "index": 22,
+      "time": 1796600530.558,
+      "processes": 61,
+      "rss_bytes": 9376190464,
+      "pss_bytes": 2603485184,
+      "cpu_percent": 2.405002409415309
+    },
+    {
+      "index": 23,
+      "time": 1796600532.635,
+      "processes": 61,
+      "rss_bytes": 9378328576,
+      "pss_bytes": 2603927552,
+      "cpu_percent": 3.3702457043042555
+    },
+    {
+      "index": 24,
+      "time": 1796600534.713,
+      "processes": 61,
+      "rss_bytes": 9423421440,
+      "pss_bytes": 2614089728,
+      "cpu_percent": 18.768045578104253
+    },
+    {
+      "index": 25,
+      "time": 1796600536.794,
+      "processes": 61,
+      "rss_bytes": 9423421440,
+      "pss_bytes": 2614089728,
+      "cpu_percent": 0
+    },
+    {
+      "index": 26,
+      "time": 1796600538.873,
+      "processes": 61,
+      "rss_bytes": 9423204352,
+      "pss_bytes": 2613872640,
+      "cpu_percent": 0
+    },
+    {
+      "index": 27,
+      "time": 1796600540.952,
+      "processes": 61,
+      "rss_bytes": 9423298560,
+      "pss_bytes": 2613966848,
+      "cpu_percent": 0.4810004818830447
+    },
+    {
+      "index": 28,
+      "time": 1796600543.032,
+      "processes": 61,
+      "rss_bytes": 9423036416,
+      "pss_bytes": 2613704704,
+      "cpu_percent": 0.4807691932958891
+    },
+    {
+      "index": 29,
+      "time": 1796600545.11,
+      "processes": 61,
+      "rss_bytes": 9423110144,
+      "pss_bytes": 2613778432,
+      "cpu_percent": 0.4812319931140751
+    }
+  ],
+  "name": "trial-3-extension-idle",
+  "extension": "/home/kuuki/Project/lossless-tab-optimization-thesis/dist",
+  "timestamp": "2026-12-06T23:42:25.110Z"
+}
