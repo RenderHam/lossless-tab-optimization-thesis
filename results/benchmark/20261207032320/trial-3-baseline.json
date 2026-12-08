@@ -1,0 +1,269 @@
+{
+  "config": {
+    "memory_source": "proc",
+    "memory_metric": "PSS",
+    "tabs": 50,
+    "warmup_seconds": 15,
+    "sample_interval_seconds": 2,
+    "sample_count": 30
+  },
+  "stats": {
+    "rss_bytes": {
+      "mean": 9421457134
+    },
+    "pss_bytes": {
+      "mean": 2649294028
+    },
+    "cpu_percent": {
+      "mean": 3.634328531190343
+    },
+    "processes": {
+      "mean": 62.266666666666666
+    }
+  },
+  "samples": [
+    {
+      "index": 0,
+      "time": 1796614319.49,
+      "processes": 66,
+      "rss_bytes": 9807724544,
+      "pss_bytes": 2914885632,
+      "cpu_percent": null
+    },
+    {
+      "index": 1,
+      "time": 1796614321.547,
+      "processes": 66,
+      "rss_bytes": 9804038144,
+      "pss_bytes": 2913107968,
+      "cpu_percent": 7.292173344801774
+    },
+    {
+      "index": 2,
+      "time": 1796614323.628,
+      "processes": 66,
+      "rss_bytes": 9804038144,
+      "pss_bytes": 2913172480,
+      "cpu_percent": 0.4805381820864719
+    },
+    {
+      "index": 3,
+      "time": 1796614325.715,
+      "processes": 65,
+      "rss_bytes": 9673682944,
+      "pss_bytes": 2897313792,
+      "cpu_percent": 2.3957835437936565
+    },
+    {
+      "index": 4,
+      "time": 1796614327.797,
+      "processes": 65,
+      "rss_bytes": 9673617408,
+      "pss_bytes": 2897266688,
+      "cpu_percent": 2.4015369638688555
+    },
+    {
+      "index": 5,
+      "time": 1796614329.877,
+      "processes": 65,
+      "rss_bytes": 9673654272,
+      "pss_bytes": 2897303552,
+      "cpu_percent": 0
+    },
+    {
+      "index": 6,
+      "time": 1796614331.931,
+      "processes": 65,
+      "rss_bytes": 9673654272,
+      "pss_bytes": 2897303552,
+      "cpu_percent": 0
+    },
+    {
+      "index": 7,
+      "time": 1796614334.011,
+      "processes": 65,
+      "rss_bytes": 9673764864,
+      "pss_bytes": 2897369088,
+      "cpu_percent": 0.4807692484037314
+    },
+    {
+      "index": 8,
+      "time": 1796614336.091,
+      "processes": 62,
+      "rss_bytes": 9400598528,
+      "pss_bytes": 2571676672,
+      "cpu_percent": 66.34614867483405
+    },
+    {
+      "index": 9,
+      "time": 1796614338.143,
+      "processes": 62,
+      "rss_bytes": 9400598528,
+      "pss_bytes": 2571676672,
+      "cpu_percent": 0
+    },
+    {
+      "index": 10,
+      "time": 1796614340.195,
+      "processes": 62,
+      "rss_bytes": 9400598528,
+      "pss_bytes": 2571676672,
+      "cpu_percent": 0
+    },
+    {
+      "index": 11,
+      "time": 1796614342.273,
+      "processes": 61,
+      "rss_bytes": 9286459392,
+      "pss_bytes": 2557209600,
+      "cpu_percent": -2.4061596895004906
+    },
+    {
+      "index": 12,
+      "time": 1796614344.35,
+      "processes": 61,
+      "rss_bytes": 9286995968,
+      "pss_bytes": 2553017344,
+      "cpu_percent": 3.3702457043042555
+    },
+    {
+      "index": 13,
+      "time": 1796614346.428,
+      "processes": 61,
+      "rss_bytes": 9286995968,
+      "pss_bytes": 2553017344,
+      "cpu_percent": 0
+    },
+    {
+      "index": 14,
+      "time": 1796614348.505,
+      "processes": 61,
+      "rss_bytes": 9286995968,
+      "pss_bytes": 2553017344,
+      "cpu_percent": 0
+    },
+    {
+      "index": 15,
+      "time": 1796614350.585,
+      "processes": 61,
+      "rss_bytes": 9286975488,
+      "pss_bytes": 2552994816,
+      "cpu_percent": 0
+    },
+    {
+      "index": 16,
+      "time": 1796614352.636,
+      "processes": 61,
+      "rss_bytes": 9286975488,
+      "pss_bytes": 2552996864,
+      "cpu_percent": 0
+    },
+    {
+      "index": 17,
+      "time": 1796614354.688,
+      "processes": 61,
+      "rss_bytes": 9286975488,
+      "pss_bytes": 2552996864,
+      "cpu_percent": 0
+    },
+    {
+      "index": 18,
+      "time": 1796614356.766,
+      "processes": 61,
+      "rss_bytes": 9286975488,
+      "pss_bytes": 2552996864,
+      "cpu_percent": 0
+    },
+    {
+      "index": 19,
+      "time": 1796614358.844,
+      "processes": 61,
+      "rss_bytes": 9286975488,
+      "pss_bytes": 2552996864,
+      "cpu_percent": 0
+    },
+    {
+      "index": 20,
+      "time": 1796614360.924,
+      "processes": 61,
+      "rss_bytes": 9286975488,
+      "pss_bytes": 2552996864,
+      "cpu_percent": 0
+    },
+    {
+      "index": 21,
+      "time": 1796614363.001,
+      "processes": 61,
+      "rss_bytes": 9286975488,
+      "pss_bytes": 2552996864,
+      "cpu_percent": 0
+    },
+    {
+      "index": 22,
+      "time": 1796614365.078,
+      "processes": 61,
+      "rss_bytes": 9280811008,
+      "pss_bytes": 2546371584,
+      "cpu_percent": 0.9629272335525997
+    },
+    {
+      "index": 23,
+      "time": 1796614367.155,
+      "processes": 61,
+      "rss_bytes": 9281933312,
+      "pss_bytes": 2546734080,
+      "cpu_percent": 1.4443910161303586
+    },
+    {
+      "index": 24,
+      "time": 1796614369.232,
+      "processes": 61,
+      "rss_bytes": 9321492480,
+      "pss_bytes": 2559144960,
+      "cpu_percent": 17.814153820723522
+    },
+    {
+      "index": 25,
+      "time": 1796614371.309,
+      "processes": 61,
+      "rss_bytes": 9323687936,
+      "pss_bytes": 2559557632,
+      "cpu_percent": 1.9258546881738114
+    },
+    {
+      "index": 26,
+      "time": 1796614373.386,
+      "processes": 61,
+      "rss_bytes": 9323450368,
+      "pss_bytes": 2559320064,
+      "cpu_percent": 0.48146367204345286
+    },
+    {
+      "index": 27,
+      "time": 1796614375.463,
+      "processes": 61,
+      "rss_bytes": 9323507712,
+      "pss_bytes": 2559377408,
+      "cpu_percent": 0.9629272335525997
+    },
+    {
+      "index": 28,
+      "time": 1796614377.54,
+      "processes": 61,
+      "rss_bytes": 9323253760,
+      "pss_bytes": 2559123456,
+      "cpu_percent": 0.9629273440869912
+    },
+    {
+      "index": 29,
+      "time": 1796614379.624,
+      "processes": 61,
+      "rss_bytes": 9323331584,
+      "pss_bytes": 2559201280,
+      "cpu_percent": 0.479846423664291
+    }
+  ],
+  "name": "trial-3-baseline",
+  "extension": null,
+  "timestamp": "2026-12-07T03:32:59.625Z"
+}

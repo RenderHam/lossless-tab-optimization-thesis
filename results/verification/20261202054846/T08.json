@@ -1,0 +1,243 @@
+{
+  "test": "T08",
+  "name": "freeze/restore latency and spikes",
+  "run": "20261202054846",
+  "started": "2026-12-02T05:58:49.610Z",
+  "finished": "2026-12-02T05:59:19.638Z",
+  "threshold": "freeze p95 <= 2000ms; restore p95 <= 5000ms; maxBatchMs <= 50ms",
+  "result": "pass",
+  "metrics": {
+    "freeze_total_ms_p95": 13.700000000186265,
+    "restore_total_ms_p95": 165.09999999962747,
+    "max_batch_ms": 0,
+    "freeze_peak_cpu_pct": null,
+    "restore_peak_cpu_pct": null,
+    "rows": [
+      {
+        "phase": "freeze",
+        "url": "http://x119.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 4.900000000372529,
+          "compressMs": 2.1999999997206032,
+          "storeMs": 0.8000000002793968,
+          "totalMs": 13.700000000186265
+        },
+        "wall_ms": 19,
+        "peak_pss": 1352757248,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1289562112
+      },
+      {
+        "phase": "restore",
+        "url": "http://x119.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 154.89999999990687,
+        "wall_ms": 159,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1289674752,
+        "peak_cpu_pct": null
+      },
+      {
+        "phase": "freeze",
+        "url": "http://x120.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 4.599999999627471,
+          "compressMs": 1.5,
+          "storeMs": 0.8000000002793968,
+          "totalMs": 12.5
+        },
+        "wall_ms": 18,
+        "peak_pss": 1346478080,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1285306368
+      },
+      {
+        "phase": "restore",
+        "url": "http://x120.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 156.29999999981374,
+        "wall_ms": 161,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1285062656,
+        "peak_cpu_pct": null
+      },
+      {
+        "phase": "freeze",
+        "url": "http://x121.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 4.5,
+          "compressMs": 1.8999999999068677,
+          "storeMs": 0.7999999998137355,
+          "totalMs": 12.799999999813735
+        },
+        "wall_ms": 18,
+        "peak_pss": 1333399552,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1273085952
+      },
+      {
+        "phase": "restore",
+        "url": "http://x121.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 153.89999999990687,
+        "wall_ms": 158,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1270538240,
+        "peak_cpu_pct": null
+      },
+      {
+        "phase": "freeze",
+        "url": "http://x122.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 3.8999999999068677,
+          "compressMs": 1.7999999998137355,
+          "storeMs": 0.8999999999068677,
+          "totalMs": 12.699999999720603
+        },
+        "wall_ms": 17,
+        "peak_pss": 1323134976,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1256269824
+      },
+      {
+        "phase": "restore",
+        "url": "http://x122.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 165.09999999962747,
+        "wall_ms": 170,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1252278272,
+        "peak_cpu_pct": null
+      },
+      {
+        "phase": "freeze",
+        "url": "http://x123.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 4.5,
+          "compressMs": 1.7000000001862645,
+          "storeMs": 0.8999999999068677,
+          "totalMs": 11.799999999813735
+        },
+        "wall_ms": 16,
+        "peak_pss": 1311825920,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1249372160
+      },
+      {
+        "phase": "restore",
+        "url": "http://x123.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 153.89999999990687,
+        "wall_ms": 157,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1248452608,
+        "peak_cpu_pct": null
+      },
+      {
+        "phase": "freeze",
+        "url": "http://x124.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 3.8999999999068677,
+          "compressMs": 1.5,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 11.800000000279397
+        },
+        "wall_ms": 17,
+        "peak_pss": 1304629248,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1245851648
+      },
+      {
+        "phase": "restore",
+        "url": "http://x124.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 158.09999999962747,
+        "wall_ms": 162,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1244680192,
+        "peak_cpu_pct": null
+      },
+      {
+        "phase": "freeze",
+        "url": "http://x125.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 4.100000000093132,
+          "compressMs": 1.7000000001862645,
+          "storeMs": 0.6999999997206032,
+          "totalMs": 12
+        },
+        "wall_ms": 17,
+        "peak_pss": 1302654976,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1238222848
+      },
+      {
+        "phase": "restore",
+        "url": "http://x125.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 163.59999999962747,
+        "wall_ms": 168,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1236369408,
+        "peak_cpu_pct": null
+      },
+      {
+        "phase": "freeze",
+        "url": "http://x126.lto.test:8123/medium.html",
+        "ok": true,
+        "timings": {
+          "captureMs": 4.100000000093132,
+          "compressMs": 1.3999999999068677,
+          "storeMs": 0.7999999998137355,
+          "totalMs": 11.600000000093132
+        },
+        "wall_ms": 16,
+        "peak_pss": 1292976128,
+        "peak_cpu_pct": null,
+        "baseline_pss": 1234118656
+      },
+      {
+        "phase": "restore",
+        "url": "http://x126.lto.test:8123/medium.html",
+        "ok": true,
+        "totalMs": 153,
+        "wall_ms": 156,
+        "mode": "overlay",
+        "maxBatchMs": 0,
+        "formApplied": 4,
+        "peak_pss": 1233256448,
+        "peak_cpu_pct": null
+      }
+    ]
+  },
+  "notes": [
+    "peak CPU/PSS recorded as spike evidence (no thesis threshold)"
+  ],
+  "artifacts": [],
+  "config": {
+    "tabs": 8,
+    "fixture": "medium.html",
+    "sampler_interval_s": 0.5
+  }
+}

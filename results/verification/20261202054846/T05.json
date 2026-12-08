@@ -1,0 +1,197 @@
+{
+  "test": "T05",
+  "name": "per-tab memory saving",
+  "run": "20261202054846",
+  "started": "2026-12-02T05:52:34.622Z",
+  "finished": "2026-12-02T05:54:17.293Z",
+  "threshold": "mean >= 70% and p10 >= 60% (claim: 90%)",
+  "result": "pass",
+  "metrics": {
+    "tabs_attempted": 8,
+    "tabs_attributed": 8,
+    "mean_saved_pct": 100,
+    "p10_saved_pct": 100,
+    "mean_tree_saved_pct": 86.6,
+    "renderers_exited": 8,
+    "memory_metric": "Working Set (RSS)",
+    "rows": [
+      {
+        "url": "http://x059.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 11996,
+        "renderer_exited": true,
+        "tab_pss_bytes": 97906688,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 1632173260,
+        "tree_pss_after": 1536515276,
+        "tree_saved_bytes": 95657984,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 97.7,
+        "wall_ms": 5897,
+        "timings": {
+          "captureMs": 18.299999999813735,
+          "compressMs": 14.300000000279397,
+          "storeMs": 1.3999999999068677,
+          "totalMs": 40.299999999813735
+        },
+        "attributed": true
+      },
+      {
+        "url": "http://x060.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 11988,
+        "renderer_exited": true,
+        "tab_pss_bytes": 98033664,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 1516618547,
+        "tree_pss_after": 1428032716,
+        "tree_saved_bytes": 88585831,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 90.36,
+        "wall_ms": 6003,
+        "timings": {
+          "captureMs": 25,
+          "compressMs": 17.399999999906868,
+          "storeMs": 1.7000000001862645,
+          "totalMs": 52.5
+        },
+        "attributed": true
+      },
+      {
+        "url": "http://x061.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 9708,
+        "renderer_exited": true,
+        "tab_pss_bytes": 97218560,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 1416604876,
+        "tree_pss_after": 1337379225,
+        "tree_saved_bytes": 79225651,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 81.49,
+        "wall_ms": 5873,
+        "timings": {
+          "captureMs": 17.399999999906868,
+          "compressMs": 13.799999999813735,
+          "storeMs": 2.2000000001862645,
+          "totalMs": 39.299999999813735
+        },
+        "attributed": true
+      },
+      {
+        "url": "http://x062.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 2256,
+        "renderer_exited": true,
+        "tab_pss_bytes": 100691968,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 1307349811,
+        "tree_pss_after": 1226353049,
+        "tree_saved_bytes": 80996762,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 80.44,
+        "wall_ms": 5864,
+        "timings": {
+          "captureMs": 17.899999999906868,
+          "compressMs": 13.799999999813735,
+          "storeMs": 1.8000000002793968,
+          "totalMs": 40.5
+        },
+        "attributed": true
+      },
+      {
+        "url": "http://x063.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 11268,
+        "renderer_exited": true,
+        "tab_pss_bytes": 101163008,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 1211886796,
+        "tree_pss_after": 1124232396,
+        "tree_saved_bytes": 87654400,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 86.65,
+        "wall_ms": 5863,
+        "timings": {
+          "captureMs": 18,
+          "compressMs": 13.199999999720603,
+          "storeMs": 1.400000000372529,
+          "totalMs": 38.59999999962747
+        },
+        "attributed": true
+      },
+      {
+        "url": "http://x064.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 12244,
+        "renderer_exited": true,
+        "tab_pss_bytes": 101072896,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 1111085056,
+        "tree_pss_after": 1020526592,
+        "tree_saved_bytes": 90558464,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 89.6,
+        "wall_ms": 5801,
+        "timings": {
+          "captureMs": 17.09999999962747,
+          "compressMs": 12.900000000372529,
+          "storeMs": 1.599999999627471,
+          "totalMs": 38.799999999813735
+        },
+        "attributed": true
+      },
+      {
+        "url": "http://x065.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 10604,
+        "renderer_exited": true,
+        "tab_pss_bytes": 97398784,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 1002531225,
+        "tree_pss_after": 921915392,
+        "tree_saved_bytes": 80615833,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 82.77,
+        "wall_ms": 5827,
+        "timings": {
+          "captureMs": 16.399999999906868,
+          "compressMs": 13.199999999720603,
+          "storeMs": 1.2000000001862645,
+          "totalMs": 36.799999999813735
+        },
+        "attributed": true
+      },
+      {
+        "url": "http://x066.lto.test:8123/heavy.html",
+        "ok": true,
+        "renderer_pid": 7840,
+        "renderer_exited": true,
+        "tab_pss_bytes": 101146624,
+        "tab_pss_after_bytes": 0,
+        "tree_pss_before": 904708096,
+        "tree_pss_after": 819981516,
+        "tree_saved_bytes": 84726580,
+        "process_saved_pct": 100,
+        "tree_saved_pct": 83.77,
+        "wall_ms": 5833,
+        "timings": {
+          "captureMs": 17.399999999906868,
+          "compressMs": 13.399999999906868,
+          "storeMs": 1.8000000002793968,
+          "totalMs": 39
+        },
+        "attributed": true
+      }
+    ]
+  },
+  "notes": [
+    "0 tab(s) unattributed or failed"
+  ],
+  "artifacts": [],
+  "config": {
+    "tabs": 8,
+    "fixture": "heavy.html",
+    "attribution": "per-renderer Working Set (RSS)"
+  }
+}
