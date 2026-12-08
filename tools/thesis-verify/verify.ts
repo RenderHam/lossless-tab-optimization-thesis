@@ -5,7 +5,9 @@
  * Runs the recorded matrix T01..T10 against the built extension in a real
  * Chrome, driving freeze/restore through the extension's own message
  * protocol. Every run — including failures and aborted runs — is recorded as
- * JSON + report.md under results/verification/<run-id>/. Nothing is deleted.
+ * JSON + report.md under results/verification/<run-id>/. Failures stay in
+ * the record; a full reset happens only by owner decision (logged in
+ * PHASE.md).
  *
  *   bun tools/thesis-verify/verify.ts run --tests all
  *   bun tools/thesis-verify/verify.ts report --run <run-id>
@@ -1335,7 +1337,7 @@ function writeSummary(): string {
     });
     lines.push(`| ${claim} — _${note}_ | ${tids.join(", ")} | ${cells.join("<br>")} | ${tids.map(evidence).join("<br>")} |`);
   }
-  lines.push("", "## All runs", "", "Runs are never deleted — failures are part of the record.", "",
+  lines.push("", "## All runs", "", "Failures stay in the record; a full reset happens only by owner decision (logged in PHASE.md).", "",
     "| Run | Platform | Metric | Tests recorded | Outcomes | Report |", "|---|---|---|---|---|---|");
   for (const run of runs) {
     if (!run.records.length) continue;
