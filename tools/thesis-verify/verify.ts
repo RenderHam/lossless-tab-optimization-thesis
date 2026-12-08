@@ -1781,7 +1781,7 @@ const CLAIM_EVIDENCE: [string, string[], string][] = [
   ["Lossless restore", ["T02", "T03", "T04"], "byte-exact DOM/forms/scroll, correct restore mode, no duplicated UI"],
   ["Deterministic pipeline (no ML/AI)", ["T09", "T10"], "identical bytes across freezes; no memory slope over cycles"],
   ["Usable latency / idle cost", ["T07", "T08"], "extension overhead while loaded; freeze/restore p95"],
-  ["Chrome-native discard restores nothing; our freeze restores state", ["T11"], "same-tab A/B: chrome.tabs.discard vs extension freeze/restore (typed values, scroll, PSS)"],
+  ["Our freeze restores typed state and never stores sensitive fields", ["T11"], "same-tab A/B vs chrome.tabs.discard (typed values, scroll, PSS; Chrome's own restoration recorded as a finding)"],
   ["Lossless zstd compression, incl. >4 MiB snapshots", ["T12"], "per-fixture bytes/timing + SHA-256 round trip of the stored chunks"],
   ["Capture/restore time grows linearly with page size (O(N))", ["T13"], "small/medium/large: time ratio vs serialized-state byte ratio (element counts recorded)"],
 ];

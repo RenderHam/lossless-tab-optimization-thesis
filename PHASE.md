@@ -205,6 +205,23 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   `results/verification/SUMMARY.md` reports the latest record per test.
 - Owner will provide manual-intervention test results separately; those are
   recorded into the same `results/verification/` layout when received.
+- **Adviser-revision phase (2026-12-08/09):** Phase A (`ad8ea01`) — password
+  and credit-card fields are never captured and never restored, T02 asserts
+  their absence from the stored payload, and the pass bars now equal the
+  chapter's claims (T05 mean/p10 ≥ 90 %, T06 ≥ 80 %; older runs keep their
+  recorded bar strings — see the bar-history notes in the chapters). Phase B
+  (`851ab6b`, T11 bar corrected in `e67ddbe`) — new Linux-only tests T11
+  (same-tab A/B: Chrome's native `chrome.tabs.discard()` vs our freeze/restore),
+  T12 (per-fixture compression metrics + SHA-256 round trip incl. a generated
+  >4 MiB fixture), T13 (capture/restore timing on small/medium/large pages,
+  gated on per-pair time-ratio/state-size-ratio ≤ 5 = O(N) evidence).
+  Recorded runs: `20261208234157-linux` (T11 FAIL — the original bar wrongly
+  assumed Chrome restores nothing; the record shows Chrome 161 restores all
+  typed values incl. the password field and scroll after a 10 s hidden dwell —
+  kept as the "what Chrome restores by itself" finding; T12/T13 PASS) and
+  `20261208234914-linux` (T11 PASS after gating only our own claims).
+  Published as PR #12 / PR #13. T11–T13 skip on Windows before any run dir
+  exists (they record PSS) and are reported as Linux-only.
 
 ## How To Verify
 
