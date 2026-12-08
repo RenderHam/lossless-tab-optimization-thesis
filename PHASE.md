@@ -50,6 +50,13 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
 
 ## Verified State (verification suite complete)
 
+- **All recorded results were reset on 2026-12-08 (owner decision).** Every
+  verification run (including the `debug-*` / `diag-*` leftovers and the
+  interrupted run `20261207164720`) and every benchmark run was deleted for
+  a clean slate; the old data stays recoverable in git history, and
+  `results/verification/SUMMARY.md` was regenerated empty. The policy is now:
+  failures stay in the record, full resets happen only by owner decision.
+  Entries in this file that predate the reset are historical.
 - `bun run typecheck` → clean (extension and tooling)
 - `bun run build` → succeeds, output in `dist/`
 - `bun test` → 35/35 pass (22 extension contracts + 13 platform-layer tests)
@@ -92,10 +99,10 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   47.7 ms restore; without it 142.85 ms (SD 6.78). The extra samples make
   nearest-rank p95 and any normal-curve fit more precise than the old
   8-sample run.
-- **Run `20261207164720` is an interrupted run, kept on purpose.** A
-  `verify --help` typo started the full suite and it was stopped during T04.
-  T01–T03 passed and are recorded; runs are never deleted, so it keeps its
-  own `report.md` and a row in `SUMMARY.md`.
+- **Run `20261207164720` was an interrupted run.** A `verify --help` typo
+  started the full suite and it was stopped during T04. T01–T03 passed and
+  were recorded with their own `report.md`; the run was removed in the
+  2026-12-08 results reset below (still recoverable in git history).
 - **Chapter figures are real `.svg` image files.** `bun run figures -- --extract`
   converted every inline `<svg>` code block into `docs/figures/figure3-N.svg`
   (with a PNG companion) and rewrote the Markdown to embed the SVG.
