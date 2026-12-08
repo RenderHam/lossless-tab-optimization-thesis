@@ -111,8 +111,8 @@ With the extension (T06, run 20261125-081732):
 A frozen tab costs ~0 MiB; a live idle tab costs ~45 MiB until closed. The
 ~500 MiB baseline never shrinks, which caps any tree-level percentage —
 that honest boundary (light pages → 47.01 %) was recorded in run
-`20261125-072419` (removed in the 2026-12-08 results reset; recoverable in
-git history).
+`20261125-072419` (removed in the 2026-12-08 results reset; restored to
+the record the same day).
 
 | | Regular browsing | With the extension |
 |---|---|---|
