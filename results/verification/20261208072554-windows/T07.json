@@ -1,0 +1,34 @@
+{
+  "test": "T07",
+  "name": "extension idle memory overhead",
+  "run": "20261208072554-windows",
+  "started": "2026-12-08T07:33:06.686Z",
+  "finished": "2026-12-08T07:35:56.673Z",
+  "threshold": "extension/baseline Working Set (RSS) ratio <= 1.1 (extension loaded, no freeze used)",
+  "result": "pass",
+  "metrics": {
+    "baseline_pss_mean": 1079467349,
+    "extension_pss_mean": 1147471052,
+    "ratio": 1.063,
+    "delta_bytes": 68003703,
+    "memory_metric": "Working Set (RSS)",
+    "bench_memory_source": "powershell",
+    "baseline_cpu_mean": 0,
+    "extension_cpu_mean": 1.4698632212272198
+  },
+  "notes": [
+    "bench sessions use their own fresh profiles",
+    "Windows uses Working Set (RSS) because PSS does not exist there"
+  ],
+  "artifacts": [
+    "T07-baseline.json",
+    "T07-extension.json",
+    "T07-urls.txt"
+  ],
+  "config": {
+    "bench_tabs": 10,
+    "samples": 30,
+    "interval_s": 2,
+    "warmup_s": 15
+  }
+}
