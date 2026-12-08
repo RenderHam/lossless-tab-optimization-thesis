@@ -227,6 +227,12 @@ CI reviews every result PR.
 
 ## Known Notes
 
+- **Latency/distribution visualizer = this project's own tool** (owner
+  instruction, 2026-12-08): plot percentiles and distributions with
+  `bun run figures` (Vega-Lite monotone curves for Figure 3.8, plus the
+  asciichart/YouPlot text charts in each run's `figures/figures.md`).
+  External sites such as empiricalrulecalculators.com are optional
+  reference only — never the source of a thesis figure.
 - Imports are extensionless (`../shared/types`, not `../shared/types.ts`).
 - MV3 service worker has no `Worker` constructor: compression MUST run in
   the offscreen document. Bridge relays via `chrome.runtime.sendMessage`.

@@ -7,7 +7,7 @@
 > - **Goal:** Give that memory back **without** losing the page, typed form values, or scroll position.
 > - **Method:** Save a small blueprint of the page (freeze), compress it, let the browser close the tab's process, and rebuild the visible state only when the tab is opened again.
 > - **Headline result:** On Linux, 50 heavy tabs went from 2779.9 MiB to 553.9 MiB after freezing — **80.07 %** of whole-browser memory reclaimed (run `20261208-linux-baseline-1`, 2026-12-08).
-> - **Headline result (Windows):** The same 50-tab workload went from 5342 MiB to 771.2 MiB — **85.56 %** reclaimed by Working Set (run `20261208072554-windows`, 2026-12-08; the two operating systems use different memory metrics and are not compared with each other).
+> - **Headline result (Windows):** The same 50-tab workload went from 5342.2 MiB to 771.2 MiB — **85.56 %** reclaimed by Working Set (run `20261208072554-windows`, 2026-12-08; the two operating systems use different memory metrics and are not compared with each other).
 > - **Biggest limit:** The saved blueprint does not include the page's JavaScript heap, media position, or cross-origin frames.
 
 ## Key terms (read these before the chapters)
@@ -878,7 +878,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** A real reduction in whole-browser memory. It does **not** apply to light pages, where the fixed baseline dominates.
 
-**Real result (latest run):** 80.07 % of 2779.9 MiB (45.9 MiB/tab), run `20261208-linux-baseline-1`, 2026-12-08. Windows Working Set: 85.56 % of 5342 MiB (91.7 MiB/tab), run `20261208072554-windows`, 2026-12-08.
+**Real result (latest run):** 80.07 % of 2779.9 MiB (45.9 MiB/tab), run `20261208-linux-baseline-1`, 2026-12-08. Windows Working Set: 85.56 % of 5342.2 MiB (91.7 MiB/tab), run `20261208072554-windows`, 2026-12-08.
 
 **Common confusion to avoid:** PSS and Working Set are different rulers; do not compare the two percentages directly.
 
@@ -978,7 +978,7 @@ The table states the bar first, then the measured value. Values come from run `2
 | Claim | Threshold | Measured | Pass/Fail | How to read this row |
 |---|---|---|---|---|
 | 90 % per-tab reduction | Mean ≥ 70 %, p10 ≥ 60 % | Mean 100 %, p10 100 % (Linux and Windows) | PASS | One renderer's memory was fully reclaimed on both OSes; tree-level delta was 66.81 % (Linux PSS) and 87.34 % (Windows Working Set). |
-| 80 % across 50 tabs | ≥ 50 % | Linux 80.07 % of 2779.9 MiB; Windows 85.56 % of 5342 MiB | PASS | Heavy fixtures were needed; light pages gave 47.01 % in pre-reset run `20261125-072419` (removed in the 2026-12-08 reset). The two OS percentages use different metrics and are not compared. |
+| 80 % across 50 tabs | ≥ 50 % | Linux 80.07 % of 2779.9 MiB; Windows 85.56 % of 5342.2 MiB | PASS | Heavy fixtures were needed; light pages gave 47.01 % in pre-reset run `20261125-072419` (removed in the 2026-12-08 reset). The two OS percentages use different metrics and are not compared. |
 | Lossless restore | HTML/forms equal; scroll ±2 px; mode correct | All equal, max UI ratio 1 (Linux and Windows) | PASS | Visible state survived; JavaScript heap state did not. |
 | Deterministic, no AI | 1 SHA-256; slope ≤ 1 %/cycle | Linux 1 hash, −0.082 %/cycle; Windows 1 hash, −0.0693 %/cycle | PASS | Same content in, same bytes out; no upward drift over 20 cycles on either OS. |
 | Usable latency / idle cost | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; ρ ≤ 1.10 | Linux 19.2 ms / 149.7 ms, ρ = 1.0238; Windows 23.7 ms / 167.6 ms, ρ = 1.063 | PASS | Near-worst case is small and idle cost is low on both OSes; the four numbers come from two different memory metrics and are not compared. |
@@ -1025,7 +1025,7 @@ The figures below convert the recorded JSON evidence into thesis visuals. Values
 | Extension idle memory (MiB) | 4844.0 | 4869.3 | 4888.2 | (4844.0 + 4869.3 + 4888.2) / 3 | **4867.2** |
 | Idle overhead ratio | 1.0359 | 1.0376 | 1.0572 | (1.0359 + 1.0376 + 1.0572) / 3 | **1.0436** |
 | Extension frozen memory (MiB) | 671.5 | 660.2 | 649.1 | (671.5 + 660.2 + 649.1) / 3 | **660.3** |
-| Saving vs plain (%) | 85.6 | 85.9 | 86.0 | (85.6 + 85.9 + 86.0) / 3 | **85.8** |
+| Saving vs plain (%) | 85.64 | 85.93 | 85.96 | (85.64 + 85.93 + 85.96) / 3 | **85.8** |
 | Derived from means (%) | — | — | — | (4664.1 − 660.3) / 4664.1 | **85.8** |
 | Freeze p95 (ms) | 43.2 | 47.1 | 44.3 | (43.2 + 47.1 + 44.3) / 3 | **44.9** |
 | Restore p95 (ms) | 221.5 | 221.4 | 217.5 | (221.5 + 221.4 + 217.5) / 3 | **220.1** |
