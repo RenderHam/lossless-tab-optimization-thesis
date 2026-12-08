@@ -1,0 +1,32 @@
+{
+  "name": "trial-2-extension-frozen",
+  "timestamp": "2026-12-08T08:39:27.216Z",
+  "config": {
+    "memory_source": "powershell",
+    "memory_metric": "Working Set (RSS)",
+    "tabs": 50,
+    "trial": true
+  },
+  "stats": {
+    "pss_bytes": {
+      "mean": 692310016
+    },
+    "rss_bytes": {
+      "mean": 692310016
+    },
+    "cpu_percent": {
+      "mean": 0
+    }
+  },
+  "freeze": {
+    "before_pss": 5221634048,
+    "after_pss": 692310016,
+    "saved_bytes": 4529324032,
+    "saved_pct": 86.74,
+    "freeze_p95_ms": 47.09999999962747,
+    "restore_p95_ms": 221.3999999994412,
+    "processes_before": 66,
+    "processes_after": 9
+  },
+  "samples": []
+}
