@@ -1,0 +1,347 @@
+{
+  "name": "baseline",
+  "timestamp": "2026-12-08T04:16:56.852Z",
+  "chrome": "/usr/bin/google-chrome-unstable",
+  "extension": null,
+  "urls": [
+    "http://127.0.0.1:8123/medium.html?b=0",
+    "http://127.0.0.1:8123/medium.html?b=1",
+    "http://127.0.0.1:8123/medium.html?b=2",
+    "http://127.0.0.1:8123/medium.html?b=3",
+    "http://127.0.0.1:8123/medium.html?b=4",
+    "http://127.0.0.1:8123/medium.html?b=5",
+    "http://127.0.0.1:8123/medium.html?b=6",
+    "http://127.0.0.1:8123/medium.html?b=7",
+    "http://127.0.0.1:8123/medium.html?b=8",
+    "http://127.0.0.1:8123/medium.html?b=9"
+  ],
+  "config": {
+    "memory_source": "proc",
+    "memory_metric": "PSS",
+    "warmup_seconds": 15,
+    "sample_interval_seconds": 2,
+    "sample_count": 30
+  },
+  "stats": {
+    "rss_bytes": {
+      "mean": 2464248217
+    },
+    "pss_bytes": {
+      "mean": 451478050
+    },
+    "cpu_percent": {
+      "mean": 0.9016127583415853
+    },
+    "processes": {
+      "mean": 22.166666666666668
+    },
+    "gpu_util_percent": {
+      "mean": null
+    },
+    "gpu_memory_mib": {
+      "mean": null
+    }
+  },
+  "samples": [
+    {
+      "index": 0,
+      "time": 1796703348.15,
+      "processes": 26,
+      "rss_bytes": 2902319104,
+      "pss_bytes": 508410880,
+      "cpu_percent": null,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 1,
+      "time": 1796703350.178,
+      "processes": 26,
+      "rss_bytes": 2897051648,
+      "pss_bytes": 505153536,
+      "cpu_percent": 15.779093651952108,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 2,
+      "time": 1796703352.205,
+      "processes": 25,
+      "rss_bytes": 2768859136,
+      "pss_bytes": 490884096,
+      "cpu_percent": -1.9733596930740065,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 3,
+      "time": 1796703354.232,
+      "processes": 25,
+      "rss_bytes": 2768941056,
+      "pss_bytes": 490937344,
+      "cpu_percent": 5.920078382894092,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 4,
+      "time": 1796703356.259,
+      "processes": 25,
+      "rss_bytes": 2768883712,
+      "pss_bytes": 490908672,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 5,
+      "time": 1796703358.285,
+      "processes": 25,
+      "rss_bytes": 2768887808,
+      "pss_bytes": 490912768,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 6,
+      "time": 1796703360.313,
+      "processes": 25,
+      "rss_bytes": 2768887808,
+      "pss_bytes": 490912768,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 7,
+      "time": 1796703362.339,
+      "processes": 25,
+      "rss_bytes": 2768887808,
+      "pss_bytes": 490912768,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 8,
+      "time": 1796703364.363,
+      "processes": 22,
+      "rss_bytes": 2446508032,
+      "pss_bytes": 449262592,
+      "cpu_percent": 2.470355817360538,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 9,
+      "time": 1796703366.379,
+      "processes": 21,
+      "rss_bytes": 2334621696,
+      "pss_bytes": 435816448,
+      "cpu_percent": -0.9920634761073494,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 10,
+      "time": 1796703368.394,
+      "processes": 21,
+      "rss_bytes": 2334621696,
+      "pss_bytes": 435816448,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 11,
+      "time": 1796703370.417,
+      "processes": 21,
+      "rss_bytes": 2334621696,
+      "pss_bytes": 435816448,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 12,
+      "time": 1796703372.441,
+      "processes": 21,
+      "rss_bytes": 2334621696,
+      "pss_bytes": 435816448,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 13,
+      "time": 1796703374.463,
+      "processes": 21,
+      "rss_bytes": 2334638080,
+      "pss_bytes": 435832832,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 14,
+      "time": 1796703376.487,
+      "processes": 21,
+      "rss_bytes": 2334638080,
+      "pss_bytes": 435832832,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 15,
+      "time": 1796703378.511,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435887104,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 16,
+      "time": 1796703380.535,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435890176,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 17,
+      "time": 1796703382.558,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435890176,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 18,
+      "time": 1796703384.582,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435891200,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 19,
+      "time": 1796703386.605,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435891200,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 20,
+      "time": 1796703388.629,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435891200,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 21,
+      "time": 1796703390.652,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435891200,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 22,
+      "time": 1796703392.675,
+      "processes": 21,
+      "rss_bytes": 2334695424,
+      "pss_bytes": 435891200,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 23,
+      "time": 1796703394.699,
+      "processes": 21,
+      "rss_bytes": 2330640384,
+      "pss_bytes": 431273984,
+      "cpu_percent": 0.9881423269442108,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 24,
+      "time": 1796703396.722,
+      "processes": 21,
+      "rss_bytes": 2343411712,
+      "pss_bytes": 435148800,
+      "cpu_percent": 3.9545229819363854,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 25,
+      "time": 1796703398.745,
+      "processes": 21,
+      "rss_bytes": 2342625280,
+      "pss_bytes": 434370560,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 26,
+      "time": 1796703400.769,
+      "processes": 21,
+      "rss_bytes": 2341552128,
+      "pss_bytes": 433297408,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 27,
+      "time": 1796703402.792,
+      "processes": 21,
+      "rss_bytes": 2341552128,
+      "pss_bytes": 433297408,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 28,
+      "time": 1796703404.816,
+      "processes": 21,
+      "rss_bytes": 2341556224,
+      "pss_bytes": 433301504,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    },
+    {
+      "index": 29,
+      "time": 1796703406.84,
+      "processes": 21,
+      "rss_bytes": 2341556224,
+      "pss_bytes": 433301504,
+      "cpu_percent": 0,
+      "gpu_util_percent": null,
+      "gpu_memory_mib": null
+    }
+  ]
+}
