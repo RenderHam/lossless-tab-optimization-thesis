@@ -755,8 +755,8 @@ Each test answers one question a person would actually ask. The exact threshold 
 | T02 | Is restore byte-perfect? | After freeze and restore, is the page identical? | HTML and forms equal; scroll ±2 px |
 | T03 | Right restore mode every time? | Populated pages get overlay; empty pages get full rebuild. | All three checks correct |
 | T04 | No duplicated page content? | Did restore accidentally double the UI? | Element-count ratio ≤ 1.10 |
-| T05 | How much RAM does one frozen tab free? | Per-tab savings against the 90 % claim. | Mean ≥ 70 %, p10 ≥ 60 % |
-| T06 | How much RAM do 50 frozen tabs free? | Whole-browser savings against the 80 % claim. | ≥ 50 % |
+| T05 | How much RAM does one frozen tab free? | Per-tab savings against the 90 % claim. | Mean ≥ 90 %, p10 ≥ 90 % |
+| T06 | How much RAM do 50 frozen tabs free? | Whole-browser savings against the 80 % claim. | ≥ 80 % |
 | T07 | Is the extension heavy when idle? | Memory cost just by having it installed. | Ratio ρ ≤ 1.10 |
 | T08 | Is freeze/restore fast enough? | Near-worst-case latency and long-task budget. | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; batch ≤ 50 ms |
 | T09 | Is the pipeline deterministic? | Same page → same bytes every time. | 1 distinct SHA-256 |
@@ -854,7 +854,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **What we measure:** `saved_process` (percent, Section 3.7.2) and a conservative tree-level share.
 
-**Pass threshold:** Mean ≥ 70 %, percentile 10 ≥ 60 % — margin below the 90 % thesis claim.
+**Pass threshold:** Mean ≥ 90 %, percentile 10 ≥ 90 % — the pass bar is the thesis claim itself; there is no margin below it. (Bar history: runs recorded before 2026-12-09 were judged against 70 %/60 %, which their stored `threshold` string still shows; the achieved mean/p10 of 100 %/100 % clears both the old and the current bar.)
 
 **How to read a pass:** The renderer's memory was reclaimed. It does **not** say the whole browser fell by 100 %, because the fixed baseline remains.
 
@@ -874,7 +874,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **What we measure:** `saved_agg` (percent) from the whole-tree formula in Section 3.7.3.
 
-**Pass threshold:** ≥ 50 % — the thesis claim is about 80 % on heavy fixtures.
+**Pass threshold:** ≥ 80 % — the pass bar is the thesis claim itself. (Bar history: runs recorded before 2026-12-09 were judged against a 50 % bar, which their stored `threshold` string still shows; several of those — 59.73 % to 79.61 % — would not clear today's bar. The light-page run at 47.01 % fails both.)
 
 **How to read a pass:** A real reduction in whole-browser memory. It does **not** apply to light pages, where the fixed baseline dominates.
 
@@ -977,8 +977,8 @@ The table states the bar first, then the measured value. Values come from run `2
 
 | Claim | Threshold | Measured | Pass/Fail | How to read this row |
 |---|---|---|---|---|
-| 90 % per-tab reduction | Mean ≥ 70 %, p10 ≥ 60 % | Mean 100 %, p10 100 % (Linux and Windows) | PASS | One renderer's memory was fully reclaimed on both OSes; tree-level delta was 66.81 % (Linux PSS) and 87.34 % (Windows Working Set). |
-| 80 % across 50 tabs | ≥ 50 % | Linux 80.07 % of 2779.9 MiB; Windows 85.56 % of 5342.2 MiB | PASS | Heavy fixtures were needed; light pages gave 47.01 % in run `20261125-072419` (restored to the record on 2026-12-08). The two OS percentages use different metrics and are not compared. |
+| 90 % per-tab reduction | Mean ≥ 90 %, p10 ≥ 90 % | Mean 100 %, p10 100 % (Linux and Windows) | PASS | One renderer's memory was fully reclaimed on both OSes; tree-level delta was 66.81 % (Linux PSS) and 87.34 % (Windows Working Set). |
+| 80 % across 50 tabs | ≥ 80 % | Linux 80.07 % of 2779.9 MiB; Windows 85.56 % of 5342.2 MiB | PASS | Heavy fixtures were needed; light pages gave 47.01 % in run `20261125-072419` (restored to the record on 2026-12-08). The two OS percentages use different metrics and are not compared. |
 | Lossless restore | HTML/forms equal; scroll ±2 px; mode correct | All equal, max UI ratio 1 (Linux and Windows) | PASS | Visible state survived; JavaScript heap state did not. |
 | Deterministic, no AI | 1 SHA-256; slope ≤ 1 %/cycle | Linux 1 hash, −0.082 %/cycle; Windows 1 hash, −0.0693 %/cycle | PASS | Same content in, same bytes out; no upward drift over 20 cycles on either OS. |
 | Usable latency / idle cost | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; ρ ≤ 1.10 | Linux 19.2 ms / 149.7 ms, ρ = 1.0238; Windows 23.7 ms / 167.6 ms, ρ = 1.063 | PASS | Near-worst case is small and idle cost is low on both OSes; the four numbers come from two different memory metrics and are not compared. |

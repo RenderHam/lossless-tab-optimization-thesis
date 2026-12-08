@@ -222,6 +222,19 @@ export function buildLiveIdMap(
   return out;
 }
 
+/**
+ * Sensitive fields are never restored either — snapshots written before the
+ * skip-capture fix may still hold password/credit-card values, and those
+ * must not be re-applied to the page.
+ */
+function isSensitiveElement(el: Element): boolean {
+  if (el.tagName.toUpperCase() !== "INPUT") return false;
+  const input = el as HTMLInputElement;
+  const type = (input.type || "text").toLowerCase();
+  if (type === "password") return true;
+  return (input.autocomplete || "").toLowerCase().startsWith("cc-");
+}
+
 /** Re-apply captured form values, preferring stable BFS node identity. */
 export function restoreFormInputs(state: SerializedTabState, doc: Document = document): FormRestoreStats {
   const stats: FormRestoreStats = { applied: 0, missing: [] };
@@ -237,6 +250,7 @@ export function restoreFormInputs(state: SerializedTabState, doc: Document = doc
       if (!(key in state.formInputs) || nodeId < 0) continue;
       let el = doc.querySelector(`[data-lto-id="${nodeId}"]`);
       if (!el && byBfsId) el = byBfsId.get(nodeId) ?? null;
+      if (el && isSensitiveElement(el)) continue; // password / credit-card: never restored
       if (el && applyFormValue(el, state.formInputs[key])) {
         stats.applied++;
         handled.add(key);
@@ -247,6 +261,7 @@ export function restoreFormInputs(state: SerializedTabState, doc: Document = doc
   // 2. Fallback for older snapshots or pages that changed structure.
   const inputs = doc.querySelectorAll("input, textarea, select");
   inputs.forEach((el, index) => {
+    if (isSensitiveElement(el)) return; // password / credit-card: never restored
     const candidates = formKeysFor(el, index);
     const key = candidates.find((k) => !handled.has(k) && k in state.formInputs);
     if (!key) return;

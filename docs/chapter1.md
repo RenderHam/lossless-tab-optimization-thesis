@@ -39,8 +39,8 @@ Each claim has a pass threshold that is fixed before testing; Chapter 3 states t
 
 | # | Claim | Pass threshold |
 |---|---|---|
-| 1 | **Per-tab reclamation (claim: 90 %).** Freezing a tab returns most of its renderer's memory. | Mean ≥ 70 %, 10th percentile ≥ 60 % |
-| 2 | **Whole-browser reclamation (claim: 80 %).** Freezing 50 heavy tabs returns most of the browser's memory. | ≥ 50 % |
+| 1 | **Per-tab reclamation (claim: 90 %).** Freezing a tab returns most of its renderer's memory. | Mean ≥ 90 %, 10th percentile ≥ 90 % |
+| 2 | **Whole-browser reclamation (claim: 80 %).** Freezing 50 heavy tabs returns most of the browser's memory. | ≥ 80 % |
 | 3 | **Lossless restore.** The restored HTML, form values, and scroll position match the captured state. | Byte-equal HTML and forms; scroll within ±2 px; correct restore mode; no duplicated UI |
 | 4 | **Deterministic, no AI.** The same page always produces the same saved bytes; there is no machine learning and no randomness, and memory does not drift with use. | 1 distinct hash; leak slope ≤ 1 %/cycle over 20 cycles |
 | 5 | **Usable speed and low idle cost.** Freeze and restore are fast enough to use, and merely loading the extension costs little memory. | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; idle overhead ratio ρ ≤ 1.10 |

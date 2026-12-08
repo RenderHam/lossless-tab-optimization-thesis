@@ -158,6 +158,21 @@ export function captureDOMTree(root: Element): {
   return { nodes, truncated, ids };
 }
 
+/**
+ * Sensitive fields are never captured: passwords and credit-card data must
+ * not be written to IndexedDB (even encrypted-at-rest local storage holds
+ * them for as long as the snapshot lives). After restore these fields show
+ * the server-rendered value again; the user retypes them.
+ */
+export function isSensitiveField(el: Element): boolean {
+  if (el.tagName.toUpperCase() !== "INPUT") return false;
+  const input = el as HTMLInputElement;
+  const type = (input.type || "text").toLowerCase();
+  if (type === "password") return true;
+  const ac = (input.autocomplete || "").toLowerCase();
+  return ac.startsWith("cc-");
+}
+
 export function captureFormInputs(doc: Document, ids: Map<Element, number>): {
   values: Record<string, FormValue>;
   nodeIds: Record<string, number>;
@@ -167,6 +182,7 @@ export function captureFormInputs(doc: Document, ids: Map<Element, number>): {
   const inputs = doc.querySelectorAll("input, textarea, select");
   inputs.forEach((el, index) => {
     const key = getFormKey(el, index);
+    if (isSensitiveField(el)) return; // never stored: password / credit-card
     nodeIds[key] = ids.get(el) ?? -1;
     const tag = el.tagName.toUpperCase();
     if (tag === "INPUT") {
@@ -174,8 +190,6 @@ export function captureFormInputs(doc: Document, ids: Map<Element, number>): {
       const type = (input.type || "text").toLowerCase();
       if (type === "checkbox" || type === "radio") {
         values[key] = input.checked;
-      } else if (type === "password") {
-        values[key] = input.value; // preserved losslessly; stored only in local IndexedDB
       } else {
         values[key] = input.value;
       }

@@ -40,9 +40,9 @@ const CDP_PORT = 9226;
 const THRESHOLDS: Record<string, number> = {
   T01_freeze_success_rate: 0.95,
   T04_element_ratio_max: 1.10,
-  T05_per_tab_mean_pct: 70.0,
-  T05_per_tab_p10_pct: 60.0,
-  T06_aggregate_pct: 50.0,
+  T05_per_tab_mean_pct: 90.0,
+  T05_per_tab_p10_pct: 90.0,
+  T06_aggregate_pct: 80.0,
   T07_overhead_ratio_max: 1.10,
   T08_freeze_p95_ms: 2000.0,
   T08_restore_p95_ms: 5000.0,
@@ -90,9 +90,21 @@ function firstDiff(a: string, b: string): string {
     ` (len ${a.length} vs ${b.length})`;
 }
 
+// Sensitive fields (password, credit-card) are deliberately not captured by
+// the extension — after restore they show the server-rendered value again.
+// The fidelity comparison therefore excludes them, and records which ones.
+function isSensitiveFormEntry(f: any): boolean {
+  const type = String(f.type ?? "").toLowerCase();
+  if (type === "password") return true;
+  return String(f.ac ?? "").toLowerCase().startsWith("cc-");
+}
+
 function compareSnapshots(a: any, b: any, scrollTol = 2): Record<string, any> {
   const htmlOk = a.html === b.html;
-  const formsOk = JSON.stringify(a.forms) === JSON.stringify(b.forms);
+  const sensitiveIds = [...(a.forms ?? []), ...(b.forms ?? [])]
+    .filter(isSensitiveFormEntry).map((f: any) => f.id || f.name || `#${f.i}`).filter((v: string, i: number, arr: string[]) => arr.indexOf(v) === i);
+  const formsOf = (s: any) => JSON.stringify((s.forms ?? []).filter((f: any) => !isSensitiveFormEntry(f)));
+  const formsOk = formsOf(a) === formsOf(b);
   const scrollDelta = Math.max(Math.abs(a.scroll[0] - b.scroll[0]), Math.abs(a.scroll[1] - b.scroll[1]));
   return {
     html_equal: htmlOk,
@@ -103,8 +115,9 @@ function compareSnapshots(a: any, b: any, scrollTol = 2): Record<string, any> {
     elements_before: a.elements,
     elements_after: b.elements,
     html_diff: htmlOk ? "" : firstDiff(a.html, b.html),
-    forms_before: a.forms,
-    forms_after: b.forms,
+    forms_before: (a.forms ?? []).filter((f: any) => !isSensitiveFormEntry(f)),
+    forms_after: (b.forms ?? []).filter((f: any) => !isSensitiveFormEntry(f)),
+    sensitive_fields_excluded: sensitiveIds,
   };
 }
 
@@ -122,7 +135,7 @@ const SNAPSHOT_JS = `(() => {
     if (tag === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')) v = el.checked;
     else if (tag === 'SELECT') v = el.multiple ? [...el.selectedOptions].map(o => o.value) : el.value;
     else v = el.value;
-    return { i, tag, type: el.type || '', id: el.id || '', name: el.name || '', v };
+    return { i, tag, type: el.type || '', ac: el.autocomplete || '', id: el.id || '', name: el.name || '', v };
   });
   return {
     url: location.href, title: document.title, html: root.outerHTML, forms,
@@ -138,6 +151,7 @@ const TYPING_JS = `(() => {
   set('f-name', 'typed-name-42');
   set('f-nick', 'typed-nick-7');
   set('f-pw', 'typed-secret');
+  set('f-cc', 'typed-cc-4242');
   const agree = document.getElementById('f-agree');
   if (agree) agree.checked = false;
   const radios = document.querySelectorAll('input[name="plan"]');
@@ -644,6 +658,18 @@ async function t02(ctx: Harness): Promise<void> {
       try { await (await ctx.pageFor(url)).screenshot(join(ctx.runDir, `T02-before-${url.split("/")[2].split(".")[0]}.png`)); } catch { /* optional */ }
     }
     for (const url of urls) await ctx.freezeUrl(url);
+    // Read the stored payload back and prove the typed secrets were never
+    // written: neither the password nor the credit-card value may appear in
+    // the compressed snapshot that lands in IndexedDB.
+    const formTid = await ctx.tabId(uForm);
+    const storedB64 = await ctx.ext!.chunksB64(formTid);
+    const storedJson = Buffer.from(await ctx.ext!.decompressB64(storedB64), "base64").toString("utf8");
+    const storedState = JSON.parse(storedJson);
+    const storedFormKeys = Object.keys(storedState.formInputs ?? {});
+    const secrets = ["typed-secret", "typed-cc-4242"];
+    const leakedSecrets = secrets.filter((s) => storedJson.includes(s));
+    const storedSensitiveKeys = storedFormKeys.filter((k) => k === "#f-pw" || k === "#f-cc");
+    const secretsNotStored = leakedSecrets.length === 0 && storedSensitiveKeys.length === 0;
     const restores: Record<string, any> = {};
     for (const url of urls) restores[url] = (await ctx.restoreUrl(url))[1];
     await sleep(500);
@@ -659,10 +685,13 @@ async function t02(ctx: Harness): Promise<void> {
     for (const [url, c] of Object.entries(comparisons)) {
       if (!(c.html_equal && c.forms_equal && c.scroll_ok)) notes.push(`${url}: ${c.html_diff || "forms/scroll mismatch"}`);
     }
-    ctx.record("T02", allOk && restoreOk ? "pass" : "fail", {
+    if (!secretsNotStored) notes.push(`sensitive data in stored payload: keys=${storedSensitiveKeys.join(",") || "none"} secrets=${leakedSecrets.join(",") || "none"}`);
+    ctx.record("T02", allOk && restoreOk && secretsNotStored ? "pass" : "fail", {
       tabs: urls, comparisons, restore_responses: restores,
+      sensitive_fields_not_stored: secretsNotStored,
+      stored_form_keys: storedFormKeys,
     }, {
-      threshold: "html == AND form values == AND scroll ±2px for every tab",
+      threshold: "html == AND form values == AND scroll ±2px for every tab AND password/credit-card absent from stored payload",
       config: { fixture: ["form.html", "dynamic.html"] }, started, notes,
       artifacts: readdirSync(ctx.runDir).filter((f) => f.startsWith("T02-") && f.endsWith(".png")).sort(),
     });
@@ -849,7 +878,7 @@ async function t05(ctx: Harness): Promise<void> {
       renderers_exited: good.filter((r) => r.renderer_exited).length,
       memory_metric: ctx.sampler!.memoryMetric, rows,
     }, {
-      threshold: `mean >= ${THRESHOLDS.T05_per_tab_mean_pct}% and p10 >= ${THRESHOLDS.T05_per_tab_p10_pct}% (claim: 90%)`,
+      threshold: `mean >= ${THRESHOLDS.T05_per_tab_mean_pct}% and p10 >= ${THRESHOLDS.T05_per_tab_p10_pct}% (pass bar = 90% claim)`,
       config: { tabs: n, fixture: "heavy.html", attribution: `per-renderer ${ctx.sampler!.memoryMetric}` },
       started, notes: [`${rows.length - good.length} tab(s) unattributed or failed`],
     });
@@ -909,7 +938,7 @@ async function t06(ctx: Harness): Promise<void> {
       processes_before: before.processes, processes_after: after.processes,
       freeze_total_ms_p95: p95(freezeRows.map((r) => r.totalMs)), rows: freezeRows,
     }, {
-      threshold: `aggregate saving >= ${THRESHOLDS.T06_aggregate_pct}% (claim: 80%)`,
+      threshold: `aggregate saving >= ${THRESHOLDS.T06_aggregate_pct}% (pass bar = 80% claim)`,
       config: { tabs: n, fixture: "heavy.html (+24 MiB deterministic heap)", sites: "distinct subdomains of lto.test" },
       started,
       notes: [

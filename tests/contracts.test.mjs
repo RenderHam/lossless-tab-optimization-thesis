@@ -106,6 +106,29 @@ describe("deterministic contracts", () => {
     assert.match(sharedSrc, /MSG_PING/);
     assert.doesNotMatch(bgSrc, /from "\.\.\/content\/content"/);
   });
+  it("password and credit-card fields are never captured or restored", () => {
+    // Capture side: content.ts must skip sensitive inputs entirely.
+    assert.match(contentSrc, /export function isSensitiveField/);
+    assert.match(contentSrc, /if \(isSensitiveField\(el\)\) return;/);
+    assert.doesNotMatch(contentSrc, /preserved losslessly/);
+    // Restore side: even a pre-fix snapshot holding a password must not
+    // re-apply it to the page.
+    assert.match(restSrc, /function isSensitiveElement/);
+    assert.match(restSrc, /isSensitiveElement\(el\)\) (?:return|continue)/);
+    // The predicate itself, mirrored: password type and cc-* autocomplete.
+    const sensitive = (el) => {
+      if (el.tagName.toUpperCase() !== "INPUT") return false;
+      const type = (el.type || "text").toLowerCase();
+      if (type === "password") return true;
+      return (el.autocomplete || "").toLowerCase().startsWith("cc-");
+    };
+    assert.equal(sensitive({ tagName: "INPUT", type: "password", autocomplete: "" }), true);
+    assert.equal(sensitive({ tagName: "INPUT", type: "text", autocomplete: "cc-number" }), true);
+    assert.equal(sensitive({ tagName: "INPUT", type: "text", autocomplete: "cc-exp" }), true);
+    assert.equal(sensitive({ tagName: "INPUT", type: "text", autocomplete: "name" }), false);
+    assert.equal(sensitive({ tagName: "INPUT", type: "checkbox", autocomplete: "" }), false);
+    assert.equal(sensitive({ tagName: "TEXTAREA", type: "", autocomplete: "" }), false);
+  });
   it("compression runs in an offscreen document, not the MV3 service worker", () => {
     const manifest = JSON.parse(fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
     assert.ok(manifest.permissions.includes("offscreen"));

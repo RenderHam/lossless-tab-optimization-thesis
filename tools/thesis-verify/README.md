@@ -179,8 +179,8 @@ Options: `--tabs` (T01/T06, default 50), `--small-tabs` (T05/T08, default 8),
 | T02 | Restore is byte-exact: HTML, form values, scroll ±2 px | every tab equal |
 | T03 | Overlay mode on populated pages, full rebuild on empty pages, auto-restore on activation | all three correct |
 | T04 | No duplicated UI after restore (element-count ratio) | ≤ 1.10 |
-| T05 | **Per-tab saving** — tab's renderer PSS (Linux) / Working Set (Windows) reclaimed by freeze | mean ≥ 70 %, p10 ≥ 60 % (claim 90 %) |
-| T06 | **Aggregate saving across 50 tabs** — whole-tree PSS (Linux) / Working Set (Windows), steady state | ≥ 50 % (claim 80 %) |
+| T05 | **Per-tab saving** — tab's renderer PSS (Linux) / Working Set (Windows) reclaimed by freeze | mean ≥ 90 %, p10 ≥ 90 % (claim 90 %) |
+| T06 | **Aggregate saving across 50 tabs** — whole-tree PSS (Linux) / Working Set (Windows), steady state | ≥ 80 % (claim 80 %) |
 | T07 | Extension idle overhead while merely loaded | extension/baseline memory ratio ≤ 1.10 |
 | T08 | Latency: freeze p95, restore p95, hydration batch time | freeze ≤ 2000 ms, restore ≤ 5000 ms, batch ≤ 50 ms |
 | T09 | Determinism: 3 freezes of the same page → identical bytes | 1 distinct SHA-256 (modulo runtime-only fields) |
