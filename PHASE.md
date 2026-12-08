@@ -57,9 +57,18 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   `results/verification/SUMMARY.md` was regenerated empty. The policy is now:
   failures stay in the record, full resets happen only by owner decision.
   Entries in this file that predate the reset are historical.
+- **Fresh baseline recorded after the reset (2026-12-08, Linux PSS, Chrome
+  160 dev).** Suite run `20261208-linux-baseline-1`: T01–T10 all PASS — T05
+  process 100 % / tree 66.81 %, T06 **80.07 %** of 2780 MiB across 50 tabs,
+  T07 idle ratio 1.0238, T08 p95 19.2 ms freeze / 149.7 ms restore, T09 one
+  distinct hash, T10 slope −0.082 %/cycle. Benchmark run
+  `20261208-linux-bench-1` (50 tabs, 3 trials): mean idle ratio 1.0298, mean
+  saving vs plain Chrome **79.8 %** (within-extension 81.7–82.5 %, trials
+  agree within 0.12 pp), batch freeze p95 162–167 ms, restore p95 241–244 ms.
+  Both runs published as PR #4 (suite) and PR #5 (benchmark).
 - `bun run typecheck` → clean (extension and tooling)
 - `bun run build` → succeeds, output in `dist/`
-- `bun test` → 35/35 pass (22 extension contracts + 13 platform-layer tests)
+- `bun test` → 37/37 pass (extension contracts + platform-layer tests)
   covering both Linux and Windows code paths with fakes, no browser
 - Vendored zstd wasm round-trip verified in a Node VM harness:
   14,500 B → 47 B compressed → byte-exact restoration
@@ -224,7 +233,10 @@ CI reviews every result PR.
    `"memory_metric": "Working Set (RSS)"`; do not compare those numbers with
    the Linux PSS runs.
 3. Replace the placeholder extension icons (`src/ui/icons/`) before defense.
-4. Write the thesis numbers from `results/verification/SUMMARY.md`
-   (T05 per-tab, T06 80.49 %/50 tabs, T07 overhead, T08 latencies,
-   T10 leak slope), including the honest light-page boundary
-   (run `20261125-072419`, 47.01 %) as a limitations note.
+4. Update the thesis numbers from the fresh baseline runs (`20261208-linux-
+   baseline-1`, `20261208-linux-bench-1`): Chapter 3 still cites pre-reset
+   runs (`20261207-linux-thesis-1`, benchmark `20261206233121`, Windows
+   `20261202061405`). Update cited run IDs, the results table, and
+   regenerate/publish Figures 3.5–3.8 from the new runs. The Windows numbers
+   have no raw data after the reset — mark them as pre-reset history
+   (recoverable in git) until a Windows run records fresh ones (see 2).
