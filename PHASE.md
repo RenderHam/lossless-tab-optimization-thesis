@@ -82,7 +82,9 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   from T08 freeze/restore timings as smooth percentile curves with the p95
   point marked; it is produced on every verification run and published with
   `--publish`. The curve uses Vega-Lite monotone cubic interpolation for
-  accurate axes and smooth lines; `asciichart` also writes a text version.
+  accurate axes and smooth lines. `figures.md` gets terminal charts from
+  Ruby YouPlot when installed (percentile line chart + histogram of the raw
+  samples); machines without Ruby fall back to `asciichart`.
 - **T08 rerun with 30 samples (run `20261208-linux-t08-30`, 2026-12-08,
   Linux PSS).** PASS: freeze p95 20.1 ms, restore p95 151.0 ms — both far
   below the 2000/5000 ms thresholds. Freeze mean 16.53 ms (sample SD 2.78);

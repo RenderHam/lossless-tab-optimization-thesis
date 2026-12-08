@@ -398,8 +398,10 @@ at the end of every run, including failed and aborted runs (fail tiles are
 red). Verification runs also generate a curved percentile diagram from the
 T08 freeze/restore timings, with the p95 point marked. The curve is rendered
 by Vega-Lite with monotone cubic interpolation (accurate axes and scales);
-`@resvg/resvg-js` rasterizes at 1440 px width (2x the SVG viewBox). An
-`asciichart` text version is also written to `figures.md`.
+`@resvg/resvg-js` rasterizes at 1440 px width (2x the SVG viewBox).
+`figures.md` also gets terminal charts: a percentile line chart and a
+histogram from Ruby YouPlot (`uplot`) when it is installed — found on PATH or
+in the user gem bin directory — with the pure-JS `asciichart` as fallback.
 The thesis chapter is updated only by the explicit command:
 
 ```sh

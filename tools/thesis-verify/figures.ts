@@ -10,6 +10,8 @@
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { homedir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { Resvg } from "@resvg/resvg-js";
 import asciichart from "asciichart";
 import { View, parse } from "vega";
@@ -252,7 +254,81 @@ async function percentileCurveSvg(runId: string, records: any[]): Promise<string
   return svg;
 }
 
+let youplotCache: string | null | undefined;
+
+/**
+ * Find a YouPlot executable (`uplot`, `youplot` or `up`). Checks PATH first,
+ * then the user gem bin directory — `gem install --user-install` often puts
+ * executables there without adding it to PATH. Returns null when Ruby/YouPlot
+ * is not installed so callers can fall back to asciichart.
+ */
+function findYouplot(): string | null {
+  if (youplotCache !== undefined) return youplotCache;
+  const candidates: string[] = [];
+  for (const name of ["uplot", "youplot", "up"]) {
+    const onPath = Bun.which(name);
+    if (onPath) candidates.push(onPath);
+  }
+  const gemBases = [
+    join(homedir(), ".local", "share", "gem", "ruby"),
+    join(homedir(), ".gem", "ruby"),
+    process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, "gem", "ruby") : null,
+  ].filter((base): base is string => !!base);
+  for (const base of gemBases) {
+    try {
+      for (const ver of readdirSync(base).sort().reverse()) {
+        for (const name of ["uplot", "youplot", "up"]) candidates.push(join(base, ver, "bin", name));
+      }
+    } catch { /* not installed there */ }
+  }
+  youplotCache = null;
+  for (const cmd of candidates) {
+    try {
+      const probe = spawnSync(cmd, ["--version"], { encoding: "utf8", timeout: 10_000 });
+      if (probe.status === 0) { youplotCache = cmd; break; }
+    } catch { /* try the next candidate */ }
+  }
+  return youplotCache;
+}
+
+function runYouplot(cmd: string, args: string[], input: string): string | null {
+  try {
+    const res = spawnSync(cmd, args, { input, encoding: "utf8", timeout: 15_000 });
+    if (res.status !== 0 || !res.stdout) return null;
+    return res.stdout.split("\n").map((line) => line.replace(/\s+$/, ""))
+      .join("\n").replace(/^\n+|\n+$/g, "");
+  } catch { return null; }
+}
+
+function percentileTsv(values: number[]): string {
+  const lines: string[] = [];
+  for (let p = 0; p <= 100; p += 5) lines.push(`${p}\t${round(nearestRank(values, p), 2)}`);
+  return lines.join("\n") + "\n";
+}
+
+/** Terminal charts from YouPlot: a percentile line chart plus a histogram of
+ * the raw samples. Returns null when the gem is unavailable. */
+function youplotCharts(values: number[], label: string): string | null {
+  const cmd = findYouplot();
+  if (!cmd || !values.length) return null;
+  const lo = Math.min(...values), hi = Math.max(...values);
+  const pad = Math.max(0.5, (hi - lo) * 0.15);
+  const blocks: string[] = [];
+  const line = runYouplot(cmd, ["line", "--title", `${label} — by percentile`,
+    "--height", "10", "--ylim", `${round(lo - pad, 2)},${round(hi + pad, 2)}`], percentileTsv(values));
+  if (line) blocks.push(line);
+  const hist = runYouplot(cmd, ["hist", "--title", `${label} — distribution (n=${values.length})`,
+    "--nbins", "10"], values.map((v) => String(round(v, 2))).join("\n") + "\n");
+  if (hist) blocks.push(hist);
+  if (!blocks.length) return null;
+  return blocks.map((block) => "```\n" + block + "\n```").join("\n\n");
+}
+
 function asciiCurve(values: number[], label: string): string {
+  if (!values.length) return `${label}: no samples recorded.`;
+  const charts = youplotCharts(values, label);
+  if (charts) return charts;
+  // Fallback: pure-JS asciichart when the Ruby YouPlot gem is not installed.
   const series: number[] = [];
   for (let p = 0; p <= 100; p += 10) series.push(nearestRank(values, p));
   const chart = asciichart.plot(series, { height: 7 })
@@ -288,9 +364,10 @@ export async function generateVerificationFigures(runDir: string, resultsRoot: s
   const latencies = (phase: string) => t08Rows.filter((r) => r.phase === phase)
     .map((r) => Number(r.timings?.totalMs ?? r.totalMs))
     .filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
-  lines.push("", "## Terminal percentile curves (asciichart)", "",
-    asciiCurve(latencies("freeze"), "Freeze latency (ms) by percentile"), "",
-    asciiCurve(latencies("restore"), "Restore latency (ms) by percentile"), "");
+  const youplotAvailable = findYouplot() !== null;
+  lines.push("", youplotAvailable ? "## Terminal charts (YouPlot)" : "## Terminal charts (asciichart fallback)", "",
+    asciiCurve(latencies("freeze"), "Freeze latency (ms)"), "",
+    asciiCurve(latencies("restore"), "Restore latency (ms)"), "");
   const mdPath = join(figuresDir, "figures.md");
   writeFileSync(mdPath, lines.join("\n"));
   return [dashboard.png, osComparison.png, percentile.png, mdPath];
