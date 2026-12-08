@@ -1,0 +1,94 @@
+{
+  "test": "T13",
+  "name": "capture/restore scaling (O(N) evidence)",
+  "run": "20261208234157-linux",
+  "started": "2026-12-08T23:42:25.657Z",
+  "finished": "2026-12-08T23:42:32.374Z",
+  "threshold": "all 3 sizes freeze+restore ok; per-pair (time ratio)/(state-size ratio) <= 5 for capture and restore total (quadratic growth would score ≈ size ratio); element-based ratios recorded",
+  "result": "pass",
+  "metrics": {
+    "memory_metric": "PSS",
+    "rows": [
+      {
+        "size": "small",
+        "fixture": "light.html",
+        "ok": true,
+        "elements": 53,
+        "raw_bytes": 5517,
+        "capture_ms": 3.1,
+        "compress_ms": 1.4,
+        "hydration_ms": 1,
+        "restore_total_ms": 123.6
+      },
+      {
+        "size": "medium",
+        "fixture": "medium.html",
+        "ok": true,
+        "elements": 204,
+        "raw_bytes": 20426,
+        "capture_ms": 4.3,
+        "compress_ms": 2.3,
+        "hydration_ms": 1.6,
+        "restore_total_ms": 134.7
+      },
+      {
+        "size": "large",
+        "fixture": ".gen/large.html",
+        "ok": true,
+        "elements": 1175,
+        "raw_bytes": 4909795,
+        "capture_ms": 81.7,
+        "compress_ms": 237.4,
+        "hydration_ms": 43.8,
+        "restore_total_ms": 2115.2
+      }
+    ],
+    "pairs": [
+      {
+        "from": "small",
+        "to": "medium",
+        "size_ratio": 3.7,
+        "element_ratio": 3.85,
+        "capture_ratio_of_ratios": 0.375,
+        "restore_ratio_of_ratios": 0.294,
+        "capture_ratio_by_elements": 0.36,
+        "restore_ratio_by_elements": 0.283
+      },
+      {
+        "from": "small",
+        "to": "large",
+        "size_ratio": 889.9,
+        "element_ratio": 22.17,
+        "capture_ratio_of_ratios": 0.03,
+        "restore_ratio_of_ratios": 0.019,
+        "capture_ratio_by_elements": 1.189,
+        "restore_ratio_by_elements": 0.772
+      },
+      {
+        "from": "medium",
+        "to": "large",
+        "size_ratio": 240.4,
+        "element_ratio": 5.76,
+        "capture_ratio_of_ratios": 0.079,
+        "restore_ratio_of_ratios": 0.065,
+        "capture_ratio_by_elements": 3.299,
+        "restore_ratio_by_elements": 2.726
+      }
+    ],
+    "max_capture_ratio_of_ratios": 0.375,
+    "max_restore_ratio_of_ratios": 0.294,
+    "large_fixture_bytes": 4835546,
+    "large_fixture_sha256": "36e15fc98a006185070a7d8fc740813186bc33de82c31cf85fb41e7e9908cebe"
+  },
+  "notes": [
+    "Linux-only test: memory metric is PSS"
+  ],
+  "artifacts": [],
+  "config": {
+    "fixtures": [
+      "light.html",
+      "medium.html",
+      ".gen/large.html"
+    ]
+  }
+}

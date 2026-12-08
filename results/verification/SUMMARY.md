@@ -1,9 +1,9 @@
 # Verification suite — run index
 
-- Generated: 2026-12-08T15:44:58.590Z
-- Chrome: Chrome/161.0.8198.0
-- Machine: 8 CPUs, 12067 MiB RAM
-- Latest run platform: Windows — memory metric: Working Set (RSS)
+- Generated: 2026-12-08T23:50:53.777Z
+- Chrome: Chrome/160.0.8171.0
+- Machine: 8 CPUs, 11729 MiB RAM
+- Latest run platform: Linux — memory metric: PSS
 - Linux records PSS; Windows records Working Set (RSS). Do not compare numbers across operating systems.
 - Suite docs: `tools/thesis-verify/README.md`
 
@@ -16,6 +16,9 @@
 | Lossless restore — _byte-exact DOM/forms/scroll, correct restore mode, no duplicated UI_ | T02, T03, T04 | T02 PASS (`20261208-linux-baseline-1` · Linux)<br>T02 PASS (`20261208072554-windows` · Windows)<br>T02 PASS (`20261125-083228` · unknown)<br>T03 PASS (`20261208-linux-baseline-1` · Linux)<br>T03 PASS (`20261208072554-windows` · Windows)<br>T03 PASS (`20261125-083228` · unknown)<br>T04 PASS (`20261208-linux-baseline-1` · Linux)<br>T04 PASS (`20261208072554-windows` · Windows)<br>T04 PASS (`20261125-083228` · unknown) | T02: html/forms/scroll equal (`20261125-065425, 20261125-070802, 20261125-083228, 20261125-142656, 20261127223949, 20261202045156, 20261202051903, 20261202054846, 20261202061405, 20261206230142, 20261207-linux-thesis-1, 20261207024401, 20261207164720, 20261208-linux-baseline-1, 20261208072554-windows`)<br>T03: auto-restore ok (`20261125-070802, 20261125-083228, 20261125-142656, 20261127223949, 20261202045156, 20261202051903, 20261202054846, 20261202061405, 20261206230142, 20261207-linux-thesis-1, 20261207024401, 20261207164720, 20261208-linux-baseline-1, 20261208072554-windows`)<br>T04: max ratio 1 (`20261125-065545, 20261125-070802, 20261125-083228, 20261125-142656, 20261127223949, 20261202045156, 20261202051903, 20261202054846, 20261202061405, 20261206230142, 20261207-linux-thesis-1, 20261207024401, 20261208-linux-baseline-1, 20261208072554-windows`) |
 | Deterministic pipeline (no ML/AI) — _identical bytes across freezes; no memory slope over cycles_ | T09, T10 | T09 PASS (`20261208060906-linux` · Linux)<br>T09 PASS (`20261208072554-windows` · Windows)<br>T09 PASS (`20261125-083228` · unknown)<br>T10 PASS (`20261208-linux-baseline-1` · Linux)<br>T10 PASS (`20261208072554-windows` · Windows)<br>T10 PASS (`20261125-083228` · unknown) | T09: 1 distinct hash(es) (`20261125-083008, 20261125-083228, 20261125-143951, 20261127223927, 20261127223949, 20261202045156, 20261202051903, 20261202054846, 20261202061405, 20261206230142, 20261207-linux-thesis-1, 20261207024401, 20261208-linux-baseline-1, 20261208060906-linux, 20261208072554-windows`)<br>T10: slope -0.6915%/cycle (`20261125-083017`)<br>slope 0.0104%/cycle (`20261125-083228`)<br>slope 0.0139%/cycle (`20261125-143951`)<br>slope -0.4797%/cycle (`20261127223822`)<br>slope -0.0498%/cycle (`20261127223949`)<br>slope 0%/cycle (`20261202045156, 20261202051903`)<br>slope -0.0334%/cycle (`20261202054846`)<br>slope -0.0192%/cycle (`20261202061405`)<br>slope -0.0808%/cycle (`20261206230142`)<br>slope -0.0816%/cycle (`20261207-linux-thesis-1`)<br>slope -0.1131%/cycle (`20261207024401`)<br>slope -0.082%/cycle (`20261208-linux-baseline-1`)<br>slope -0.0693%/cycle (`20261208072554-windows`) |
 | Usable latency / idle cost — _extension overhead while loaded; freeze/restore p95_ | T07, T08 | T07 PASS (`20261208-linux-baseline-1` · Linux)<br>T07 PASS (`20261208072554-windows` · Windows)<br>T07 PASS (`20261125-083228` · unknown)<br>T08 PASS (`20261208-linux-baseline-1` · Linux)<br>T08 PASS (`20261208072554-windows` · Windows)<br>T08 PASS (`20261125-083228` · unknown) | T07: ratio 0.9886 (`20261125-082014`)<br>ratio 1.0144 (`20261125-083228`)<br>ratio 0.1395 (`20261125-142656`)<br>ratio 1.0249 (`20261125-143951`)<br>ratio 1.0147 (`20261127224909`)<br>ratio 1.0242 (`20261202054846`)<br>ratio 1.0799 (`20261202061405`)<br>ratio 1.0168 (`20261206230142`)<br>ratio 1.0001 (`20261207-linux-thesis-1`)<br>ratio 1.0366 (`20261207024401`)<br>ratio 1.0238 (`20261208-linux-baseline-1`)<br>ratio 1.063 (`20261208072554-windows`)<br>T08: freeze p95 18.3ms, restore p95 152.3ms (`20261125-082658`)<br>freeze p95 19.8ms, restore p95 150.0ms (`20261125-083228`)<br>freeze p95 21.5ms, restore p95 741.2ms (`20261125-143951`)<br>freeze p95 20.4ms, restore p95 148.9ms (`20261127223949`)<br>freeze p95 13.0ms, restore p95 165.7ms (`20261202045156`)<br>freeze p95 20.1ms, restore p95 173.5ms (`20261202051903`)<br>freeze p95 13.7ms, restore p95 165.1ms (`20261202054846`)<br>freeze p95 13.3ms, restore p95 175.8ms (`20261202061405`)<br>freeze p95 19.4ms, restore p95 150.0ms (`20261206230142`)<br>freeze p95 19.6ms, restore p95 147.7ms (`20261207-linux-thesis-1`)<br>freeze p95 19.2ms, restore p95 150.3ms (`20261207024401`)<br>freeze p95 20.1ms, restore p95 151.0ms (`20261208-linux-t08-30`)<br>freeze p95 19.2ms, restore p95 149.7ms (`20261208-linux-baseline-1`)<br>freeze p95 23.7ms, restore p95 167.6ms (`20261208072554-windows`) |
+| Chrome-native discard restores nothing; our freeze restores state — _same-tab A/B: chrome.tabs.discard vs extension freeze/restore (typed values, scroll, PSS)_ | T11 | T11 FAIL (`20261208234157-linux` · Linux) | T11: none |
+| Lossless zstd compression, incl. >4 MiB snapshots — _per-fixture bytes/timing + SHA-256 round trip of the stored chunks_ | T12 | T12 PASS (`20261208234157-linux` · Linux) | T12: 4 fixtures, round trip ok, large 4.7 MiB raw (`20261208234157-linux`) |
+| Capture/restore time grows linearly with page size (O(N)) — _small/medium/large: time ratio vs serialized-state byte ratio (element counts recorded)_ | T13 | T13 PASS (`20261208234157-linux` · Linux) | T13: capture ratio 0.375, restore ratio 0.294 (bar 5) (`20261208234157-linux`) |
 
 ## All runs
 
@@ -59,6 +62,7 @@ Failures stay in the record; a full reset happens only by owner decision (logged
 | `20261208-linux-baseline-1` | Linux | PSS | T01, T02, T03, T04, T05, T06, T07, T08, T09, T10 | T01 PASS, T02 PASS, T03 PASS, T04 PASS, T05 PASS, T06 PASS, T07 PASS, T08 PASS, T09 PASS, T10 PASS | [report.md](20261208-linux-baseline-1/report.md) |
 | `20261208060906-linux` | Linux | PSS | T09 | T09 PASS | [report.md](20261208060906-linux/report.md) |
 | `20261208072554-windows` | Windows | Working Set (RSS) | T01, T02, T03, T04, T05, T06, T07, T08, T09, T10 | T01 PASS, T02 PASS, T03 PASS, T04 PASS, T05 PASS, T06 PASS, T07 PASS, T08 PASS, T09 PASS, T10 PASS | [report.md](20261208072554-windows/report.md) |
+| `20261208234157-linux` | Linux | PSS | T11, T12, T13 | T11 FAIL, T12 PASS, T13 PASS | [report.md](20261208234157-linux/report.md) |
 
 ## Latest status per test
 
@@ -94,3 +98,6 @@ Failures stay in the record; a full reset happens only by owner decision (logged
 | T10 | stress: 20 freeze/restore cycles, leak check | Linux | `20261208-linux-baseline-1` | **PASS** | slope -0.082%/cycle | slope -0.082%/cycle |
 | T10 | stress: 20 freeze/restore cycles, leak check | Windows | `20261208072554-windows` | **PASS** | slope -0.0693%/cycle | slope -0.0693%/cycle |
 | T10 | stress: 20 freeze/restore cycles, leak check | unknown | `20261125-083228` | **PASS** | slope 0.0104%/cycle | slope 0.0104%/cycle |
+| T11 | Chrome-native discard vs extension restore | Linux | `20261208234157-linux` | **FAIL** | chrome 100%/8 restored, ext 100%/8 restored (PSS) | — |
+| T12 | compression metrics + >4 MiB round trip | Linux | `20261208234157-linux` | **PASS** | 4 fixtures, round trip ok, large 4.7 MiB raw | 4 fixtures, round trip ok, large 4.7 MiB raw |
+| T13 | capture/restore scaling (O(N) evidence) | Linux | `20261208234157-linux` | **PASS** | capture ratio 0.375, restore ratio 0.294 (bar 5) | capture ratio 0.375, restore ratio 0.294 (bar 5) |
