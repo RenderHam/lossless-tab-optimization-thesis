@@ -15,6 +15,55 @@ import { homedir } from "node:os";
 export const IS_WINDOWS = process.platform === "win32";
 export const MEMORY_PSS = "PSS";
 export const MEMORY_WORKING_SET = "Working Set (RSS)";
+
+/** Human-readable OS name as recorded in env.json and checked by --linux/--windows. */
+export const platformName = (): string =>
+  process.platform === "win32" ? "Windows" : process.platform === "darwin" ? "macOS" : "Linux";
+
+/** Short tag appended to auto-generated run ids (linux | windows | macos). */
+export const platformTag = (): string =>
+  process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux";
+
+export interface PlatformSelection {
+  /** OS required by --linux/--windows, or null when neither flag was given. */
+  expectedOs: string | null;
+  /** Test list carried as the flag's value (`--linux T05,T06`), or null. */
+  tests: string | null;
+}
+
+/**
+ * Resolve the --linux/--windows platform flags for the verification suite.
+ * The harness runs on the current OS only (dual-boot workflow), so the flags
+ * select tests and assert the machine matches. Throws a plain message on
+ * conflicting flags, a test list given twice, or a flag that does not match
+ * `currentOs` — a wrong-platform run must never enter the record.
+ */
+export function resolvePlatformSelection(
+  opts: Record<string, string | boolean>,
+  currentOs: string = platformName(),
+): PlatformSelection {
+  const hasLinux = "linux" in opts;
+  const hasWindows = "windows" in opts;
+  if (hasLinux && hasWindows) throw new Error("pass either --linux or --windows, not both");
+  if (!hasLinux && !hasWindows) return { expectedOs: null, tests: null };
+  const flag = hasLinux ? "linux" : "windows";
+  const expectedOs = hasLinux ? "Linux" : "Windows";
+  const value = opts[flag];
+  let tests: string | null = null;
+  if (typeof value === "string") {
+    if ("tests" in opts) {
+      throw new Error(`give the test list once: --${flag} ${value} or --tests ${String(opts.tests)}, not both`);
+    }
+    tests = value;
+  }
+  if (currentOs !== expectedOs) {
+    throw new Error(
+      `--${flag} given, but this machine reports ${currentOs}; ` +
+      "switch operating system or drop the flag (nothing was recorded)",
+    );
+  }
+  return { expectedOs, tests };
+}
 export const CLK_TCK = IS_WINDOWS
   ? 1
   : (Number(spawnSync("getconf", ["CLK_TCK"], { encoding: "utf8" }).stdout?.trim()) || 100);

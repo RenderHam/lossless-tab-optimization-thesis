@@ -72,6 +72,38 @@ bun run summary                        # regenerate the cross-run index
 You can also call the harness directly:
 `bun tools/thesis-verify/verify.ts run --tests all`.
 
+## Dual-boot workflow (`--linux` / `--windows`)
+
+This project records numbers on a dual-boot machine: you switch operating
+systems yourself, then tag the run so the record can never mix them up.
+
+```sh
+bun run verify -- --linux T05,T06     # assert this machine is Linux, run T05+T06
+bun run verify -- --linux T09         # same, single test
+bun run verify -- --linux --tests T09 # boolean form: OS check + --tests list
+bun run verify -- --windows           # on Windows; on Linux it aborts
+bun run bench  -- --linux             # bench takes the flag but no test list
+```
+
+Rules:
+
+- **Fail fast, record nothing.** If the flag does not match the current OS
+  (or the flags conflict), the harness exits with an error *before* Chrome
+  launches and *before* the run directory is created. A wrong-platform attempt
+  leaves no trace in `results/`.
+- **Value = test list.** `--linux T05,T06` is shorthand for `--tests T05,T06`
+  (also accepts `all`). Giving the list to both `--linux` and `--tests` is an
+  error. `--linux` and `--windows` together is an error.
+- **Auto-generated run ids are tagged.** A default id becomes
+  `<timestamp>-linux` / `<timestamp>-windows`; an explicit `--run` is used
+  verbatim.
+- **`SUMMARY.md` splits "latest" per platform.** The claims table and the
+  latest-status table show each OS's own newest run, so "latest" never crosses
+  an OS boundary (Linux records PSS, Windows records Working Set — the two are
+  not comparable).
+- **No flags = old behavior.** Plain `bun run verify` still runs everything;
+  the run id simply carries the recording OS.
+
 ## Development tests (no browser)
 
 The extension contracts and the platform layer are tested with Bun's test

@@ -153,3 +153,34 @@ describe("POSIX process tree", () => {
     expect(Object.keys(snap).length).toBeGreaterThan(0);
   });
 });
+
+describe("resolvePlatformSelection", () => {
+  test("no platform flags -> no expectation, no test list", () => {
+    expect(ps.resolvePlatformSelection({}, "Linux"))
+      .toEqual({ expectedOs: null, tests: null });
+    expect(ps.resolvePlatformSelection({ tests: "T09" }, "Windows"))
+      .toEqual({ expectedOs: null, tests: null });
+  });
+
+  test("--linux carries the test list shorthand and passes on Linux", () => {
+    expect(ps.resolvePlatformSelection({ linux: "T05,T06" }, "Linux"))
+      .toEqual({ expectedOs: "Linux", tests: "T05,T06" });
+    // Boolean form selects the OS only; --tests stays the source of the list.
+    expect(ps.resolvePlatformSelection({ linux: true, tests: "T09" }, "Linux"))
+      .toEqual({ expectedOs: "Linux", tests: null });
+  });
+
+  test("wrong OS fails fast with a nothing-recorded message", () => {
+    expect(() => ps.resolvePlatformSelection({ windows: true }, "Linux"))
+      .toThrow(/reports Linux.*nothing was recorded/);
+    expect(() => ps.resolvePlatformSelection({ linux: "T09" }, "Windows"))
+      .toThrow(/reports Windows.*nothing was recorded/);
+  });
+
+  test("conflicting flags and double test lists are rejected", () => {
+    expect(() => ps.resolvePlatformSelection({ linux: true, windows: true }, "Linux"))
+      .toThrow(/not both/);
+    expect(() => ps.resolvePlatformSelection({ linux: "T05", tests: "T06" }, "Linux"))
+      .toThrow(/give the test list once/);
+  });
+});

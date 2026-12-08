@@ -22,7 +22,8 @@ import { CDPError, ChromeSession, Page } from "./cdp.ts";
 import { generateBenchmarkFigures } from "./figures.ts";
 import {
   CLK_TCK, IS_WINDOWS, MEMORY_PSS, MEMORY_WORKING_SET,
-  chromeVersion, findChrome, machineMemoryKb, sampleMemory, sleep,
+  chromeVersion, findChrome, machineMemoryKb, platformTag,
+  resolvePlatformSelection, sampleMemory, sleep,
 } from "./platform_support.ts";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -430,9 +431,15 @@ async function main(): Promise<void> {
     return;
   }
   if (command !== "run" && command !== undefined) {
-    console.error("Usage: bench.ts run [--run id] [--tabs N] [--trials N] [--warmup N] [--sample-count N] [--interval N] [--quiesce N] [--chrome PATH]");
+    console.error("Usage: bench.ts run [--run id] [--linux | --windows] [--tabs N] [--trials N] [--warmup N] [--sample-count N] [--interval N] [--quiesce N] [--chrome PATH]");
     console.error("       bench.ts report --run <id>");
     process.exit(2);
+  }
+  // Fail fast on --linux/--windows: wrong OS aborts before any run directory
+  // or Chrome launch (nothing is recorded). Bench has no test list to carry.
+  const selection = resolvePlatformSelection(opts);
+  if (selection.tests !== null) {
+    throw new Error(`--${selection.expectedOs === "Linux" ? "linux" : "windows"} takes no test list on bench (it runs the whole benchmark)`);
   }
 
   const cfg: Config = {
@@ -444,7 +451,8 @@ async function main(): Promise<void> {
     quiesceS: Number(opts.quiesce ?? 30),
     chrome: String(opts.chrome ?? findChrome()),
   };
-  const runId = String(opts.run ?? new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14));
+  // Auto-generated run ids carry the recording OS; an explicit --run is verbatim.
+  const runId = String(opts.run ?? `${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}-${platformTag()}`);
   const runDir = join(RESULTS, runId);
   mkdirSync(runDir, { recursive: true });
   const server = new FixtureServer();

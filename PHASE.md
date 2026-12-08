@@ -66,6 +66,27 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   saving vs plain Chrome **79.8 %** (within-extension 81.7–82.5 %, trials
   agree within 0.12 pp), batch freeze p95 162–167 ms, restore p95 241–244 ms.
   Both runs published as PR #4 (suite) and PR #5 (benchmark).
+- **Chapter 3 re-pointed at the fresh runs (2026-12-08, commit `41e6b50`).**
+  All cited run IDs now reference `20261208-linux-baseline-1` /
+  `20261208-linux-bench-1` (headline 80.07 % of 2779.9 MiB, T05 tree 66.81 %,
+  T07 ρ 1.0238, T08 p95 19.2/149.7 ms, T10 −0.082 %/cycle, benchmark means
+  recomputed); Figures 3.5–3.8 regenerated and published. Pre-reset numbers
+  (Windows `20261202061405`, light-page `20261125-072419`) stay cited but
+  marked as removed in the reset, recoverable from git history. PR #6
+  corrects the run-dir copy of Figure 3.7 (Windows panel now reads
+  "no run recorded").
+- **Platform flags `--linux` / `--windows` added to `verify` and `bench`
+  (2026-12-08).** Dual-boot support: the flag asserts the current OS before
+  Chrome launches and before any run directory exists (wrong-OS, conflicting
+  flags, or a double test list abort with an error and record nothing);
+  its value doubles as the `--tests` shorthand on `verify` (bench rejects a
+  test list); auto-generated run IDs are tagged `<timestamp>-linux|windows`
+  while explicit `--run` stays verbatim; `SUMMARY.md` now tracks latest
+  status **per OS** so "latest" never crosses an OS boundary. Unit tests in
+  `platform_support.test.ts` cover the resolver (41 pass, typecheck/build
+  green); smoke: `verify -- --windows T09` on Linux aborted with zero dirs
+  created, `verify -- --linux T09` recorded `20261208060906-linux`
+  (T09 PASS, 1 hash).
 - `bun run typecheck` → clean (extension and tooling)
 - `bun run build` → succeeds, output in `dist/`
 - `bun test` → 37/37 pass (extension contracts + platform-layer tests)
@@ -233,10 +254,11 @@ CI reviews every result PR.
    `"memory_metric": "Working Set (RSS)"`; do not compare those numbers with
    the Linux PSS runs.
 3. Replace the placeholder extension icons (`src/ui/icons/`) before defense.
-4. Update the thesis numbers from the fresh baseline runs (`20261208-linux-
-   baseline-1`, `20261208-linux-bench-1`): Chapter 3 still cites pre-reset
-   runs (`20261207-linux-thesis-1`, benchmark `20261206233121`, Windows
-   `20261202061405`). Update cited run IDs, the results table, and
-   regenerate/publish Figures 3.5–3.8 from the new runs. The Windows numbers
-   have no raw data after the reset — mark them as pre-reset history
-   (recoverable in git) until a Windows run records fresh ones (see 2).
+4. ~~Update the thesis numbers from the fresh baseline runs~~ — **done
+   2026-12-08** (commit `41e6b50`: Chapter 3 citations, results table and
+   Figures 3.5–3.8 now come from `20261208-linux-baseline-1` /
+   `20261208-linux-bench-1`; PR #6 fixes the run-dir Figure 3.7 copy).
+   Windows citations remain marked as pre-reset history until step 2 runs.
+5. On the next Windows session, use the new flag: `bun run verify -- --windows`
+   (or `bun run bench -- --windows`) — it refuses to run on the wrong OS and
+   tags the run `<timestamp>-windows` automatically.

@@ -25,7 +25,7 @@ import { generateVerificationFigures } from "./figures.ts";
 import {
   CLK_TCK, IS_WINDOWS, MEMORY_PSS, MEMORY_WORKING_SET,
   chromeVersion, decompressRequestJs, findChrome, machineMemoryKb,
-  sampleMemory, sampledMemoryMean, sleep,
+  platformTag, resolvePlatformSelection, sampleMemory, sampledMemoryMean, sleep,
 } from "./platform_support.ts";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -445,7 +445,9 @@ class Harness {
   private hostSeq = 0;
 
   constructor(readonly args: Args) {
-    this.runId = args.run ?? new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+    // Auto-generated run ids carry the recording OS (`20261208143022-linux`);
+    // an explicit --run is used verbatim.
+    this.runId = args.run ?? `${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}-${platformTag()}`;
     this.runDir = join(RESULTS, this.runId);
     this.profileDir = join(PROFILES, this.runId);
     mkdirSync(this.runDir, { recursive: true });
@@ -1294,14 +1296,22 @@ function writeSummary(): string {
     const records = existsSync(dir) ? readRecords(dir) : [];
     if (Object.keys(env).length || records.length) runs.push({ dir: name, env, records });
   }
+  // Latest status is tracked per platform so "latest" never crosses operating
+  // systems (Linux records PSS, Windows records Working Set — not comparable).
+  const osOf = (run: { env: any }): string => String(run.env.os ?? "unknown");
   const latest = new Map<string, [string, any]>();
   const passing = new Map<string, [string, any]>();
+  const oses = new Set<string>();
   for (const run of runs) {
+    const os = osOf(run);
     for (const rec of run.records) {
-      latest.set(rec.test, [run.dir, rec]);
-      if (rec.result === "pass") passing.set(rec.test, [run.dir, rec]);
+      oses.add(os);
+      latest.set(`${os}|${rec.test}`, [run.dir, rec]);
+      if (rec.result === "pass") passing.set(`${os}|${rec.test}`, [run.dir, rec]);
     }
   }
+  const sortedOses = [...oses].sort();
+  const showOs = sortedOses.length > 1;
   const latestRun = runs.filter((r) => r.records.length).sort((a, b) =>
     String(b.env.timestamp ?? b.dir).localeCompare(String(a.env.timestamp ?? a.dir)))[0];
   const latestEnv = latestRun?.env ?? {};
@@ -1332,8 +1342,13 @@ function writeSummary(): string {
   ];
   for (const [claim, tids, note] of CLAIM_EVIDENCE) {
     const cells = tids.map((tid) => {
-      const entry = latest.get(tid);
-      return entry ? `${tid} ${entry[1].result.toUpperCase()} (\`${entry[0]}\`)` : `${tid} —`;
+      const parts = sortedOses.map((os) => {
+        const entry = latest.get(`${os}|${tid}`);
+        if (!entry) return null;
+        const osLabel = showOs ? ` · ${os}` : "";
+        return `${tid} ${entry[1].result.toUpperCase()} (\`${entry[0]}\`${osLabel})`;
+      }).filter((part): part is string => part !== null);
+      return parts.length ? parts.join("<br>") : `${tid} —`;
     });
     lines.push(`| ${claim} — _${note}_ | ${tids.join(", ")} | ${cells.join("<br>")} | ${tids.map(evidence).join("<br>")} |`);
   }
@@ -1346,12 +1361,14 @@ function writeSummary(): string {
     lines.push(`| \`${run.dir}\` | ${run.env.os ?? "—"} | ${run.env.memory_metric ?? "—"} | ${tests} | ${outcomes} | [report.md](${run.dir}/report.md) |`);
   }
   lines.push("", "## Latest status per test", "",
-    "| Test | Name | Latest run | Result | Key metric | Passing evidence |", "|---|---|---|---|---|---|");
+    "| Test | Name | OS | Latest run | Result | Key metric | Passing evidence |", "|---|---|---|---|---|---|---|");
   for (const tid of Object.keys(TEST_NAMES).sort()) {
-    const entry = latest.get(tid);
-    if (!entry) continue;
-    const [rid, rec] = entry;
-    lines.push(`| ${tid} | ${rec.name ?? TEST_NAMES[tid]} | \`${rid}\` | **${String(rec.result).toUpperCase()}** | ${metricOf(rec)} | ${metricOf(passing.get(tid)?.[1])} |`);
+    for (const os of sortedOses) {
+      const entry = latest.get(`${os}|${tid}`);
+      if (!entry) continue;
+      const [rid, rec] = entry;
+      lines.push(`| ${tid} | ${rec.name ?? TEST_NAMES[tid]} | ${os} | \`${rid}\` | **${String(rec.result).toUpperCase()}** | ${metricOf(rec)} | ${metricOf(passing.get(`${os}|${tid}`)?.[1])} |`);
+    }
   }
   lines.push("");
   const out = join(RESULTS, "SUMMARY.md");
@@ -1387,14 +1404,17 @@ async function main(): Promise<void> {
     return;
   }
   if (command !== "run") {
-    console.error("Usage: verify.ts run [--tests all|T01,T02] [--run id] [--tabs N] [--small-tabs N] [--bench-tabs N] [--cycles N] [--keep-profile] [--chrome PATH]");
+    console.error("Usage: verify.ts run [--tests all|T01,T02] [--linux [tests] | --windows [tests]] [--run id] [--tabs N] [--small-tabs N] [--bench-tabs N] [--cycles N] [--keep-profile] [--chrome PATH]");
     console.error("       verify.ts report --run <id>");
     console.error("       verify.ts summary");
     process.exit(2);
   }
   const opts = parseArgs(rest);
+  // Fail fast on --linux/--windows: a wrong-OS flag aborts here, before any
+  // run directory is created and before Chrome launches — nothing is recorded.
+  const selection = resolvePlatformSelection(opts);
   const args: Args = {
-    tests: String(opts.tests ?? "all"),
+    tests: String(selection.tests ?? opts.tests ?? "all"),
     run: opts.run ? String(opts.run) : undefined,
     tabs: Number(opts.tabs ?? 50),
     smallTabs: Number(opts["small-tabs"] ?? 8),

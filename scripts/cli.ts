@@ -139,8 +139,11 @@ function help(): void {
   console.log("  typecheck   Run the TypeScript compiler in check-only mode");
   console.log("  build       Typecheck, then build dist/");
   console.log("  preview     Preview the built extension");
-  console.log("  verify      Run the recorded T01–T10 verification suite (needs Chrome)");
-  console.log("  bench       Plain Chrome vs extension benchmark (idle + freeze benefit)");
+  console.log("  verify      Run the recorded T01–T10 verification suite (needs Chrome):");
+  console.log("              bun run verify -- [--linux [tests] | --windows [tests]] [--tests ...] [--run id]");
+  console.log("              (--linux/--windows assert the OS matches; wrong OS aborts before recording)");
+  console.log("  bench       Plain Chrome vs extension benchmark (idle + freeze benefit):");
+  console.log("              bun run bench -- [--linux | --windows] [--run id]");
   console.log("  figures     Regenerate figures for a run, optionally publish to Chapter 3:");
   console.log("              bun run figures -- --run <id> [--kind verification|benchmark] [--publish]");
   console.log("              bun run figures -- --extract   # turn inline SVG blocks into image files");
