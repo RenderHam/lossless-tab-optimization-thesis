@@ -1,0 +1,52 @@
+{
+  "test": "T11",
+  "name": "Chrome-native discard vs extension restore",
+  "run": "20261208234914-linux",
+  "started": "2026-12-08T23:49:15.085Z",
+  "finished": "2026-12-08T23:49:43.198Z",
+  "threshold": "chrome discards and reclaims >= 90% of the tab renderer; extension restores 8/8 typed values + scroll and leaves sensitive fields untouched; chrome's own form/scroll restoration is recorded, not gated",
+  "result": "pass",
+  "metrics": {
+    "memory_metric": "PSS",
+    "typed_values_total": 8,
+    "native": {
+      "discard_ok": true,
+      "per_tab_saved_pct": 100,
+      "tree_saved_pct": 1.75,
+      "renderer_pid": 17532,
+      "tab_pss_before": 26824704,
+      "tab_pss_after": 0,
+      "values_restored": 8,
+      "scroll": [
+        0,
+        1200
+      ],
+      "scroll_matches_typed": true,
+      "sensitive_untouched": false
+    },
+    "extension": {
+      "freeze_ok": true,
+      "restore_ok": true,
+      "per_tab_saved_pct": 100,
+      "tree_saved_pct": 1.7,
+      "renderer_pid": 17743,
+      "tab_pss_before": 28378112,
+      "tab_pss_after": 0,
+      "values_restored": 8,
+      "scroll": [
+        0,
+        1200
+      ],
+      "scroll_matches_typed": true,
+      "sensitive_untouched": true
+    }
+  },
+  "notes": [
+    "Linux-only test: memory metric is PSS"
+  ],
+  "artifacts": [],
+  "config": {
+    "fixture": "form.html",
+    "background_dwell_ms": 10000
+  }
+}
