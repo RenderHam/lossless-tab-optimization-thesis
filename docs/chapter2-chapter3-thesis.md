@@ -56,6 +56,8 @@ $$
 
 Any technique that reclaims tab memory must terminate or suspend the renderer; it cannot shrink the baseline. This observation motivates the two metrics used throughout the thesis: **per-tab reclamation**, which attributes memory to one renderer, and **aggregate reclamation**, which measures the whole tree and is therefore bounded by $n\bar{M}/(B_{\text{fixed}} + n\bar{M})$ even when every renderer is removed. Chapter 3 formalizes both expressions.
 
+**Related work — reducing memory from inside the engine.** Kirisame et al. [15] treat the problem as a heap-limit question: their MemBalancer prototype adjusts V8's heap limits using a model of allocation behavior, reducing average memory use on real websites by about 16 % while keeping garbage-collection time constant. That line of work shrinks what the JavaScript heap may hold *while the page stays alive*; it does not terminate the renderer, and it preserves no session state. This thesis is complementary and orthogonal: it terminates the renderer entirely and preserves the user-visible state (DOM, forms, scroll) outside the process. The two approaches could in principle coexist — a leaner heap lowers $M_i$, while snapshots let $M_i$ drop to zero when a tab is discarded.
+
 ### 2.1.1 Memory accounting on Linux and Windows
 
 Linux exposes proportional set size (PSS), which apportions shared pages across the processes that map them [10]. Windows does not expose an equivalent value through the standard process API; the closest practical metric is the Working Set (RSS) of each process. Working Set counts shared pages in every process, so it is systematically larger than PSS for a multi-process browser. The study therefore records the metric explicitly in every run and does not compare Linux numbers with Windows numbers [11].
@@ -68,11 +70,15 @@ Chromium's Memory Saver and Mozilla's tab unloading reclaim memory by discarding
 
 This trade-off is acceptable for read-only browsing but not for tasks where form input or in-page state is valuable. The thesis problem is therefore not "how to free renderer memory" — browsers already do that — but **how to free the same memory while preserving the user-visible state that native discarding destroys**.
 
+**Related work — third-party discarding extensions.** The same trade-off appears in the extension ecosystem. *Auto Tab Discard* [19] automates Chrome's own `chrome.tabs.discard` for inactive tabs — it reclaims memory through the native API but, like the native path, keeps no snapshot, so forms and scroll are lost on reload. *The Great Suspender* [20], one of the most widely used suspenders, instead replaced the page's contents with a placeholder and rebuilt the tab on click; this DOM-replacement approach was withdrawn from the Chrome Web Store in 2021 after a compromised update served modified code. Both precedents frame this thesis's gap: discard-based extensions inherit native discard's state loss, while replacement-based ones do not preserve the live document either — and a snapshot that leaves the browser (or is served by remote code) creates the trust problem that a local, byte-auditable blueprint avoids. Test T11 (Chapter 4) measures the native path directly and shows that whatever Chrome brings back on its own is Chrome's own timing-dependent behavior, not a contract: discarding within half a second of typing restored nothing, while discarding after a 10-second hidden dwell restored all typed values — including the password field. A freeze under test restores by design, and never had the sensitive values to restore.
+
 | Approach | Memory reclaimed | Live DOM | Forms / scroll | Deterministic |
 |---|---|---|---|---|
 | Browser session restore [3] | On restart | No | No | n/a |
 | Chrome Memory Saver [2] | Yes, on inactivity | No | No | Browser-managed |
 | Firefox Tab Unloading [3] | Yes, on inactivity | No | No | Browser-managed |
+| Auto Tab Discard [19] | Yes, via `chrome.tabs.discard` | No | No | Browser-managed |
+| The Great Suspender [20] | Yes, page replaced by placeholder | Rebuilt on click | No | Browser-managed |
 | **This prototype** | Yes, via `tabs.discard` | Serialized snapshot | Yes | Yes |
 
 ---
@@ -80,6 +86,8 @@ This trade-off is acceptable for read-only browsing but not for tasks where form
 ## 2.3 Preservation of User-Visible Session State
 
 Browser session restore records the tab URLs and navigation history so a browser restart can reopen pages [3]. It does not serialize the live document. Web standards define form controls and their value semantics [6], which makes form values a well-defined serialization target, but no standard browser API exposes a portable "live DOM plus form plus scroll" snapshot that can be reapplied after the renderer dies.
+
+**Related work — why the state is worth keeping.** Chang et al. [14] interviewed 10 information workers, observed their open tabs over two weeks, and surveyed 103 participants; they found that people keep tabs open precisely to preserve unfinished work and context, at real interaction and attention cost. That finding is the user-side motivation for this chapter's target: the state native discarding destroys — unsubmitted form values, scroll position, the visible structure — is exactly what users were keeping the tab open to protect. Serialization must therefore be judged against what a returning user notices, which is why the preservation target below is defined in terms of the visible document rather than the process that renders it.
 
 The prototype treats the user-visible state as three independent artifacts:
 
@@ -192,6 +200,8 @@ Think of it as saving a small blueprint of the page, letting Chrome close the he
 
 **Governing constraint.** The system contains no machine learning, no artificial intelligence, no probabilistic heuristics, and no randomness. Every threshold is a named constant, every traversal order is fixed, and serialization sorts keys so that semantically identical states produce byte-identical output. This constraint is enforced both by design review and by automated contract tests that assert the absence of probabilistic code paths.
 
+**What "lossless" means here (and what it does not).** The word is scoped to one payload: the snapshot that capture actually produces — the element tree, form values, and scroll offsets. That payload survives compression and storage byte-for-byte; decompressing it reproduces the exact bytes the compressor received (Section 3.5.2, tests T02 and T12). Everything outside the payload is outside the promise: the JavaScript heap, media position, cross-origin frames, and password/credit-card fields are never captured (Sections 3.1.2 and 3.4.2), so nothing claims to restore them. One capture-side limit is explicit rather than silent: text longer than `MAX_TEXT_PER_NODE` (64 KiB) per element is capped and flagged at capture (Section 3.2.4) — within that documented bound, what was captured is what comes back.
+
 ### 3.1.1 Functional requirements addressed
 
 1. Capture the DOM tree of an inactive tab as a flat, ordered node descriptor array.
@@ -210,6 +220,53 @@ Think of it as saving a small blueprint of the page, letting Chrome close the he
 | Cross-origin iframes | Manifest sets `all_frames: false`; main frame only |
 | Server-side or cloud storage | All snapshots remain in local IndexedDB |
 | Adaptive / learned freeze policies | Determinism requirement; policy is fixed constants only |
+
+### 3.1.3 Lifecycle of a snapshot (the capture story, end to end)
+
+One snapshot travels a fixed path from the moment a tab goes quiet to the
+moment its contents are back on screen. The stages in the table above are the
+machinery; this is the story they tell, in order — the same sequence every
+time, with no branches chosen at runtime.
+
+1. **Waiting for idle.** A tab becomes *eligible* only when every named
+   condition in Section 3.2.3 holds: not active, not pinned, not audible, not
+   already discarded, not a browser-internal page, and untouched for at least
+   15 minutes. Two deterministic triggers fire the check — Chrome's idle state
+   change and a 5-minute alarm fallback. Nothing predicts, learns, or scores;
+   the policy is a fixed list of conditions.
+2. **Capture (inside the page).** The background worker asks the tab's
+   content script to walk the live DOM breadth-first into a flat, ordered
+   descriptor list, read the values of form controls, and record the scroll
+   offset (Section 3.4). Password and credit-card fields are skipped *at
+   capture* — `isSensitiveField` returns true, so their values never enter
+   the snapshot at all (Section 3.4.2).
+3. **Compress and verify.** The blueprint is serialized canonically
+   (`stableStringify`, Section 3.5.1), compressed with zstd at level 3, and
+   immediately decompressed once to confirm the bytes come back identical
+   before anything is trusted (Section 3.5.2).
+4. **Store.** The verified bytes are split into 64 KiB chunks and written to
+   local IndexedDB under the tab's key (Sections 3.3.3 and 3.5.3). There is no
+   server copy: the snapshot lives only on this device.
+5. **Terminate.** The extension asks Chrome to discard the tab. The renderer
+   process exits and the operating system reclaims its memory — the step that
+   actually saves RAM (Section 3.6.1). The snapshot now waits, consuming
+   nothing but disk space.
+6. **Restore on return.** When the user opens the tab again, Chrome reloads
+   the page from the network; the extension reads the chunks back, decompresses
+   them (Section 3.6.2), and puts forms and scroll onto the reloaded document
+   — the overlay path for populated pages, bounded batched hydration for empty
+   ones (Sections 3.6.3–3.6.6).
+7. **Consume and clean up.** After a successful restore the snapshot is
+   **deleted** (`deleteTabSnapshot` in `background.ts`), so a later discard can
+   never resurrect stale state. The next freeze of the same tab starts the
+   lifecycle again from step 1 with a fresh capture.
+
+Failures never skip steps: if capture, compression, storage, or restore
+reports an error, the tab is left as it was and the failure is recorded by the
+harness (Chapter 4) rather than papered over. The only thing the lifecycle
+never touches is what it was told not to store — the JavaScript heap, media
+position, cross-origin frames, and sensitive form fields (Sections 3.1.2 and
+3.4.2).
 
 ---
 
@@ -299,9 +356,11 @@ interface FlatNodeDescriptor {
 }
 ```
 
-**Invariant (I1).** *For every non-root descriptor, `parentId < id`.*
+**Property (I1) — parents always precede children.** *For every non-root descriptor, `parentId < id`.*
 
 *Proof sketch.* Nodes are assigned `id` in BFS dequeue order. A parent is always dequeued before any of its children are enqueued; therefore the parent’s id is strictly smaller than every descendant id. ∎
+
+*In plain terms:* the saved array is already in the order restoration needs — a parent is always found earlier in the array than its children, so restore is one straight pass with no recursion and no looking ahead.
 
 Consequence: restoration may process `domTree[0..N)` in array order, looking up parents only in a single `Map<id, Node>` already populated by earlier indices—**no recursion, no forward references, no second pass**.
 
@@ -380,9 +439,11 @@ while queue non-empty:
 
 **Complexity.** Let $N$ be the number of visited nodes and $A$ the total attribute count. Each node is enqueued and dequeued at most once; attributes are read once per element. Time $O(N + A)$; auxiliary space $O(N)$ for the output plus $O(W)$ for the BFS frontier (max width $W$).
 
-**Determinism lemma (D1).** *For a fixed DOM and fixed rules, `captureDOMTree` emits the same sequence of descriptors on every execution.*
+**Property (D1) — deterministic capture.** *For a fixed DOM and fixed rules, `captureDOMTree` emits the same sequence of descriptors on every execution.*
 
 *Proof.* The queue processes children in left-to-right document order; all reductions (whitespace drop, comment drop, skip-tags, leaf fast-path, text cap) are pure predicates on node content; no clock, RNG, or hash-map iteration order affects emission. ∎
+
+*In plain terms:* running capture twice on the same page produces the same list of elements, which is the first step toward the byte-identical snapshots that T09 checks.
 
 ### 3.4.2 Form control capture
 
@@ -443,9 +504,11 @@ if value is object:
 return JSON.stringify(String(value))
 ```
 
-**Property (D2).** *If $S_1$ and $S_2$ are semantically equal as JSON values (same structure, same leaf values), then `stableStringify(S₁) = stableStringify(S₂)` as strings, hence identical UTF-8 byte sequences.*
+**Property (D2) — canonical serialization.** *If $S_1$ and $S_2$ are semantically equal as JSON values (same structure, same leaf values), then `stableStringify(S₁) = stableStringify(S₂)` as strings, hence identical UTF-8 byte sequences.*
 
 *Proof.* By structural induction: primitives map to the same JSON literals; arrays map element-wise; objects map over the sorted key set with equal values. Sorting removes dependence on insertion order. ∎
+
+*In plain terms:* two pages with the same content always serialize to the exact same text, no matter in what order their scripts built the objects — this is what makes the saved bytes reproducible.
 
 ### 3.5.2 Compression pipeline and byte-determinism
 
@@ -462,11 +525,25 @@ state
 
 **zstd interface (WASM).** The worker allocates with `ZSTD_compressBound(|R|)`, copies `R` into the Emscripten heap, calls `ZSTD_compress`, copies the result out with `.slice()` (the heap is reused), and frees allocations in a `finally` block. Decompression reads `ZSTD_getFrameContentSize` for the exact output length (4 MiB fallback if unknown) before `ZSTD_decompress` [7].
 
-**Theorem (T-det).** *For a fixed page state $S$ and fixed constants (level 3, key sort, UTF-8, chunk size), the compressed byte string $C = \mathrm{ZSTD}_3(\mathrm{UTF8}(\mathrm{stableStringify}(S)))$ is identical across executions.*
+**Decompression is the exact reverse of the pipeline.** Every forward step has one inverse, and the inverses are applied in the opposite order:
+
+```
+C (stored chunks)                 // reverse step 6: rejoin chunks in index order
+  → ZSTD_decompress(C)            // reverse step 5: zstd frame → bytes R [7], [18]
+  → decodeUtf8(R)                 // reverse step 4: UTF-8 → canonical JSON text
+  → JSON.parse(text)              // reverse step 3: text → value S′
+  → compare with snapshot S       // S′ must equal S (T02, T12)
+```
+
+zstd's format is specified in IETF RFC 8878 [18]: a frame carries a header with the content size, one or more blocks, and an optional checksum, so the decompressor can verify it is reading what the compressor wrote. Losslessness means $S' = S$ exactly — not "close enough": the decompressed bytes are hashed (SHA-256 [9]) and compared with the hash of the bytes the compressor received. One boundary case deserves its own test: `public/compression-worker.js` allocates the output buffer from `ZSTD_getFrameContentSize`, and only when a frame does not declare its content size (−1) does it assume a fixed 4 MiB buffer — a frame whose real output exceeds that assumption would make `ZSTD_decompress` fail loudly rather than silently truncate. Frames written by this pipeline always declare their size, so a snapshot of any size decomposes into an exactly sized buffer; test **T12** (Chapter 4, Section 4.3.2) proves it with a generated fixture whose raw snapshot exceeds 4 MiB (4,909,795 bytes in the recorded run), asserting byte-identical SHA-256 round trips for every fixture, including that one.
+
+**Property (T-det) — byte-identical output.** *For a fixed page state $S$ and fixed constants (level 3, key sort, UTF-8, chunk size), the compressed byte string $C = \mathrm{ZSTD}_3(\mathrm{UTF8}(\mathrm{stableStringify}(S)))$ is identical across executions.*
 
 *Proof.* By (D2) the pre-image of the codec is a unique canonical string; UTF-8 encoding of a string is unique; zstd at a fixed level is a deterministic function of input bytes; chunk slicing is a pure function of $C$. ∎
 
-This theorem is empirically tested by T09 (Section 3.8): three freezes of the same page must yield one distinct SHA-256 after decompression, excluding only the three runtime-only fields `timestamp`, `tabId`, and `heapSnapshotRef`.
+*In plain terms:* the same page always compresses to the same bytes — no timestamps, no randomness, no hidden state — which is exactly what test T09 (Section 3.8) measures.
+
+This property is empirically tested by T09 (Section 3.8): three freezes of the same page must yield one distinct SHA-256 after decompression, excluding only the three runtime-only fields `timestamp`, `tabId`, and `heapSnapshotRef`.
 
 ### 3.5.3 Base64 hop and chunked store
 
@@ -501,6 +578,15 @@ On activation (`chrome.tabs.onActivated`) or explicit Restore:
 5. Wait for the content script (`LTO_PING`, 100 ms × 5 s).
 6. `LTO_RESTORE_PUSH` with the state.
 7. `deleteTabSnapshot()` — consumed snapshots are deleted so stale state cannot resurrect.
+
+Decompression is timed on every restore: the harness records `decompressMs`
+(the `ZSTD_decompress` call alone) next to the total restore time, so the cost
+of the reverse operation is visible rather than folded into a single number.
+The inverse in step 3 is the exact reverse of the pipeline in Section 3.5.2 —
+chunk rejoin, zstd frame decode per RFC 8878 [18], UTF-8 decode, `JSON.parse`
+— and the round trip must return byte-identical input (SHA-256 [9]), including
+snapshots larger than 4 MiB. Measured decompression metrics and the >4 MiB
+boundary test are reported in Chapter 4, Section 4.3.2 (test T12).
 
 ### 3.6.3 Restore mode selection
 
@@ -737,6 +823,9 @@ Any varying field outside the exclusion set fails the test.
 | Deterministic pipeline (no ML/AI) | T09, T10 | Identical digests; zero leak slope |
 | Usable latency / negligible idle cost | T07, T08 | Overhead ratio; freeze/restore p95; batch ≤ 50 ms |
 | Freeze reliability | T01 | Success rate on eligible tabs ≥ 95% |
+| Our freeze restores typed state and never stores sensitive fields (vs Chrome's own discard) | T11 | Same-tab A/B: Chrome reclaim ≥ 90% of the renderer; extension restores all typed values + scroll; password/credit-card fields untouched (Chrome's own restoration recorded, not gated) |
+| Lossless compression incl. snapshots past 4 MiB | T12 | Stored chunks == compressed bytes; SHA-256 round trip equal; raw state > 4 MiB for the generated fixture |
+| Capture/restore time grows linearly with page size (O(N)) | T13 | Per-pair (time ratio)/(state-size ratio) ≤ 5 on small/medium/large pages |
 
 ### 3.8.2 Instrumentation
 
@@ -745,7 +834,7 @@ Any varying field outside the exclusion set fails the test.
 - **Fixtures.** Deterministic HTML pages (empty, light, medium, form, heavy). The heavy fixture allocates and **touches** a multi-megabyte string heap (V8 cons-strings remain lazy until read), yielding a realistic resident heap per tab.
 - **Drive path.** The suite drives real Chrome over the DevTools Protocol, loads the unpacked extension via `Extensions.loadUnpacked`, and exercises the extension through its own popup message protocol—the same path a user triggers.
 
-### 3.8.3 The ten tests, in plain language
+### 3.8.3 The thirteen tests, in plain language
 
 Each test answers one question a person would actually ask. The exact threshold is stated before the measured value, so a reader can judge the result without trusting a label. Thresholds live in `THRESHOLDS` inside `verify.ts` and are copied into every `env.json`; every run, including failures, is kept under `results/verification/<run-id>/`.
 
@@ -761,6 +850,9 @@ Each test answers one question a person would actually ask. The exact threshold 
 | T08 | Is freeze/restore fast enough? | Near-worst-case latency and long-task budget. | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; batch ≤ 50 ms |
 | T09 | Is the pipeline deterministic? | Same page → same bytes every time. | 1 distinct SHA-256 |
 | T10 | Does memory leak over time? | 20 cycles; drift must stay near zero. | 0 errors; slope ≤ 1 %/cycle |
+| T11 | What does Chrome restore by itself? | Native discard vs our freeze: reclaim + state, side by side. | Reclaim ≥ 90 % both paths; extension restores all values + scroll; sensitive fields untouched (Chrome's own timing-dependent behavior is recorded, not gated) |
+| T12 | Does a >4 MiB snapshot survive the round trip? | Compression correctness past the 4 MiB boundary. | SHA-256 identical for every fixture, incl. 4,909,795-byte raw snapshot |
+| T13 | Does capture/restore scale with page size? | Small, medium, large pages → time grows slower than size. | Per-pair time ratio ≤ 5.0 × state-size ratio (both directions) |
 
 #### T01 — Does freeze actually work?
 
@@ -878,7 +970,7 @@ Each test answers one question a person would actually ask. The exact threshold 
 
 **How to read a pass:** A real reduction in whole-browser memory. It does **not** apply to light pages, where the fixed baseline dominates.
 
-**Real result (latest run):** 80.07 % of 2779.9 MiB (45.9 MiB/tab), run `20261208-linux-baseline-1`, 2026-12-08. Windows Working Set: 85.56 % of 5342.2 MiB (91.7 MiB/tab), run `20261208072554-windows`, 2026-12-08.
+**Real result (latest run):** 80.07 % of 2779.9 MiB, run `20261208-linux-baseline-1`, 2026-12-08. Windows Working Set: 85.56 % of 5342.2 MiB, run `20261208072554-windows`, 2026-12-08. The per-tab number has **two definitions, both correct and both recorded**: the tabs' own attributed memory divided by 50 gives **45.9 MiB/tab** (Linux) and **91.7 MiB/tab** (Windows) — a direct per-tab measurement; the whole-tree saving divided by 50 gives **44.5 MiB/tab** (Linux: (2779.9 − 553.9) / 50) and **91.4 MiB/tab** (Windows: (5342.2 − 771.4) / 50). The tree-level figure is slightly smaller because shared baseline memory (browser UI, GPU, caches) does not shrink when tabs freeze. Quote whichever definition you state — never mix the two.
 
 **Common confusion to avoid:** PSS and Working Set are different rulers; do not compare the two percentages directly.
 
@@ -1038,43 +1130,3 @@ The mathematical model separates the non-shrinking browser baseline from per-ren
 | Recorded runs, reports, and index | `results/verification/`, `results/benchmark/` |
 
 ---
-
-# REFERENCES
-
-[1] Google Chrome Developers, “Site Isolation — Chrome’s process model,” *Chrome Security Documentation*, accessed 2026. [Online]. Available: https://chromium.googlesource.com/chromium/src/+/main/docs/security/site-isolation.md
-
-[2] Google Chrome Developers, “Memory Saver and tab discarding,” *Chrome Platform Status / Documentation*, accessed 2026.
-
-[3] Mozilla Foundation, “Tab unloading and session restore,” *Firefox Developer Documentation*, accessed 2026.
-
-[4] Google Chrome Developers, “Manifest V3 — Service workers, offscreen documents, and messaging,” *Chrome Extension Documentation*, accessed 2026. [Online]. Available: https://developer.chrome.com/docs/extensions
-
-[5] Mozilla Developer Network, “IndexedDB API,” *MDN Web Docs*, accessed 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API
-
-[6] WHATWG, “HTML Living Standard — Form control elements,” accessed 2026. [Online]. Available: https://html.spec.whatwg.org/
-
-[7] Y. Collet, “Zstandard — Real-time data compression algorithm,” *Facebook/Meta & zstd project*, accessed 2026. [Online]. Available: https://facebook.github.io/zstd/
-
-[8] WHATWG / W3C, “requestIdleCallback — Cooperative scheduling of main thread work,” *W3C RequestIdleCallback Specification*, accessed 2026.
-
-[9] NIST, “FIPS PUB 180-4: Secure Hash Standard (SHA-256),” National Institute of Standards and Technology, 2015.
-
-[10] Linux kernel documentation, “PSS and smaps_rollup — Proportional set size,” *Documentation/filesystems/proc.rst*, accessed 2026.
-
-[11] R. RenderHam, “lossless-tab-optimization-thesis” (prototype source repository), GitHub, 2026. [Online]. Available: https://github.com/RenderHam/lossless-tab-optimization-thesis
-
-[12] University of Antique, College of Computing and Information Sciences, *Undergraduate Thesis Manual / Format Guidelines*, Antique, Philippines (apply local edition as required by the college).
-
-[13] Chromium Project, “Memory usage backgrounder,” accessed 2026. [Online]. Available: https://www.chromium.org/developers/memory-usage-backgrounder/
-
-[14] J. C. Chang, N. Hahn, Y. Kim, J. Coupland, B. Breneisen, H. S. Kim, J. Hwong, and A. Kittur, “When the tab comes due: Challenges in the cost structure of browser tab usage,” *Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems*, 2021. https://doi.org/10.1145/3411764.3445585
-
-[15] M. Kirisame, P. Shenoy, and P. Panchekha, “Optimal heap limits for reducing browser memory use,” *Proceedings of the ACM on Programming Languages*, 6(OOPSLA2), 2022. https://doi.org/10.1145/3563323
-
-[16] Chrome for Developers, “Page Lifecycle API,” accessed 2026. [Online]. Available: https://developer.chrome.com/docs/web-platform/page-lifecycle-api
-
-[17] Chrome for Developers, “Chrome release channels,” accessed 2026. [Online]. Available: https://developer.chrome.com/docs/web-platform/chrome-release-channels
-
----
-
-*End of Chapters 2–3 draft.*

@@ -199,3 +199,53 @@ including sensitive fields — while our freeze restores exactly what it
 captured and nothing more; compression is byte-identical past the 4 MiB
 fallback boundary; and capture/restore time grows in proportion to page size,
 not faster.
+
+---
+
+# REFERENCES
+
+[1] Google Chrome Developers, “Site Isolation — Chrome’s process model,” *Chrome Security Documentation*, accessed 2026. [Online]. Available: https://chromium.googlesource.com/chromium/src/+/main/docs/security/site-isolation.md
+
+[2] Google Chrome Developers, “Memory Saver and tab discarding,” *Chrome Platform Status / Documentation*, accessed 2026.
+
+[3] Mozilla Foundation, “Tab unloading and session restore,” *Firefox Developer Documentation*, accessed 2026.
+
+[4] Google Chrome Developers, “Manifest V3 — Service workers, offscreen documents, and messaging,” *Chrome Extension Documentation*, accessed 2026. [Online]. Available: https://developer.chrome.com/docs/extensions
+
+[5] Mozilla Developer Network, “IndexedDB API,” *MDN Web Docs*, accessed 2026. [Online]. Available: https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API
+
+[6] WHATWG, “HTML Living Standard — Form control elements,” accessed 2026. [Online]. Available: https://html.spec.whatwg.org/
+
+[7] Y. Collet, “Zstandard — Real-time data compression algorithm,” *Facebook/Meta & zstd project*, accessed 2026. [Online]. Available: https://facebook.github.io/zstd/
+
+[8] WHATWG / W3C, “requestIdleCallback — Cooperative scheduling of main thread work,” *W3C RequestIdleCallback Specification*, accessed 2026.
+
+[9] NIST, “FIPS PUB 180-4: Secure Hash Standard (SHA-256),” National Institute of Standards and Technology, 2015.
+
+[10] Linux kernel documentation, “PSS and smaps_rollup — Proportional set size,” *Documentation/filesystems/proc.rst*, accessed 2026.
+
+[11] R. RenderHam, “lossless-tab-optimization-thesis” (prototype source repository), GitHub, 2026. [Online]. Available: https://github.com/RenderHam/lossless-tab-optimization-thesis
+
+[12] University of Antique, College of Computing and Information Sciences, *Undergraduate Thesis Manual / Format Guidelines*, Antique, Philippines (apply local edition as required by the college).
+
+[13] Chromium Project, “Memory usage backgrounder,” accessed 2026. [Online]. Available: https://www.chromium.org/developers/memory-usage-backgrounder/
+
+[14] J. C. Chang, N. Hahn, Y. Kim, J. Coupland, B. Breneisen, H. S. Kim, J. Hwong, and A. Kittur, “When the tab comes due: Challenges in the cost structure of browser tab usage,” *Proceedings of the 2021 CHI Conference on Human Factors in Computing Systems*, 2021. https://doi.org/10.1145/3411764.3445585
+
+[15] M. Kirisame, P. Shenoy, and P. Panchekha, “Optimal heap limits for reducing browser memory use,” *Proceedings of the ACM on Programming Languages*, 6(OOPSLA2), 2022. https://doi.org/10.1145/3563323
+
+[16] Chrome for Developers, “Page Lifecycle API,” accessed 2026. [Online]. Available: https://developer.chrome.com/docs/web-platform/page-lifecycle-api
+
+[17] Chrome for Developers, “Chrome release channels,” accessed 2026. [Online]. Available: https://developer.chrome.com/docs/web-platform/chrome-release-channels
+
+---
+
+[18] Y. Collet and M. Kucherawy, Ed., “Zstandard Compression and the ‘application/zstd’ Media Type,” RFC 8878, Internet Engineering Task Force, Feb. 2021. DOI: 10.17487/RFC8878.
+
+[19] rNeomy, “Auto Tab Discard” (browser extension), GitHub, accessed 2026. [Online]. Available: https://github.com/rNeomy/auto-tab-discard
+
+[20] D. Oemcke, “The Great Suspender” (Chrome WebExtension), 2016–2021, archived 2020. [Online]. Available: https://web.archive.org/web/20201106205338/https://github.com/deanoemcke/greatsuspender.github.io
+
+---
+
+*End of thesis draft.*

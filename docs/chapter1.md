@@ -33,9 +33,47 @@ People may keep several tabs open to preserve access to unfinished work, but ina
 4. Which test pages or user actions lead to missing or incorrect restored information?
 5. Does the pipeline stay repeatable — the same page always produces the same saved data, and memory does not grow over repeated freeze/restore cycles?
 
+### Research Questions and the Tests That Answer Them
+
+Each question maps to recorded tests (T01–T13) and to the section of Chapter 4
+where the measured numbers appear. The full test descriptions are in Section
+3.8.3; the evidence tables are in Chapter 4.
+
+| Research question | Test(s) | Where the answer appears |
+|---|---|---|
+| RQ1 — Which details can be saved and restored correctly? | T02 (byte-exact fidelity), T03 (restore mode), T04 (no duplicated UI), extension path of T11 | Chapter 4, Sections 4.1 and 4.3.1 |
+| RQ2 — How much smaller is the saved information? | T12 (per-fixture raw/compressed bytes, ratio, SHA-256 round trip) | Chapter 4, Section 4.3.2 |
+| RQ3 — How do memory, storage, time, and idle cost compare with the extension disabled? | T05 (per-tab), T06 (50 tabs), T07 (idle overhead), T08 (latency), the plain-vs-extension benchmarks, T13 (time vs page size) | Chapter 4, Sections 4.1, 4.2, and 4.3.3 |
+| RQ4 — Which pages or actions lead to missing or incorrect restored state? | T02–T04 on the fixture pages, every recorded failure kept in the run record, and the manual-intervention tests | Chapter 4, Sections 4.1 and 4.3; `docs/MANUAL_TESTS.md` |
+| RQ5 — Is the pipeline repeatable without memory growth? | T09 (one SHA-256 digest), T10 (leak slope over 20 cycles) | Chapter 4, Section 4.1 |
+
+Two supporting tests sit outside the numbered questions: **T01** provides the
+freeze-reliability evidence for the claims table, and **T11** — added on the
+adviser's request — compares Chrome's own `chrome.tabs.discard()` with our
+freeze/restore in the same tab (Chapter 4, Section 4.3.1).
+
+### Test Environment
+
+Every reported run records the same environment block in its `env.json`; the
+two machines differ, so each column is evidence for its own operating system
+only — PSS and Working Set percentages are never compared across columns.
+
+| | Linux machine | Windows machine |
+|---|---|---|
+| Operating system | Arch Linux (rolling release), kernel 7.3.5 | Windows 10 |
+| CPU | 8 logical processors | 8 logical processors |
+| RAM | 11,729.6 MiB (12,011,052 KB) | 12,067.3 MiB (12,356,920 KB) |
+| Chrome (Dev channel) | 160.0.8171.0 | 161.0.8198.0 |
+| Memory metric | PSS (`/proc/<pid>/smaps_rollup`) | Working Set (RSS) via PowerShell/CIM |
+| Runs reported here | `20261208-linux-baseline-1`, `20261208-linux-bench-1`, `20261208234157-linux`, `20261208234914-linux` | `20261208072554-windows`, `20261208083107-windows` |
+
+The extension is loaded unpacked from `dist/` through the DevTools Protocol,
+and the suite drives real Chrome — not a headless substitute — over the same
+fixtures (`*.lto.test`, port 8123) on both machines.
+
 ### Claims Under Test
 
-Each claim has a pass threshold that is fixed before testing; Chapter 3 states the full thresholds and the measured values.
+Each claim has a pass threshold that is fixed before testing; Chapter 3 states the full thresholds and Chapter 4 gives the measured values.
 
 | # | Claim | Pass threshold |
 |---|---|---|
@@ -44,6 +82,10 @@ Each claim has a pass threshold that is fixed before testing; Chapter 3 states t
 | 3 | **Lossless restore.** The restored HTML, form values, and scroll position match the captured state. | Byte-equal HTML and forms; scroll within ±2 px; correct restore mode; no duplicated UI |
 | 4 | **Deterministic, no AI.** The same page always produces the same saved bytes; there is no machine learning and no randomness, and memory does not drift with use. | 1 distinct hash; leak slope ≤ 1 %/cycle over 20 cycles |
 | 5 | **Usable speed and low idle cost.** Freeze and restore are fast enough to use, and merely loading the extension costs little memory. | Freeze p95 ≤ 2000 ms; restore p95 ≤ 5000 ms; idle overhead ratio ρ ≤ 1.10 |
+| 6 | **Freeze reliability.** Freezing works on every eligible tab. | ≥ 95 % success rate |
+| 7 | **Compared with Chrome's own discard.** Chrome's discard reclaims the renderer; our freeze restores every typed value plus scroll and never stores password or credit-card fields. Chrome's own restoration is recorded, not gated. | Chrome reclaim ≥ 90 % of the tab's renderer; extension restores all typed values + scroll; sensitive fields untouched |
+| 8 | **Lossless compression, including snapshots past 4 MiB.** Stored chunks equal the compressed bytes and decompress byte-identically. | SHA-256 round trip equal on every fixture; raw state > 4 MiB for the generated large fixture |
+| 9 | **Capture/restore time grows linearly with page size.** | Per-pair (time ratio)/(state-size ratio) ≤ 5 for capture and restore |
 
 ### Proposed Process Overview
 
@@ -75,7 +117,7 @@ The same test pages and tasks are used on Linux and Windows 10. The comparison b
 
 ## 1.4 Scope and Limitations
 
-The project covers a Chrome extension built on Manifest V3 (MV3) — Chrome's current extension platform, where background work runs in an extension service worker — and targets the latest available Google Chrome Dev release at test time. Google Chrome is the only browser in scope; Firefox, Edge, and other browsers are not tested or supported. Testing runs on Arch Linux (rolling release, kernel 7.3.5) and Windows 10. The exact Chrome build for each run, the test pages, and the benchmark steps are recorded with the results and in the methodology (Section 3.9). The extension-disabled baseline uses the same Chrome Dev build, operating system, pages, and tasks.
+The project covers a Chrome extension built on Manifest V3 (MV3) — Chrome's current extension platform, where background work runs in an extension service worker — and targets the latest available Google Chrome Dev release at test time. Google Chrome is the only browser in scope; Firefox, Edge, and other browsers are not tested or supported. Testing runs on the two machines listed in the Test Environment table (Section 1.2): Arch Linux (rolling release, kernel 7.3.5) with Chrome Dev 160.0.8171.0, and Windows 10 with Chrome Dev 161.0.8198.0, both with 8 logical processors. The exact Chrome build for each run, the test pages, and the benchmark steps are recorded with the results and in the methodology (Section 3.9). The extension-disabled baseline uses the same Chrome Dev build, operating system, pages, and tasks.
 
 The prototype captures and compresses only the selected page and session information that it can access through supported extension interfaces. It does not copy a website's server-side data, all browser-internal state, or a complete JavaScript heap. "Lossless" applies only to the selected information being compressed. The pipeline uses no machine learning, no artificial intelligence, and no randomness: capture, compression, and restore are fixed steps, so the same input always produces the same output. The extension does not unload a page or release its live memory directly; it relies on Chrome's own discard step. Results therefore separate the size of the saved copy from measured browser and extension memory use, storage use, restoration time, and accuracy. Findings apply only to the tested Chrome Dev builds, the Arch Linux and Windows 10 configurations, pages, and actions.
 
@@ -110,7 +152,7 @@ The prototype captures and compresses only the selected page and session informa
 
 ## References
 
-Numbers match the thesis-wide reference list at the end of Chapter 3.
+Numbers match the thesis-wide reference list at the end of Chapter 4.
 
 [4] Google Chrome Developers, "Manifest V3 — Service workers, offscreen documents, and messaging," *Chrome Extension Documentation*, accessed 2026. [Online]. Available: https://developer.chrome.com/docs/extensions
 
