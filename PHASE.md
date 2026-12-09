@@ -248,6 +248,19 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   T05–T10, both T06 runs, both bench mean sheets, Ch1 environment) and fixed
   two digits found wrong: Windows post-freeze mass 771.4 → 771.2 MiB in the
   91.4 derivation, and Linux RAM 11,729.6 → 11,729.5 MiB in Ch1.
+- **Adviser-revision phase, Phase F — panelist manuscript (2026-12-09):**
+  `manuscript-draft.md` finalized: F1-format Chapters 1–4 for the panelist.
+  Pass bars now equal the claims everywhere (T05 mean/p10 ≥ 90 %, T06 ≥ 80 %,
+  with bar-history notes for pre-2026-12-09 runs), the test matrix and claims
+  tables cover T01–T13, Section 4.1.3 carries the T11/T12/T13 evidence tables,
+  the sensitive-field paragraph now states the implemented and tested
+  exclusion, theorems/lemmas are properties, the 47.01 % light-fixture note
+  says the run was restored (PR #11), the >4 MiB sentence matches the actual
+  buffer logic, RFC 8878 was added as reference [31], all eight figures are
+  embedded as real SVG files from docs/figures/, and PDF-conversion debris
+  (page headers, page numbers, underline tags, mangled tables, the collapsed
+  algorithm listing) was cleaned. Chapter 5 is not drafted yet — noted in the
+  manuscript header.
 
 ## How To Verify
 
