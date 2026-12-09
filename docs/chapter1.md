@@ -62,7 +62,7 @@ only — PSS and Working Set percentages are never compared across columns.
 |---|---|---|
 | Operating system | Arch Linux (rolling release), kernel 7.3.5 | Windows 10 |
 | CPU | 8 logical processors | 8 logical processors |
-| RAM | 11,729.6 MiB (12,011,052 KB) | 12,067.3 MiB (12,356,920 KB) |
+| RAM | 11,729.5 MiB (12,011,052 KB) | 12,067.3 MiB (12,356,920 KB) |
 | Chrome (Dev channel) | 160.0.8171.0 | 161.0.8198.0 |
 | Memory metric | PSS (`/proc/<pid>/smaps_rollup`) | Working Set (RSS) via PowerShell/CIM |
 | Runs reported here | `20261208-linux-baseline-1`, `20261208-linux-bench-1`, `20261208234157-linux`, `20261208234914-linux` | `20261208072554-windows`, `20261208083107-windows` |

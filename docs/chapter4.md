@@ -35,7 +35,9 @@ The table states the bar first, then the measured value. Values come from run `2
 
 The figures below convert the recorded JSON evidence into thesis visuals. Values come from the merged Linux run `20261208-linux-baseline-1` (T01–T10), the Windows run `20261208072554-windows` (T01–T10), and the two standalone benchmarks `20261208-linux-bench-1` and `20261208083107-windows`. Means are plain arithmetic means over the three benchmark trials; no weighting or interpolation is applied. Each operating system is recorded with its own metric — Linux PSS, Windows Working Set (RSS) — and each is presented on its own terms; Figure 4.3 places them side by side without mixing them.
 
-**Figure 4.1** summarizes the ten-test matrix. Every tile carries the measured key value that was compared with its threshold.
+**Figure 4.1** summarizes the ten-test core matrix (T01–T10; the three newer
+tests T11–T13 have their own evidence tables in Section 4.3). Every tile
+carries the measured key value that was compared with its threshold.
 
 ![Figure 4.1 — Verification matrix at a glance (run 20261208-linux-baseline-1, Linux PSS)](figures/figure3-5.svg)
 
@@ -147,8 +149,10 @@ Two findings sit next to the pass:
 Bar: every fixture's stored chunks equal the compressed bytes, SHA-256 of the
 decompressed payload equals SHA-256 of the exact bytes handed to zstd, restore
 reports decompression timing, and the generated large fixture's raw state
-exceeds 4 MiB — the size at which `public/compression-worker.js` switches from
-its 64 KiB in-place path to the chunked fallback.
+exceeds 4 MiB — the fixed output buffer `public/compression-worker.js` assumes
+only for frames that do not declare their content size. Frames written by this
+pipeline always declare it, so this fixture proves the decompressor handles
+any declared size with byte-identical output.
 
 | Fixture | Raw bytes | Compressed | Ratio | Capture / compress / store (ms) | Restore decompress / total (ms) | SHA-256 round trip |
 |---|---:|---:|---:|---|---|---|
@@ -196,8 +200,8 @@ byte-deterministic output with no drift, millisecond-class latency, and
 perfect freeze reliability. The three new tests extend the picture: Chrome's
 native discard reclaims the same memory but restores state on its own terms —
 including sensitive fields — while our freeze restores exactly what it
-captured and nothing more; compression is byte-identical past the 4 MiB
-fallback boundary; and capture/restore time grows in proportion to page size,
+captured and nothing more; compression is byte-identical for snapshots past
+4 MiB; and capture/restore time grows in proportion to page size,
 not faster.
 
 ---

@@ -222,6 +222,32 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   `20261208234914-linux` (T11 PASS after gating only our own claims).
   Published as PR #12 / PR #13. T11–T13 skip on Windows before any run dir
   exists (they record PSS) and are reported as Linux-only.
+- **Adviser-revision phase, Phase C — Chapter 4 (2026-12-09):** new
+  `docs/chapter4.md` with sections 4.1 glance, 4.2 infographics (Figures
+  4.1–4.4, Tables 4.1–4.2 mean calculation sheets), 4.3 T11–T13 evidence,
+  4.4 summary; figure display numbers renumbered to 4.1–4.4 via the
+  `FIGURE_DISPLAY` map in `figures.ts` (SVG file names stay `figure3-*.svg`);
+  `figures --publish` now targets `docs/chapter4.md`; Ch3 sections 3.8.5/3.8.6
+  reduced to pointers. Commits `b57ef31` (its message phrase was mangled by
+  shell backtick substitution — cosmetic, history not rewritten) and
+  `6bc06b7` (renumbered figures). Run figures re-published through the two
+  result PRs.
+- **Adviser-revision phase, Phase D — chapters 1–3 revisions (2026-12-09,
+  `c629807`):** Ch1 got the RQ↔tests table, the test-environment table, a
+  9-row claims table, and exact Chrome builds in scope; Ch2 got related work
+  for Kirisame/MemBalancer [15], Auto Tab Discard [19], The Great Suspender
+  [20], and Chang et al. [14]; Ch3 got the capture-lifecycle narrative
+  (3.1.3), the "lossless" scoping statement, decompression as the exact
+  reverse pipeline with RFC 8878 [18] and >4 MiB pointers (3.5.2/3.6.2),
+  the T06 dual per-tab definition (45.9 = tabs-held/50 vs 44.5 = tree
+  delta/50; Windows 91.7 vs 91.4), theorems renamed to properties, the
+  claims table extended with T11–T13, and §3.8.3 covering thirteen tests.
+  The thesis-wide IEEE reference list (20 entries) moved to the end of
+  Chapter 4. Formula audit: all 14 display formulas are used — none removed.
+  Phase E re-checked every new number against raw JSON (T11/T12/T13, T01/
+  T05–T10, both T06 runs, both bench mean sheets, Ch1 environment) and fixed
+  two digits found wrong: Windows post-freeze mass 771.4 → 771.2 MiB in the
+  91.4 derivation, and Linux RAM 11,729.6 → 11,729.5 MiB in Ch1.
 
 ## How To Verify
 
