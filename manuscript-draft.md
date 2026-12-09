@@ -1,7 +1,5 @@
 # Thesis Manuscript — F1 Draft (Chapters 1–4)
 
-> **Draft note.** Chapters 1–4 are organized to the F1 manuscript format; results originally embedded in Chapter 3 are reorganized as Chapter 4. Chapter 5 (Summary of Findings, Conclusions, and Recommendations) will follow in a separate draft. The manuscript follows the college's undergraduate thesis format guidelines [12]. All thresholds, measured values, and run identifiers below are taken from the recorded runs in `results/verification/` and `results/benchmark/` (repository [11]).
-
 ###### CHAPTER 1 
 
 ###### INTRODUCTION 
