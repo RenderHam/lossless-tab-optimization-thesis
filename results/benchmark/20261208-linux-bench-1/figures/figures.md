@@ -1,6 +1,6 @@
 # Generated figures
 
-![Figure 3.6 — Plain browser vs extension](figures/figure3-6-comparison.png)
+![Figure 4.2 — Plain browser vs extension](figures/figure3-6-comparison.png)
 
 | Quantity | Mean |
 |---|---|
