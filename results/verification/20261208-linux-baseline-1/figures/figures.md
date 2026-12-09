@@ -1,10 +1,10 @@
 # Generated figures
 
-![Figure 3.5 — Verification dashboard](figures/figure3-5-dashboard.png)
+![Figure 4.1 — Verification dashboard](figures/figure3-5-dashboard.png)
 
-![Figure 3.7 — OS metric comparison](figures/figure3-7-os-comparison.png)
+![Figure 4.3 — OS metric comparison](figures/figure3-7-os-comparison.png)
 
-![Figure 3.8 — Curved percentile diagram](figures/figure3-8-percentiles.png)
+![Figure 4.4 — Curved percentile diagram](figures/figure3-8-percentiles.png)
 
 | Test | Result | Key metric |
 |---|---|---|

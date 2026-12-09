@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <rect width="720" height="320" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.5 — Generated verification dashboard (20261208-linux-baseline-1)</text>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 4.1 — Generated verification dashboard (20261208-linux-baseline-1)</text>
   <text x="360" y="46" text-anchor="middle" font-size="10" fill="#555">Linux · PSS · 10 record(s) · 0 not passing</text>
 
   <rect x="16" y="58" width="128" height="106" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
