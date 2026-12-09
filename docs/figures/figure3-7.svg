@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <rect width="720" height="310" fill="#fafbfc"/>
-  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 3.7 — Generated OS metric comparison</text>
+  <text x="360" y="28" text-anchor="middle" font-size="15" font-weight="700">Figure 4.3 — Generated OS metric comparison</text>
   <text x="360" y="46" text-anchor="middle" font-size="10" fill="#c62828">PSS and Working Set are not comparable across operating systems.</text>
 
   <rect x="30" y="60" width="300" height="190" rx="8" fill="#ffffff" stroke="#454"/>
