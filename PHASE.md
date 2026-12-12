@@ -133,8 +133,10 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   `results/verification/<run-id>/`; index in `results/verification/SUMMARY.md`.
   Final results: T01–T10 all PASS, including the two thesis claims:
   T05 per-tab (100 % of the tab's renderer PSS reclaimed) and T06 aggregate
-  **80.49 % across 50 tabs** (claim: 80 %). The Bun/TypeScript port reproduced
-  this in run `20261127223949` (T06 80.51 %) with T07 rerun in
+  **80.07 % across 50 tabs** in run `20261208-linux-baseline-1` (claim: 80 %;
+  Windows Working Set 85.56 % in `20261208072554-windows`, separate metric,
+  never compared). The earlier 80.49 % measurement was reproduced by the
+  Bun/TypeScript port in run `20261127223949` (T06 80.51 %) with T07 rerun in
   `20261127224909`; all ten latest records are PASS.
 - Chrome 160 blocks `--load-extension`; the harness loads the extension via
   CDP `Extensions.loadUnpacked` with `--enable-unsafe-extension-debugging`.
@@ -261,6 +263,27 @@ Pipeline: **Capture → Compress → Terminate → Lazy Restore.**
   (page headers, page numbers, underline tags, mangled tables, the collapsed
   algorithm listing) was cleaned. Chapter 5 is not drafted yet — noted in the
   manuscript header.
+- **PDF phase, Phase G — LaTeX math and panelist PDF (2026-12-12):**
+  All display equations in `manuscript-draft.md` were converted to LaTeX
+  (`$$...$$` blocks and inline `$...$`), the H1 title line was restored, and
+  words mangled by the earlier PDF round-trip were repaired (joined words and
+  missing spaces in the related-work, synthesis, IPO, and fixed-constants
+  tables). Each of the eight figures is now captioned exactly once: the
+  caption drawn inside its SVG is the single caption, and the duplicate
+  manual caption lines under each image were removed. A stale-number sweep
+  replaced the retired 80.49 % / 86.07 % headline figures with the
+  2026-12-08 runs everywhere they still appeared (README,
+  docs/ARCHITECTURE.md, tools/thesis-verify/README.md,
+  docs/figures/figure3-4.svg and its PNG): T06 80.07 % of 2,779.9 MiB PSS
+  (Linux) and 85.56 % of 5,342.2 MiB Working Set (Windows), T07 overhead
+  ratio 1.0238 / 1.063, T08 freeze p95 19.2 / 23.7 ms and restore p95
+  149.7 / 167.6 ms. Figure 3.4's storage box now cites T12 evidence
+  (266 KiB → 13.3 KiB per tab, 5 % of the original, run
+  `20261208234157-linux`). The PDF was built with pandoc 3.14 and typst
+  0.15.1 static binaries in /tmp/opencode/bin (the system pandoc package is
+  broken and no TeX engine is installed); `manuscript-draft.pdf` is 63 pages
+  with all eight SVG figures and every equation rendered. Verification green:
+  typecheck 0, 43/43 tests, build 0.
 
 ## How To Verify
 

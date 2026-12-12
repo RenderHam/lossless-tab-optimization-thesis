@@ -59,7 +59,7 @@ constants — no prediction.
 9. record tab id in chrome.storage.local["lto-frozen"]
 ```
 
-Measured cost: **~18 ms** freeze p95 (T08).
+Measured cost: **19.2 ms** freeze p95 (T08, run `20261208-linux-baseline-1`).
 
 ### Restore step by step (`restoreTab`)
 
@@ -86,7 +86,7 @@ Triggered by `chrome.tabs.onActivated` (you click the tab) via
 9. deleteTabSnapshot()       → consumed; stale state never resurrected
 ```
 
-Measured cost: **~152 ms** restore p95 (T08).
+Measured cost: **149.7 ms** restore p95 (T08, run `20261208-linux-baseline-1`).
 
 ## Memory model: regular browsing vs the extension
 
@@ -95,15 +95,15 @@ an idle background tab keeps costing memory forever:
 
 ```
 Regular browsing, 50 open tabs (measured on the test machine):
-  tree PSS ≈ 2,700 MiB
+  tree PSS ≈ 2,780 MiB
     50 renderers × ~45 MiB private each
     + fixed Chrome baseline ≈ 500 MiB
       (browser, GPU, network service, extension)
   All resident as long as the tabs are open.
 
-With the extension (T06, run 20261125-081732):
-  before: 2,583 MiB
-  after:    504 MiB   →  80.49 % saved
+With the extension (T06, run 20261208-linux-baseline-1):
+  before: 2,779.9 MiB
+  after:    553.9 MiB   →  80.07 % saved
   every frozen tab's renderer fully exited
   (50/50 pids gone, 100 % of their PSS reclaimed)
 ```
@@ -122,17 +122,17 @@ the record the same day).
 | Scroll position | survives | survives (±2 px verified) |
 | In-page JS state (framework store, video time, canvas) | survives | **lost** — the page genuinely reloaded |
 | Live connections (WebSocket, audio) | survive | **lost** — sweep skips audible tabs |
-| Extension idle overhead | 0 | ratio 0.99–1.01 of baseline (T07) |
+| Extension idle overhead | 0 | ratio 1.0238 Linux / 1.063 Windows of baseline (T07) |
 
 ## Benefits
 
-1. **Proven memory savings** — 80.49 % across 50 tabs (claim: 80 %),
+1. **Proven memory savings** — 80.07 % across 50 tabs (claim: 80 %),
    100 % of each frozen tab's process PSS reclaimed (claim: 90 % per tab);
    full evidence in `results/verification/SUMMARY.md`.
 2. **Lossless where it matters** — HTML, forms, scroll byte-exact (T02),
    no duplicated UI (T04), auto-restore on click (T03).
-3. **Invisible latency** — freeze 18 ms / restore 152 ms p95.
-4. **Zero idle cost** — loaded but unused: ratio ~1.0 vs baseline (T07).
+3. **Invisible latency** — freeze 19.2 ms / restore 149.7 ms p95.
+4. **Zero idle cost** — loaded but unused: ratio 1.02–1.06 vs baseline (T07).
 5. **Fully deterministic** — identical bytes across freezes (T09), no leak
    over 20 cycles (T10).
 6. **No cloud, no telemetry** — everything stays in local IndexedDB.

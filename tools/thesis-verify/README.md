@@ -230,7 +230,7 @@ each run's `env.json`, so a record always states the bar it was judged against.
   dominates: that boundary is recorded honestly in run `20261125-072419`
   (47.01 %, FAIL) before fixtures carried a realistic heap. Heavy fixtures
   (24 MiB resident JS heap per tab) put each tab at ≈ 44 MiB PSS, and the same
-  measurement reaches **80.49 %** in run `20261125-081732`.
+  measurement reaches **80.07 %** in run `20261208-linux-baseline-1`.
 - **Fixture heap must be read, not just allocated.** V8 builds
   `String.repeat` results as lazy cons-strings; the pages only become
   resident once read. `fixtures/heavy.html` therefore touches every string

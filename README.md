@@ -177,12 +177,12 @@ wait. Memory is PSS on Linux and Working Set (RSS) on Windows; the two are not
 comparable. Publish benchmark runs with `--kind benchmark`.
 
 Headline results (see SUMMARY.md for all runs and thresholds): freeze success
-50/50, byte-exact restore, **80.49 % aggregate memory saving across 50 tabs**
-on Linux (PSS) and **86.07 %** on Windows (Working Set; claim 80 %), 100 % of a
+50/50, byte-exact restore, **80.07 % aggregate memory saving across 50 tabs**
+on Linux (PSS) and **85.56 %** on Windows (Working Set; claim 80 %), 100 % of a
 frozen tab's renderer memory reclaimed (tree-level delta, which includes
 Chrome's fixed baseline, is recorded as a conservative secondary metric), idle
-overhead ratio 0.99 on Linux / 1.0799 on Windows, freeze p95 18 ms / 13.3 ms
-and restore p95 152 ms / 175.8 ms respectively, identical capture bytes across
+overhead ratio 1.0238 on Linux / 1.063 on Windows, freeze p95 19.2 ms / 23.7 ms
+and restore p95 149.7 ms / 167.6 ms respectively, identical capture bytes across
 repeated freezes, and no memory slope over 20 cycles.
 
 ## Project Structure
