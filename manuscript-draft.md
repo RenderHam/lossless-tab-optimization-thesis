@@ -343,7 +343,7 @@ ACTIVATE → LOAD → DECOMPRESS → RESTORE
 
 4. Restore and benchmark. When the user returns, load the page, decompress the snapshot, and put the form values and scroll position back. Compare the result with the capture and record time, memory, and storage use. 
 
-The same test pages and tasks are used on Linux and Windows 10. The comparison baseline uses the same Chrome Dev build with the extension disabled. Exact browser builds, operatingsystem versions, test pages, and benchmark steps are recorded with the results and in Chapter 3. 
+The same test pages and tasks are used on Linux and Windows 10. The comparison baseline uses the same Chrome Dev build with the extension disabled. Exact browser builds, operating system versions, test pages, and benchmark steps are recorded with the results and in Chapter 3. 
 
 ### 1.3 Objectives of the Study 
 
@@ -359,7 +359,7 @@ To design and empirically evaluate a deterministic Chrome Manifest V3 extension 
 
 3. Implement the prototype for the latest available Google Chrome Dev release at test time, using a Manifest V3 extension service worker, and record its version and permissions. 
 
-4. Run repeatable benchmarks on Linux and Windows 10. Compare results with the extensiondisabled baseline and measure saved-data size, memory and storage use, capture and restoration time, and accuracy against the pass thresholds stated in Chapter 3. 
+4. Run repeatable benchmarks on Linux and Windows 10. Compare results with the extension-disabled baseline and measure saved-data size, memory and storage use, capture and restoration time, and accuracy against the pass thresholds stated in Chapter 3. 
 
 5. Record failed cases and identify pages, actions, or conditions the prototype does not support. 
 
@@ -465,11 +465,13 @@ Non-goals: the system does not save the page's JavaScript heap, media position, 
 
 Chromium isolates sites into separate renderer processes [1]. A renderer owns the live DOM, JavaScript heap, and form state of a tab, so site isolation improves security and fault tolerance but multiplies the fixed cost of running a browser. Empirical measurements of Chromium put the resident cost of an idle renderer in the tens of megabytes, with a browser-wide baseline (browser process, GPU process, network service, and extension hosts) of roughly 500 MiB [1], [2]. 
 
-Let B_fixed denote this non-shrinking baseline and M_i the resident memory of renderer i. The whole-tree memory of n open tabs is 
+Let $B_{\text{fixed}}$ denote this non-shrinking baseline and $M_i$ the resident memory of renderer $i$. The whole-tree memory of $n$ open tabs is 
 
-n<br>M tree = B fixed + Mi<br>∑<br>i =1<br>
+$$
+M_{\text{tree}} = B_{\text{fixed}} + \sum_{i=1}^{n} M_i .
+$$
 
-Any technique that reclaims tab memory must terminate or suspend the renderer; it cannot shrink the baseline. This observation motivates the two metrics used throughout the thesis: per-tab reclamation, which attributes memory to one renderer, and aggregate reclamation, which measures the whole tree and is therefore bounded by nM̄/(B_fixed + nM̄) even when every renderer is removed. Chapter 3 formalizes both expressions. 
+Any technique that reclaims tab memory must terminate or suspend the renderer; it cannot shrink the baseline. This observation motivates the two metrics used throughout the thesis: per-tab reclamation, which attributes memory to one renderer, and aggregate reclamation, which measures the whole tree and is therefore bounded by $n\bar{M}/(B_{\text{fixed}} + n\bar{M})$ even when every renderer is removed. Chapter 3 formalizes both expressions. 
 
 ##### Memory accounting on Linux and Windows 
 
@@ -526,7 +528,7 @@ Browser performance studies commonly report process-level memory, CPU time, and 
 
 - PSS / Working Set of the Chrome process tree, sampled repeatedly after a fixed warmup and quiescence period [10]; 
 
-- nearest-rank p95, defined as t_( ⌈ 0.95n ⌉ ) over sorted latencies, avoiding interpolation; 
+- nearest-rank p95, defined as $t_{(\lceil 0.95n\rceil)}$ over sorted latencies, avoiding interpolation; 
 
 - ordinary least squares slope of sampled memory over stress-cycle index, normalized to percent per cycle; 
 
@@ -538,7 +540,7 @@ machine-learning or probabilistic component, consistent with the governing const
 
 #### 2.1.7 Theoretical Context: Cognitive Offloading 
 
-Cognitive-offloading theory describes how people use external actions or resources to reduce demands on internal cognition [23]. Work on digital externalization develops this account for digital tools, and experiments have examined people's willingness to offload parts of attentiondemanding tasks to an algorithm [24], [25]. An open page may serve as an external cue or temporary store, providing a user-centered rationale for preserving selected context. This is theoretical context only: the present technical evaluation does not measure cognitive load, attention, productivity, or task performance, and it does not claim that the prototype improves those outcomes. 
+Cognitive-offloading theory describes how people use external actions or resources to reduce demands on internal cognition [23]. Work on digital externalization develops this account for digital tools, and experiments have examined people's willingness to offload parts of attention-demanding tasks to an algorithm [24], [25]. An open page may serve as an external cue or temporary store, providing a user-centered rationale for preserving selected context. This is theoretical context only: the present technical evaluation does not measure cognitive load, attention, productivity, or task performance, and it does not claim that the prototype improves those outcomes. 
 
 #### 2.1.8 Permissions and Privacy Considerations 
 
@@ -570,8 +572,8 @@ The proposed prototype is distinguished by the implementation and evaluation bei
 
 |Approach|Inactive-tab mechanism|State handling described<br>in available source|Relation to this study|
 |---|---|---|---|
-|Auto Tab<br>Discard|Uses Chromeʼs native<br>tab-discard method,<br>according to its listing|Listing reports restoring<br>scroll position and text-box<br>content;offers discard<br>rules and exclusions|Closely related on native<br>discard and selected-state<br>return;this study specifies a<br>canonical compressed<br>snapshot and evaluates it with<br>a fixed test suite[29]|
-|The Great<br>Suspender|Suspends inactive tabs<br>after an inactivity period|Repository documents a<br>default<br>`IGNORE_FORMS`<br>setting;it does not<br>describe the exact<br>snapshot-and-validation<br>pipeline evaluated here|Related memory-saving<br>objective;different<br>documented suspension/state<br>policy and no head-to-head<br>benchmark in this study[30]|
+|Auto Tab<br>Discard|Uses Chromeʼs native<br>tab-discard method,<br>according to its listing|Listing reports restoring<br>scroll position and text-box<br>content; offers discard<br>rules and exclusions|Closely related on native<br>discard and selected-state<br>return; this study specifies a<br>canonical compressed<br>snapshot and evaluates it with<br>a fixed test suite [29]|
+|The Great<br>Suspender|Suspends inactive tabs<br>after an inactivity period|Repository documents a<br>default<br>`IGNORE_FORMS`<br>setting; it does not<br>describe the exact<br>snapshot-and-validation<br>pipeline evaluated here|Related memory-saving<br>objective; different<br>documented suspension/state<br>policy and no head-to-head<br>benchmark in this study [30]|
 |Proposed<br>prototype|Captures, compresses,<br>stores a selected-state<br>snapshot, invokes<br>Chrome discard, and<br>restores on return|DOM representation, form<br>values, and scroll offsets<br>are explicitly stored and<br>checked within the stated<br>scope|Evaluated for determinism,<br>state restoration, memory,<br>latency, and storage on the<br>specified fixtures/platforms|
 
 ### 2.3 Synthesis of the Literature 
@@ -580,21 +582,21 @@ Taken together, these sources motivate the user context and distinguish the prot
 
 |Area|Established in literature|Gap addressed by this thesis|
 |---|---|---|
-|Browser process<br>model|Site isolation creates independent renderers<br>with a fixed baseline[1], [2]|Attribute savings to renderers vs.<br>baseline|
-|Native tab<br>unloading|Reclaims memory;some extensions report<br>restoring selected fields such as scroll and<br>text-box content[2], [3], [29]|Evaluate the prototypeʼs explicit<br>snapshot, compression, and<br>restoration checks without claiming<br>that no tool restores any state|
-|Session restore|Saves URLs/history, not live page state[3]|Serialize DOM, forms, and scroll<br>explicitly|
-|Deterministic<br>compression|zstd is lossless and byte-stable[7]|Canonical serialization plus<br>message-safe binary transport|
-|MV3runtime|Service workers cannot host Workers;JSON<br>messaging;IndexedDB[4], [5]|Four-context architecture with<br>offscreen compression host|
-|Measurement|PSS apportions shared pages;Working Set<br>does not[10]|Label the metric per run and avoid<br>cross-OS comparison|
+|Browser process<br>model|Site isolation creates independent renderers<br>with a fixed baseline [1], [2]|Attribute savings to renderers vs.<br>baseline|
+|Native tab<br>unloading|Reclaims memory; some extensions report<br>restoring selected fields such as scroll and<br>text-box content [2], [3], [29]|Evaluate the prototypeʼs explicit<br>snapshot, compression, and<br>restoration checks without claiming<br>that no tool restores any state|
+|Session restore|Saves URLs/history, not live page state [3]|Serialize DOM, forms, and scroll<br>explicitly|
+|Deterministic<br>compression|zstd is lossless and byte-stable [7]|Canonical serialization plus<br>message-safe binary transport|
+|MV3 runtime|Service workers cannot host Workers; JSON<br>messaging; IndexedDB [4], [5]|Four-context architecture with<br>offscreen compression host|
+|Measurement|PSS apportions shared pages; Working Set<br>does not [10]|Label the metric per run and avoid<br>cross-OS comparison|
 
 |Area|Established in literature|Gap addressed by this thesis|
 |---|---|---|
-|User studies/page<br>management|Studies examine tab retention, browsing<br>clutter, and changing page relevance[14],<br>[18], [19]|Motivate preserving selected<br>context;do not establish memory<br>or task-performance gains|
-|Adjacent technical<br>work|Heap limits and extension performance<br>address runtime or extension overhead[15],<br>[20]|Distinguish these layers from post-<br>discard state restoration|
-|State persistence<br>and replay|Prior work studies cross-device persistence<br>and deterministic replay[21], [22]|Contextualize, but do not equate<br>with a bounded local snapshot|
-|Existing tab-<br>management<br>extensions|Auto Tab Discard reports native discard plus<br>scroll/text-box restoration;The Great<br>Suspender suspends inactive tabs and<br>documents a default setting to ignore tabs<br>with forms[29], [30]|The contribution is the specified<br>deterministic snapshot pipeline and<br>its controlled evaluation, not tab<br>discarding alone|
-|Cognitive<br>offloading|Digital externalization offers a user-centered<br>theoretical rationale[23]–[25]|The present technical study does<br>not measure cognitive effects|
-|Permissions and<br>privacy|Tab and host access are permission-bound;<br>guidance encourages least privilege[26]–[28]|State data scope and retention;do<br>not claim unverified exclusions|
+|User studies/page<br>management|Studies examine tab retention, browsing<br>clutter, and changing page relevance [14],<br>[18], [19]|Motivate preserving selected<br>context; do not establish memory<br>or task-performance gains|
+|Adjacent technical<br>work|Heap limits and extension performance<br>address runtime or extension overhead [15],<br>[20]|Distinguish these layers from post-<br>discard state restoration|
+|State persistence<br>and replay|Prior work studies cross-device persistence<br>and deterministic replay [21], [22]|Contextualize, but do not equate<br>with a bounded local snapshot|
+|Existing tab-<br>management<br>extensions|Auto Tab Discard reports native discard plus<br>scroll/text-box restoration; The Great<br>Suspender suspends inactive tabs and<br>documents a default setting to ignore tabs<br>with forms [29], [30]|The contribution is the specified<br>deterministic snapshot pipeline and<br>its controlled evaluation, not tab<br>discarding alone|
+|Cognitive<br>offloading|Digital externalization offers a user-centered<br>theoretical rationale [23]–[25]|The present technical study does<br>not measure cognitive effects|
+|Permissions and<br>privacy|Tab and host access are permission-bound;<br>guidance encourages least privilege [26]–[28]|State data scope and retention; do<br>not claim unverified exclusions|
 
 ### 2.4 Research Gap 
 
@@ -618,7 +620,7 @@ The study follows an Input–Process–Output (IPO) framework. The inputs define
 
 |INPUT|PROCESS|OUTPUT|
 |---|---|---|
-|Test page and eligible tab;<br>defined DOM, form, and<br>scroll fields;fixed extension<br>settings;Chrome Dev build<br>and operating-system<br>configuration;extension-<br>disabled baseline|Capture selected state → breadth-first<br>DOM representation and form/scroll<br>capture → canonical serialization → zstd<br>compression and lossless check → local<br>chunked storage → Chrome tab discard<br>→ on-return reload, decompression, and<br>restoration → field-by-field verification<br>and performance measurement|Restored selected page state;<br>raw/compressed record size;<br>memory and storage use;<br>capture/freeze and restore<br>latency;restoration accuracy;<br>determinism and repeated-<br>cycle results|
+|Test page and eligible tab;<br>defined DOM, form, and<br>scroll fields; fixed extension<br>settings; Chrome Dev build<br>and operating-system<br>configuration; extension-<br>disabled baseline|Capture selected state → breadth-first<br>DOM representation and form/scroll<br>capture → canonical serialization → zstd<br>compression and lossless check → local<br>chunked storage → Chrome tab discard<br>→ on-return reload, decompression, and<br>restoration → field-by-field verification<br>and performance measurement|Restored selected page state;<br>raw/compressed record size;<br>memory and storage use;<br>capture/freeze and restore<br>latency; restoration accuracy;<br>determinism and repeated-<br>cycle results|
 
 Framework flow: Defined inputs → deterministic capture/compress/store/discard/restore process → verified state and measured outcomes. 
 
@@ -632,7 +634,7 @@ This chapter explains how the Lossless Tab Optimization prototype was built and 
 
 ### 3.1 Research Design 
 
-This study uses a controlled experimental design to evaluate a Chrome Manifest V3 extension that captures and restores selected tab information. The extension-enabled condition is compared with an extension-disabled baseline using the same Chrome Dev build, operatingsystem configuration, pages, and repeatable actions. The evaluation uses Linux and Windows 10, reports Linux PSS and Windows Working Set separately, and applies predeclared thresholds to the recorded tests. The study is limited to the specified fixtures, fields, browser builds, and test procedures; it does not treat saved-data size as a substitute for measured system memory. 
+This study uses a controlled experimental design to evaluate a Chrome Manifest V3 extension that captures and restores selected tab information. The extension-enabled condition is compared with an extension-disabled baseline using the same Chrome Dev build, operating system configuration, pages, and repeatable actions. The evaluation uses Linux and Windows 10, reports Linux PSS and Windows Working Set separately, and applies predeclared thresholds to the recorded tests. The study is limited to the specified fixtures, fields, browser builds, and test procedures; it does not treat saved-data size as a substitute for measured system memory. 
 
 #### 3.1.1 Iterative Verification Methodology 
 
@@ -743,9 +745,7 @@ Storage is provided by IndexedDB through a thin key-value wrapper (src/storage/i
 
 Figure 3.1 shows the end-to-end architecture and the direction of each data hop. 
 
-![Figure 3.1 — Lossless Tab Optimization: system architecture](docs/figures/figure3-1.svg)
-
-Figure 3.1 — Lossless Tab Optimization: system architecture 
+![](docs/figures/figure3-1.svg)
 
 ##### Message protocol 
 
@@ -782,15 +782,15 @@ Triggers: chrome.idle state change to idle/locked, plus a fallback chrome.alarms
 
 |Constant|Value|Plain meaning|What breaks if wrong|
 |---|---|---|---|
-|CHUNK_SIZE_BYTES|64KiB|Store the compressed<br>file in64KiB pieces.|Too small adds overhead;<br>too large hits storage<br>limits.|
-|HYDRATION_BATCH_SIZE|100<br>nodes/frame|Build at most100page<br>elements per idle slice.|More nodes can block the<br>page.|
-|LONG_TASK_BUDGET_MS|50ms|Never hold the main<br>thread longer than50ms<br>[8].|A longer slice becomes a<br>visible freeze.|
-|MAX_TEXT_PER_NODE|64KiB|Cap text stored for one<br>element;flag truncation.|Unbounded text can blow<br>up the snapshot.|
-|INACTIVITY_THRESHOLD_MIN|15min|A tab is eligible after15<br>minutes idle.|Too short freezes tabs the<br>user still needs.|
-|CHECK_PERIOD_MIN|5min|Check for idle tabs every<br>5minutes.|Too often wastes CPU;too<br>rarely delays savings.|
-|COMPRESSION_LEVEL|3|Use zstd level3every<br>time[7].|A different level changes<br>bytes and breaks<br>determinism.|
-|Content-script ping budget|5s@ 100ms<br>poll|Wait up to5s for the<br>page helper.|Too short fails healthy<br>pages.|
-|Tab-complete budget|10s|Wait up to10s after<br>reload.|Too short restores into a<br>half-loaded page.|
+|CHUNK_SIZE_BYTES|64 KiB|Store the compressed<br>file in 64 KiB pieces.|Too small adds overhead;<br>too large hits storage<br>limits.|
+|HYDRATION_BATCH_SIZE|100<br>nodes/frame|Build at most 100 page<br>elements per idle slice.|More nodes can block the<br>page.|
+|LONG_TASK_BUDGET_MS|50 ms|Never hold the main<br>thread longer than 50 ms<br>[8].|A longer slice becomes a<br>visible freeze.|
+|MAX_TEXT_PER_NODE|64 KiB|Cap text stored for one<br>element; flag truncation.|Unbounded text can blow<br>up the snapshot.|
+|INACTIVITY_THRESHOLD_MIN|15 min|A tab is eligible after 15<br>minutes idle.|Too short freezes tabs the<br>user still needs.|
+|CHECK_PERIOD_MIN|5 min|Check for idle tabs every<br>5 minutes.|Too often wastes CPU; too<br>rarely delays savings.|
+|COMPRESSION_LEVEL|3|Use zstd level 3 every<br>time [7].|A different level changes<br>bytes and breaks<br>determinism.|
+|Content-script ping budget|5 s @ 100 ms<br>poll|Wait up to 5 s for the<br>page helper.|Too short fails healthy<br>pages.|
+|Tab-complete budget|10 s|Wait up to 10 s after<br>reload.|Too short restores into a<br>half-loaded page.|
 
 #### 3.2.3 Data Model 
 
@@ -827,9 +827,7 @@ Consequence: restoration may process domTree[0..N) in array order, looking up pa
 
 Figure 3.2 illustrates BFS flattening of a simple document into the descriptor array. 
 
-![Figure 3.2 — BFS DOM flattening and parent-before-child invariant](docs/figures/figure3-2.svg)
-
-Figure 3.2 — BFS DOM flattening and parent-before-child invariant 
+![](docs/figures/figure3-2.svg)
 
 ##### Serialized tab state 
 
@@ -1009,9 +1007,9 @@ Because extension messaging is JSON-serialized, Uint8Array values would arrive a
 
 **Chunking.** For compressed length $C$: 
 
-```
-n_chunks = ⌈ C / 65536 ⌉ (C > 0), n_chunks = 1 if C = 0
-```
+$$
+n_{\text{chunks}} = \left\lceil \frac{C}{65536} \right\rceil \quad (C > 0), \qquad n_{\text{chunks}} = 1 \text{ if } C = 0
+$$
 
 `joinChunks` concatenates in index order into a single `Uint8Array` of length $C$ (total work $O(C)$). 
 
@@ -1057,9 +1055,7 @@ Full hydration rebuilds the DOM from the descriptor array in bounded batches (Se
 
 Figure 3.3 contrasts the two restore paths. 
 
-![Figure 3.3 — Restore mode selection: overlay vs. full hydration](docs/figures/figure3-3.svg)
-
-Figure 3.3 — Restore mode selection: overlay vs. full hydration 
+![](docs/figures/figure3-3.svg)
 
 ##### Batched DOM hydration 
 
@@ -1091,11 +1087,11 @@ restoreFormInputs(state); await nextIdle(); restoreFormInputs(state)
 return HydrationStats { mode: "full", N, batches, elapsedMs, maxBatchMs, … }
 ```
 
-##### Scheduling analysis. Number of batches: 
+**Scheduling analysis.** Number of batches: 
 
-```
-B = ⌈ N / 100 ⌉
-```
+$$
+B = \left\lceil \frac{N}{100} \right\rceil
+$$
 
 Each batch materializes at most 100 nodes, then yields via requestIdleCallback({ timeout: 50 }) (fallback setTimeout(0)) [8]. The design goal—and the T08 assertion—is: 
 
@@ -1121,7 +1117,7 @@ In overlay mode the live DOM was never stamped with data-lto-id. To recover BFS 
 
 producing a live node list of length |L|. If |L| = |domTree|, the lists are zipped index-by-index; each pair must agree on tag name and parent link. Any mismatch returns null (dynamic page drifted), and callers fall back to key-based matching. 
 
-Complexity. O(N) time, O(N) space for the live list and index map—same asymptotic cost as a single capture traversal. 
+**Complexity.** $O(N)$ time, $O(N)$ space for the live list and index map — same asymptotic cost as a single capture traversal. 
 
 ##### Three-tier form restoration 
 
@@ -1178,8 +1174,8 @@ memory_metric, and memory_backend. PSS and Working Set are not comparable across
 |Extension platform|Chrome Manifest V3 (service worker, offscreen, content scripts) [4]|
 |Build|Vite(+extension bundling)|
 |Runtime for tools/tests|Bun|
-|Compression|zstd compiled to WASM via Emscripten[7]|
-|Storage|IndexedDB via a thin key-value wrapper[5]|
+|Compression|zstd compiled to WASM via Emscripten [7]|
+|Storage|IndexedDB via a thin key-value wrapper [5]|
 |CI|GitHub Actions(Ubuntu+Windows):unit tests, typecheck, build|
 
 ### 3.6 Evaluation Metrics 
@@ -1190,71 +1186,91 @@ memory_metric, and memory_backend. PSS and Working Set are not comparable across
 
 Let the browser process tree memory (PSS on Linux, Working Set on Windows) be 
 
-n<br>M tree = B fixed + Mi<br>∑<br>i =1<br>
+$$
+M_{\text{tree}} \;=\; B_{\text{fixed}} \;+\; \sum_{i=1}^{n} M_i
+$$
 
-where B_fixed ≈ 500 MiB is the non-shrinking baseline (browser, GPU, network, extension hosts) and M_i is the resident memory of renderer i [1], [2]. 
+where $B_{\text{fixed}} \approx 500\,\text{MiB}$ is the non-shrinking baseline (browser, GPU, network, extension hosts) and $M_i$ is the resident memory of renderer $i$ [1], [2]. 
 
-Freezing a subset F ⊆ 1,…,n terminates those renderers, so M_i → 0 for i ∈ F (plus any residual attributable pages): 
+Freezing a subset $F \subseteq \{1,\ldots,n\}$ terminates those renderers, so $M_i \to 0$ for $i \in F$ (plus any residual attributable pages): 
 
-M tree′ = B fixed + ∑ Mi + ε<br>i ∈/ F<br>
+$$
+M_{\text{tree}}' \;=\; B_{\text{fixed}} \;+\; \sum_{i \notin F} M_i \;+\; \varepsilon
+$$
 
 Figure 3.4 visualizes the memory composition before and after freezing all tabs. 
 
-![Figure 3.4 — Process-tree memory before and after freeze (50 tabs)](docs/figures/figure3-4.svg)
-
-Figure 3.4 — Process-tree memory before and after freeze (50 tabs) 
+![](docs/figures/figure3-4.svg)
 
 ##### 3.6.2 Per-tab saving (claim: 90%) 
 
-For a single attributed renderer with pre-freeze memory M^pre and post-freeze memory M^post: 
+For a single attributed renderer with pre-freeze memory $M^{\text{pre}}$ and post-freeze memory $M^{\text{post}}$: 
 
-M pre − M post<br>savedprocess(%) = M pre × 100<br>
+$$
+\text{saved}_{\text{process}}(\%) \;=\; \frac{M^{\text{pre}} - M^{\text{post}}}{M^{\text{pre}}} \times 100
+$$
 
-When the process exits, M^post = 0 and saved_process = 100%. 
+When the process exits, $M^{\text{post}} = 0$ and $\text{saved}_{\text{process}} = 100\%$. 
 
 Tree-level saving for the same event (conservative secondary metric, includes baseline dilution): 
 
-pre post<br>M tree − M tree<br>savedtree(%) = × 100<br>M pre<br>
+$$
+\text{saved}_{\text{tree}}(\%) \;=\; \frac{M_{\text{tree}}^{\text{pre}} - M_{\text{tree}}^{\text{post}}}{M^{\text{pre}}} \times 100
+$$
 
-Ceiling on tree-level percentage. Even with perfect per-tab reclamation over all n tabs, 
+**Ceiling on tree-level percentage.** Even with perfect per-tab reclamation over all $n$ tabs, 
 
-\max saved_tree = (n M̄) / (B_fixed + n M̄) × 100 
+$$
+\max \text{saved}_{\text{tree}} \;=\; \frac{n \bar{M}}{B_{\text{fixed}} + n \bar{M}} \times 100
+$$
 
 For light pages ($\bar{M}$ small) the denominator is dominated by $B_{\text{fixed}}$, so the tree percentage cannot approach 80 %. This boundary is recorded honestly for light fixtures (47.01 %, run `20261125-072419`, restored to the record on 2026-12-08) and is why heavy fixtures (realistic multi-megabyte JS heaps per tab) are required to test the 80 % claim fairly. 
 
 ##### 3.6.3 Aggregate saving across 50 tabs (claim: 80%) 
 
-∑ i Mi pre − ∑ i Mi post<br>savedagg(%) = M pre × 100<br>∑ i i<br>
+$$
+\text{saved}_{\text{agg}}(\%) \;=\; \frac{\sum_{i} M_i^{\text{pre}} - \sum_{i} M_i^{\text{post}}}{\sum_{i} M_i^{\text{pre}}} \times 100
+$$
 
-Steady-state condition. Immediately after the last freeze, the extensionʼs service worker and offscreen document may hold transient memory (≈ +68 MiB for tens of seconds in run 20261208-linux-baseline-1). The harness therefore waits until sampling is stable (5 samples within 1%, minimum wait 40 s) before recording the pass/fail number; the transient figure is stored separately. 
+**Steady-state condition.** Immediately after the last freeze, the extensionʼs service worker and offscreen document may hold transient memory ($\approx +68\,\text{MiB}$ for tens of seconds in run 20261208-linux-baseline-1). The harness therefore waits until sampling is stable (5 samples within 1%, minimum wait 40 s) before recording the pass/fail number; the transient figure is stored separately. 
 
 ##### 3.6.4 Idle overhead ratio 
 
 With the extension loaded but unused: 
 
-M with ext<br>ρ  = ≤ 1.10<br>M baseline<br>
+$$
+\rho \;=\; \frac{M_{\text{with ext}}}{M_{\text{baseline}}} \;\le\; 1.10
+$$
 
 ##### 3.6.5 Latency percentiles (p95) 
 
-For freeze latencies t_1,…,t_n sorted ascending, the nearest-rank percentile is 
+For freeze latencies $t_1,\ldots,t_n$ sorted ascending, the nearest-rank percentile is 
 
-p 95 = t (⌈0.95 n ⌉)<br>
+$$
+p_{95} \;=\; t_{(\lceil 0.95\, n \rceil)}
+$$
 
 The same definition is used for restore latencies and for the per-batch hydration times. Thresholds: freeze p95 ≤ 2000 ms, restore p95 ≤ 5000 ms, max batch ≤ 50 ms. 
 
 ##### 3.6.6 Leak slope over stress cycles (T10) 
 
-Over c = 20 freeze/restore cycles, memory samples y_1,…,y_c are regressed on cycle index x_i = i-1 by ordinary least squares: 
+Over $c = 20$ freeze/restore cycles, memory samples $y_1,\ldots,y_c$ are regressed on cycle index $x_i = i-1$ by ordinary least squares: 
 
-∑ i ( xi − x ˉ)( yi − y ˉ) β ^<br>β ^ = , slope(%/ cycle ) = × 100<br>∑ i ( xi −) x ˉ 2 y ˉ<br>
+$$
+\hat{\beta} \;=\; \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2},
+\qquad
+\text{slope}(\%\!/\text{cycle}) \;=\; \frac{\hat{\beta}}{\bar{y}} \times 100
+$$
 
-Pass criterion: zero errors across all cycles and slope ≤ 1 %/cycle. 
+Pass criterion: zero errors across all cycles and $\text{slope} \le 1\,\%\!/\text{cycle}$. 
 
 ##### 3.6.7 Determinism digest (T09) 
 
-Let H(·) denote SHA-256 [9]. For three freezes of the same page, decompress each payload, strip the runtime-only fields timestamp, tabId, heapSnapshotRef, and require 
+Let $H(\cdot)$ denote SHA-256 [9]. For three freezes of the same page, decompress each payload, strip the runtime-only fields $\{\texttt{timestamp}, \texttt{tabId}, \texttt{heapSnapshotRef}\}$, and require 
 
-{ H ( S (1)),  H ( S (2)),  H ( S (3))} = 1<br>
+$$
+\bigl|\{\, H(S^{(1)}),\, H(S^{(2)}),\, H(S^{(3)}) \,\}\bigr| \;=\; 1
+$$
 
 Any varying field outside the exclusion set fails the test. 
 
@@ -1262,30 +1278,27 @@ Any varying field outside the exclusion set fails the test.
 
 |Symbol|Meaning|
 |---|---|
-|M_tree|Total memory of the whole Chrome process tree.|
-|B_fixed|Fixed browser baseline, about500MiB.|
-|n|Number of tabs or number of measured runs, depending on the formula.|
-|M_i|Resident memory of renderer i.|
+|$M_{\text{tree}}$|Total memory of the whole Chrome process tree.|
+|$B_{\text{fixed}}$|Fixed browser baseline, about $500\,\text{MiB}$.|
+|$n$|Number of tabs or number of measured runs, depending on the formula.|
+|$M_i$|Resident memory of renderer $i$.|
+|$F$|Set of frozen renderers.|
+|$\varepsilon$|Small residual memory left after a renderer exits.|
+|$M^{\text{pre}}$, $M^{\text{post}}$|One renderer's memory before and after freezing.|
+|$M_{\text{tree}}^{\text{pre}}$, $M_{\text{tree}}^{\text{post}}$|Whole-tree memory before and after freezing.|
+|$\bar{M}$|Mean memory of one tab.|
+|$\rho$|Idle overhead ratio (extension loaded but unused).|
+|$t_i$|Sorted latency of run $i$; $p_{95}$ uses nearest rank.|
+|$c$|Number of stress cycles, $c = 20$.|
+|$y_i$, $x_i$|Memory sample and cycle index ($x_i = i-1$) for run $i$.|
+|$\bar{x}$, $\bar{y}$|Means of $x_i$ and $y_i$.|
+|$\hat{\beta}$|Ordinary-least-squares slope of memory on cycle index.|
+|$H(\cdot)$|SHA-256 fingerprint of decompressed state.|
+|$S^{(1)}, S^{(2)}, S^{(3)}$|The three normalized snapshots compared by T09.|
+|$C$|Compressed byte length; chunk count is $\lceil C/65536\rceil$.|
+|$N$|Number of DOM nodes to rebuild; batch count is $\lceil N/100\rceil$.|
 
-|Symbol|Meaning|
-|---|---|
-|F|Set of frozen renderers.|
-|ε|Small residual memory left after a renderer exits.|
-|M^pre, M^post|One renderer's memory before and after freezing.|
-|M_tree^pre, M_tree^post|Whole-tree memory before and after freezing.|
-|M|Mean memory of one tab.|
-|ρ|Idle overhead ratio(extension loaded but unused).|
-|t_i|Sorted latency of run i;p_95uses nearest rank.|
-|c|Number of stress cycles, c= 20.|
-|y_i, x_i|Memory sample and cycle index(x_i=i-1)for run i.|
-|x̄,ȳ|Means of x_i and y_i.|
-|β̂|Ordinary-least-squares slope of memory on cycle index.|
-|H(·)|SHA-256fingerprint of decompressed state.|
-|S^(1),S^(2),S^(3)|The three normalized snapshots compared by T09.|
-|C|Compressed byte length;chunk count is ⌈ C/65536⌉.|
-|N|Number of DOM nodes to rebuild;batch count is ⌈ N/100⌉.|
-
-Worked example (aggregate saving, run 20261208-linux-baseline-1). Before freezing, M_tree^pre = 2914935040 bytes = 2779.9 MiB. After steady state, M_tree^post = 580834304 bytes = 553.9 MiB. Using the saved-aggregate formula above: (2914935040 - 580834304)/2914935040 × 100 = 80.07%. That is the recorded T06 value. 
+**Worked example (aggregate saving, run `20261208-linux-baseline-1`).** Before freezing, $M_{\text{tree}}^{\text{pre}} = 2914935040$ bytes = $2779.9\,\text{MiB}$. After steady state, $M_{\text{tree}}^{\text{post}} = 580834304$ bytes = $553.9\,\text{MiB}$. Using the saved-aggregate formula above: $(2914935040 - 580834304)/2914935040 \times 100 = 80.07\%$. That is the recorded T06 value. 
 
 #### 3.6.8 Evaluation Claims and Mapping to Tests 
 
@@ -1439,9 +1452,9 @@ Setup: 10 medium fixture tabs, 15 s warmup, 30 samples every 2 s; Linux PSS.
 
 Procedure: 1. Run a baseline Chrome session. 2. Run an identical session with dist/ loaded. 3. Compare mean tree memory. 
 
-What we measure: Idle overhead ratio ρ = memory with extension ÷ baseline memory (unitless). 
+What we measure: Idle overhead ratio $\rho = M_{\text{with ext}} / M_{\text{baseline}}$ (unitless). 
 
-Pass threshold: ρ ≤ 1.10 — at most a 10 % cost for merely being installed. 
+Pass threshold: $\rho \le 1.10$ — at most a 10 % cost for merely being installed. 
 
 Interpretation: Idle cost is small. It does not measure the benefit of freezing. 
 
@@ -1509,7 +1522,7 @@ Complementing the CDP suite, Bun unit tests assert:
 
 - protocol constants stay in sync across modules; 
 
-- hydration batching arithmetic ( ⌈ N/100 ⌉ ); 
+- hydration batching arithmetic $(\lceil N/100 \rceil)$; 
 
 - base64 round-trip through the offscreen relay in a Node VM; 
 
@@ -1558,15 +1571,11 @@ The figures below convert the recorded JSON evidence into thesis visuals. Values
 
 Figure 4.1 summarizes the ten-test core matrix (T01–T10); every tile carries the measured key value that was compared with its threshold. The three later tests, T11–T13, have their own evidence tables in Section 4.1.3. 
 
-![Figure 4.1 — Verification matrix at a glance (run 20261208-linux-baseline-1, Linux PSS)](docs/figures/figure3-5.svg)
-
-Figure 4.1 — Verification matrix at a glance (run 20261208-linux-baseline-1, Linux PSS) 
+![](docs/figures/figure3-5.svg)
 
 Figure 4.2 turns the standalone benchmark into a plain-browser vs. extension-browser comparison. The idle panel shows the cost of merely loading the extension; the freeze panel shows the memory actually reclaimed. 
 
-![Figure 4.2 — Plain Chrome vs. extension (50 tabs, 3 trials, Linux PSS)](docs/figures/figure3-6.svg)
-
-Figure 4.2 — Plain Chrome vs. extension (50 tabs, 3 trials, Linux PSS) 
+![](docs/figures/figure3-6.svg)
 
 Table 4.1 — Mean calculation sheet. Each mean is the arithmetic average of the three recorded trials; the last row derives the saving from the two mean masses, which reproduces the mean of the three per-trial percentages. 
 
@@ -1599,15 +1608,11 @@ Table 4.2 — Windows mean calculation sheet (run 20261208083107-windows, Workin
 
 Figure 4.3 keeps the two operating systems visually separate: the Linux panel shows run 20261208-linux-baseline-1 (T06 80.07 %, PSS) and the Windows panel run 20261208072554-windows (T06 85.56 %, Working Set). Working Set counts shared pages in every process, so Windows percentages are systematically larger than Linux PSS percentages; the numbers are evidence for each platform independently, not for a cross-platform comparison. 
 
-![Figure 4.3 — Same claim, two memory metrics: do not compare across OS](docs/figures/figure3-7.svg)
-
-Figure 4.3 — Same claim, two memory metrics: do not compare across OS 
+![](docs/figures/figure3-7.svg)
 
 Figure 4.4 shows the latency results as smooth percentile curves, rendered with Vega-Lite monotone cubic interpolation so the axes and scales are accurate. The horizontal axis is the percentile, from fastest (0) to slowest (100). The vertical axis is time in milliseconds. The dashed line marks percentile 95 (p95), the near-worst case used by T08. Freeze ends at p95 = 19.2 ms and restore at p95 = 149.7 ms in run 20261208-linux-baseline-1 (2026-12-08); both are far below the 2000 ms and 5000 ms thresholds. The Windows run 20261208072554-windows records freeze p95 = 23.7 ms and restore p95 = 167.6 ms against the same thresholds; its curves are not plotted here, so this figure remains a single-platform (Linux) view. 
 
-![Figure 4.4 — Curved percentile diagram of latency](docs/figures/figure3-8.svg)
-
-Figure 4.4 — Curved percentile diagram of latency 
+![](docs/figures/figure3-8.svg)
 
 The same curves as plain text (generated with asciichart), so they remain readable without an image viewer: 
 
